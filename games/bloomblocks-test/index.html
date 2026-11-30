@@ -133,5 +133,6 @@ document.documentElement.lang = BB_KO ? "ko" : "en";
 if (!BB_KO) document.getElementById("rank-btn").textContent = "🏆 Leaderboard";
 </script>
 <script>window.Rank && Rank.setup(Object.assign({"game": "bloomblocks", "title": BB_KO ? "Bloom Blocks · 최고 점수" : "Bloom Blocks · Best score", "unit": BB_KO ? "점" : "pts", "max": 10000000, "theme": {"panel": "#221e4a", "text": "#f6f3ff", "mute": "#a9a3cf", "accent": "#ffb347", "accentText": "#2b1a00"}}, { read: function () { return Number(localStorage.getItem('bloom.best')); } }));</script>
+<script src="live.js" data-game="bloomblocks"></script>
 </body>
 </html>

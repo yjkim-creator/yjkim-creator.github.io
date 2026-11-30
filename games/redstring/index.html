@@ -97,5 +97,6 @@ startOnestore();
   <script src="src/app.js"></script>
 <script src="src/leaderboard.js"></script>
 <script>window.Rank && Rank.setup(Object.assign({"game": "redstring", "title": "붉은 실 단서판 · 밝혀낸 단서", "unit": "개", "max": 100000, "theme": {"accent": "#B3362B"}}, { read: function () { try { return Number(Logic.foundCount(Logic.sanitize(JSON.parse(localStorage.getItem('redstring-v1'))), /^ko/i.test(navigator.language||'')?'ko':'en')) || 0; } catch (e) { return 0; } } }));</script>
+<script src="live.js" data-game="redstring"></script>
 </body>
 </html>
