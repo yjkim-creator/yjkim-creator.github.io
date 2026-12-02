@@ -91,17 +91,17 @@
   const TEXT = {
     ko: { title: '광고 제거', desc: '중간 광고가 사라지고, 2배·3배 보상을 광고 없이 바로 받아요. 한 번 사면 계속 유지돼요.',
       desc0: '게임 중간에 나오는 광고가 사라져요. 한 번 사면 계속 유지돼요.', open: '🚫 광고 제거', close: '닫기',
-      done: '✓ 구매함', doneDesc: '고마워요! 이제 광고 없이 즐길 수 있어요.', buy: '구매', restore: '구매 복원', tip: '이미 샀다면 같은 단추를 누르면 복원돼요.',
+      done: '✓ 구매함', doneDesc: '고마워요! 이제 광고 없이 즐길 수 있어요.', buy: '구매', restore: '구매 복원', tip: '이미 샀다면 같은 단추를 누르면 복원돼요.', keep: '구매는 Google Play·App Store 계정에 남아요. 앱을 지웠다 다시 설치해도 “구매 복원”으로 되찾을 수 있어요.',
       ok: '광고를 제거했어요. 고마워요!', restored: '구매를 복원했어요.', none: '복원할 구매 내역이 없어요.', pending: '결제를 확인하고 있어요. 끝나면 광고가 사라져요.',
       fail: '결제를 마치지 못했어요. 잠시 후 다시 해 주세요.', cancel: '' },
     en: { title: 'Remove ads', desc: 'No more ads between games, and 2×/3× rewards come instantly without watching an ad. Buy once, keep it forever.',
       desc0: 'No more ads between games. Buy once, keep it forever.', open: '🚫 Remove ads', close: 'Close',
-      done: '✓ Purchased', doneDesc: 'Thank you! Enjoy the game ad-free.', buy: 'Buy', restore: 'Restore purchase', tip: 'Already bought it? Tap the same button to restore.',
+      done: '✓ Purchased', doneDesc: 'Thank you! Enjoy the game ad-free.', buy: 'Buy', restore: 'Restore purchase', tip: 'Already bought it? Tap the same button to restore.', keep: 'Your purchase is saved to your Google Play / App Store account. If you reinstall, use Restore purchase to get it back.',
       ok: 'Ads removed. Thank you!', restored: 'Purchase restored.', none: 'No purchase to restore.', pending: 'Payment is being confirmed. Ads will go away once it completes.',
       fail: 'The purchase did not go through. Please try again later.', cancel: '' },
     ja: { title: '広告を削除', desc: 'ゲームの合間の広告がなくなり、2倍・3倍のごほうびも広告なしですぐにもらえます。一度買えばずっと有効です。',
       desc0: 'ゲームの合間の広告がなくなります。一度買えばずっと有効です。', open: '🚫 広告を削除', close: '閉じる',
-      done: '✓ 購入済み', doneDesc: 'ありがとうございます！広告なしでお楽しみください。', buy: '購入', restore: '購入を復元', tip: 'すでに購入済みなら、同じボタンで復元できます。',
+      done: '✓ 購入済み', doneDesc: 'ありがとうございます！広告なしでお楽しみください。', buy: '購入', restore: '購入を復元', tip: 'すでに購入済みなら、同じボタンで復元できます。', keep: '購入はGoogle Play・App Storeのアカウントに保存されます。再インストールしても「購入を復元」で戻せます。',
       ok: '広告を削除しました。ありがとうございます！', restored: '購入を復元しました。', none: '復元できる購入がありません。', pending: '支払いを確認しています。完了すると広告がなくなります。',
       fail: '購入を完了できませんでした。しばらくしてからもう一度お試しください。', cancel: '' },
   };
@@ -121,7 +121,8 @@
       ? `<button class="kkna-restore" data-kkna="restore" ${busy ? 'disabled' : ''}>${busy === 'restore' ? '…' : esc(t.restore)}</button>`
       : `<small class="kkna-tip">${esc(t.tip)}</small>`;
     el.innerHTML = `<div class="kkna-row"><div class="kkna-tx"><b>${esc(t.title)}</b><small>${esc(owned ? t.doneDesc : (REWARDS ? t.desc : t.desc0))}</small></div>${btn}</div>`
-      + (foot || note ? `<div class="kkna-foot">${foot}${note ? `<span class="kkna-msg">${esc(note)}</span>` : ''}</div>` : '');
+      + (foot || note ? `<div class="kkna-foot">${foot}${note ? `<span class="kkna-msg">${esc(note)}</span>` : ''}</div>` : '')
+      + (!owned && api.canRestore() ? `<small class="kkna-keep" style="display:block;margin-top:6px;font-size:11.5px;opacity:.7;line-height:1.4">${esc(t.keep)}</small>` : '');
   }
   function paintAll() {
     for (let i = boxes.length - 1; i >= 0; i -= 1) {

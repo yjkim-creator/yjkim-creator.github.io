@@ -471,8 +471,8 @@
       <div class="row three"><button class="ghost" id="pickBtn">${T.stagePick}</button>
       <button class="ghost" id="shopBtn">${T.shop}</button>
       <button class="ghost" id="titleBook">${T.book}</button></div>
-      <div class="row"><button class="ghost" id="questBtn">${T.questsBtn(questCount(), 3)}</button>
-      <button class="ghost" data-rank-open>${/^en/i.test(navigator.language || '') ? '🏆 Leaderboard' : '🏆 전국 랭킹'}</button></div>`;
+      <div class="row tbar"><button class="ghost" id="questBtn">📋 ${ko ? "할 일" : "Tasks"} ${questCount()}/3</button>
+      <button class="ghost" data-rank-open>${/^en/i.test(navigator.language || '') ? '🏆 Ranking' : '🏆 랭킹'}</button></div>`;
     sheet.classList.add('open');
     $('#questBtn').addEventListener('click', (e) => { e.stopPropagation(); openQuests(); });
     $('#stageBtn').addEventListener('click', (e) => { e.stopPropagation(); openStage(nextStage()); });

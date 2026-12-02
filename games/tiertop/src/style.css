@@ -172,3 +172,6 @@ li:not(.on) .mini { opacity: .55; }
 .kkna-restore { min-height: 32px; padding: 0 10px; border: 0; background: none; color: var(--cocoa); font-size: 13px; font-weight: 800; text-decoration: underline; }
 .kkna-tip, .kkna-msg { font-size: 12px; opacity: .8; }
 .kkna-msg { font-weight: 800; opacity: 1; color: var(--pink-deep); }
+/* 첫 화면 아래 작은 단추 줄(할 일·랭킹·광고 제거): 한 줄에 들어가게 */
+.row.tbar { width: 100%; }
+.row.tbar .ghost { flex: 1 1 0; min-width: 0; padding: 0 4px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
