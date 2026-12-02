@@ -455,3 +455,13 @@ body.shot .veil { position: absolute; }
 .tools:has(.kk-vib) { gap: 4px; }
 .tools:has(.kk-vib) .icon { width: 40px; }
 body:has([data-noads-top]:not([hidden])) .strands .date { font-size: 10.5px; letter-spacing: -0.3px; }
+/* 2026-12-02 좁은 화면(400 이하)에 광고 제거 단추까지 붙으면 실패 표시를 줄여 날짜가 안 잘리게 */
+@media (max-width: 400px) {
+  body:has([data-noads-top]:not([hidden])) .spool { width: 12px; }
+  body:has([data-noads-top]:not([hidden])) .strands { gap: 3px; }
+  body:has([data-noads-top]:not([hidden])) .tools:has(.kk-vib) .icon { width: 38px; }
+}
+
+/* 12-02 남은 돋보기 수(앱 안에서만) */
+.lens-btn { position: relative; }
+.lens-n { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #b5342c; color: #fff; font: 700 11px/18px system-ui, sans-serif; text-align: center; }

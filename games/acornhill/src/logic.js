@@ -381,7 +381,8 @@
   ];
   const continueCost = (cont) => 30 * 2 ** Math.max(0, cont | 0);
   const AD_WILD_PER_DAY = 3;
-  const wallet = (save) => Math.max(0, (save.acorns | 0) - (save.spent | 0));
+  // bought 는 상점(인앱)에서 산 도토리: 지갑에만 더하고 겨울 창고 해금(acorns)에는 넣지 않는다.
+  const wallet = (save) => Math.max(0, (save.acorns | 0) + (save.bought | 0) - (save.spent | 0));
   const upLevel = (save, id) => (save.up && save.up[id]) | 0;
   function upCost(save, id) {
     const u = UPGRADES[id];
@@ -464,6 +465,7 @@
       daily: {},
       round: validRound(raw.round),
       spent: 0,
+      bought: 0,
       inv: { wild: 0, undo: 0 },
       up: { pouch: 0, finish: 0, gather: 0 },
       backs: ['oak'],
@@ -471,7 +473,8 @@
       att: { last: '', days: 0 },
       adWild: { day: '', n: 0 },
     };
-    out.spent = num(raw.spent, 0, out.acorns, 0);
+    out.bought = num(raw.bought, 0, 1e9, 0);
+    out.spent = num(raw.spent, 0, out.acorns + out.bought, 0);
     if (raw.inv && typeof raw.inv === 'object') Object.keys(ITEMS).forEach((k) => { out.inv[k] = num(raw.inv[k], 0, ITEMS[k].max, 0); });
     if (raw.up && typeof raw.up === 'object') Object.keys(UPGRADES).forEach((k) => { out.up[k] = num(raw.up[k], 0, UPGRADES[k].max || 999, 0); });
     if (Array.isArray(raw.backs)) raw.backs.forEach((b) => { if (BACKS.some((x) => x.id === b) && !out.backs.includes(b)) out.backs.push(b); });

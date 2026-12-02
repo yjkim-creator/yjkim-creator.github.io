@@ -233,3 +233,25 @@ ul.deco button.on { background: transparent; color: var(--sea); opacity: 1; }
 .sw i { flex: 1; }
 .sw.paper { border: 2px solid; }
 .deco-note { margin: 10px 0 10px !important; font-size: 12px !important; color: #6B5D4E !important; }
+
+/* 좁은 화면(360 등): 제목이 등불에 가리지 않게 머리줄을 줄인다 */
+.title > div { min-width: 0; }
+@media (max-width: 400px) {
+  .top { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  .top:has(.kk-vib) { grid-template-columns: minmax(0, 1fr) auto 40px 40px; }
+  .top:has(.kk-vib):has([data-noads-top]:not([hidden])) { grid-template-columns: minmax(0, 1fr) auto 40px 40px 40px; }
+  .top:not(:has(.kk-vib)):has([data-noads-top]:not([hidden])) { grid-template-columns: minmax(0, 1fr) auto 40px 40px; }
+  .top:not(:has(.kk-vib)):not(:has([data-noads-top]:not([hidden]))) { grid-template-columns: minmax(0, 1fr) auto 40px; }
+  .top .icon.sound { width: 40px; height: 40px; }
+  .top .icon.sound svg { width: 20px; height: 20px; }
+  .title { gap: 8px; }
+  .title b { font-size: 18px; }
+  .title small { font-size: 12px; }
+  .lanterns { gap: 2px; }
+  .lantern { width: 18px; height: 26px; }
+}
+
+/* 12-02 등대 빛 남은 개수(앱 안에서만) */
+.tab { position: relative; }
+.tab .hint-n { position: absolute; top: 4px; right: 6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #C8553D; color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+.tab .hint-n[hidden] { display: none; }

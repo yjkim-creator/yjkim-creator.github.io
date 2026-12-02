@@ -126,7 +126,7 @@
         <div class="card strokes-card"><small>${TEXT.strokes}</small><div class="dots" id="dots"></div></div>
       </section>
       <div class="mini" id="mini"></div>
-      <div class="board" id="board"><canvas id="cv"></canvas><div class="toast" id="toast"></div></div>
+      <div class="board" id="board"><canvas id="cv"></canvas><div class="toast" id="toast"></div><button class="mull" id="mullBtn" hidden></button></div>
       <p class="hint" id="hint">${TEXT.hint}</p>
     </div>
     <div class="sheet hidden" id="sheet"></div>
@@ -143,6 +143,22 @@
   let ball = null; // 굴러가는 공
   let rest = null; // 멈춘 공 자리
   let shotFrom = null;
+  let undoSnap = null; // 마지막 한 타를 되돌릴 자리(홀이 끝나지 않은 타만)
+  // 12-02 '다시 치기'(앱 안에서만): 방금 친 한 타를 없던 일로. 하루 무료 3번 + 산 다시 치기.
+  const MULL = { ko: '↩ 다시 치기', en: '↩ Retake', ja: '↩ 打ち直し' };
+  function mullOn() { return !!(window.kkPacks && Number.isFinite(kkPacks.hintLeft())); }
+  function mullPaint() {
+    const b = document.getElementById('mullBtn');
+    if (!b) return;
+    const show = mullOn() && !!undoSnap && !ball;
+    b.hidden = !show;
+    if (show) b.textContent = `${ko ? MULL.ko : MULL.en} · ${kkPacks.hintLeft()}`;
+  }
+  if (window.kkPacks) {
+    kkPacks.setup({ kind: 'hint', free: 3, unit: { ko: '다시 치기', en: 'retakes', ja: '打ち直し' }, icon: '↩️',
+      items: [{ id: 'hint_s', amount: 10 }, { id: 'hint_l', amount: 40, tag: '+33%' }] });
+    document.addEventListener('kkpacks', mullPaint);
+  }
   let aim = null;
   let trail = [];
   let splash = null;
@@ -453,7 +469,9 @@
       trail = [];
     }
     if (result === 'cup') { sinking = 0.01; sfx.cup(); if (!SHOT) window.Haptics && Haptics.buzz('good'); }
+    const before = JSON.parse(JSON.stringify(state));
     const { state: next, holeOut } = L.applyShot(state, outcome, hole);
+    undoSnap = holeOut ? null : { state: before, at: { ...shotFrom } }; // 12-02 다시 치기(앱 안 힌트)
     state = next;
     save();
     rest = { x: outcome.x, y: outcome.y };
@@ -496,6 +514,19 @@
 
   document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
   $('recBtn').addEventListener('click', () => { sfx.tap(); openRecords(); });
+  ['pointerdown', 'mousedown', 'touchstart'].forEach((ev) => $('mullBtn').addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
+  $('mullBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!undoSnap || ball || !mullOn()) return;
+    if (!kkPacks.useHint()) return;
+    state = undoSnap.state;
+    rest = { ...undoSnap.at };
+    undoSnap = null;
+    trail = [];
+    sfx.tap();
+    save();
+    refresh();
+  });
   $('soundBtn').addEventListener('click', () => {
     state = { ...state, sound: !state.sound };
     save();
@@ -507,6 +538,7 @@
 
   const SPEAKER = '<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>';
   function refresh() {
+    mullPaint();
     document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.mode === state.mode));
     $('soundBtn').innerHTML = `${SPEAKER}${state.sound ? '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;
     $('soundBtn').setAttribute('aria-pressed', String(state.sound));

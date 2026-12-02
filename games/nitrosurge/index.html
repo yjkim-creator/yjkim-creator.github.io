@@ -194,6 +194,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mH{font:900 italic 18px/1 system-ui,sans-serif;letter-spacing:2px;width:min(420px,100%);text-align:left;margin-top:6px}
 .lvbar i{width:14px;height:5px;border-radius:2px;background:rgba(255,255,255,.18)}
 .lvbar i.f{background:var(--yellow);box-shadow:0 0 6px #ff9a00}
+/* 12-02 좁은 화면에서 한 글자만 다음 줄로 넘어가지 않게 */
+body{text-wrap:pretty}html:lang(ko) body{word-break:keep-all}
+.coins{white-space:nowrap}
 </style>
   <script type="module" src="https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js"></script>
   <script type="module">
@@ -303,7 +306,11 @@ function setupAds(sdk) {
 if (document.readyState === "complete") setTimeout(startOnestore, 800);
 else window.addEventListener("load", () => setTimeout(startOnestore, 800));
   </script>
-  <script src="src/noads.js?v=5" data-game="nitrosurge" data-rewards="1"></script>
+  <script src="src/noads.js?v=10" data-game="nitrosurge" data-langs="ko,en,ja" data-rewards="1"></script>
+  <script src="src/packs.js?v=3" data-game="nitrosurge" data-langs="ko,en,ja"></script>
+<!-- 12-02 줄바꿈: 한국어는 낱말 단위, 일본어는 구 단위로 끊고 한 글자만 다음 줄로 넘기지 않는다 -->
+<script>(function(){try{var e=document.documentElement,n=navigator.language||'';if(!e.getAttribute('data-kk-lang')){e.lang=/^ko/i.test(n)?'ko':/^ja/i.test(n)?'ja':'en';e.setAttribute('data-kk-lang','1');}}catch(x){}})();</script>
+<style>body{text-wrap:pretty}html:lang(ko) body{word-break:keep-all}html:lang(ja) body{word-break:auto-phrase}</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -389,6 +396,7 @@ else window.addEventListener("load", () => setTimeout(startOnestore, 800));
   <button id="shopClose" class="btn ghost">✕ CLOSE</button>
 </div>
 
+<script>(function(){var n=navigator.language||'';var L=/^ja/i.test(n)?'ja':/^en/i.test(n)?'en':/^ko/i.test(n)?'ko':'en';window.KK_LANG=L;if(L==='ko')return;document.documentElement.lang=L;var T={"끝없는 네온 하이웨이를 질주하라": {"en": "Race the endless neon highway", "ja": "果てしないネオンハイウェイを駆け抜けろ"}, "◀ ▶ 화면 왼쪽 · 오른쪽을 눌러 핸들 조작": {"en": "◀ ▶ Tap the left or right side to steer", "ja": "◀ ▶ 画面の左右をタップしてハンドル操作"}, "⚡ 니트로 버튼을 누르고 있으면 부스트": {"en": "⚡ Hold the NITRO button to boost", "ja": "⚡ NITROボタンを長押しでブースト"}, "차를 아슬아슬하게 스쳐 추월하면 콤보 + 니트로 충전": {"en": "Pass cars by a hair for combos and nitro", "ja": "車をギリギリで追い越すとコンボ＋ニトロ充電"}, "노란 날개는 4초 비행 · 길 위 점프대는 짧게 도약": {"en": "Yellow wings: fly for 4 s · Ramps: a short jump", "ja": "黄色い翼で4秒飛行・ジャンプ台で小ジャンプ"}, "🔊 효과음": {"en": "🔊 SFX", "ja": "🔊 効果音"}, "🎵 음악": {"en": "🎵 Music", "ja": "🎵 音楽"}, "📳 진동": {"en": "📳 Vibration", "ja": "📳 振動"}, "주행 거리": {"en": "Distance", "ja": "走行距離"}, "최고 속도": {"en": "Top speed", "ja": "最高速度"}, "니어 미스": {"en": "Near misses", "ja": "ニアミス"}, "최대 콤보": {"en": "Max combo", "ja": "最大コンボ"}};var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),x;while((x=w.nextNode())){var s=x.nodeValue.trim();if(T[s])x.nodeValue=T[s][L];}var p=document.getElementById('pauseBtn');if(p)p.setAttribute('aria-label','Pause');})();</script>
 <script>
 'use strict';
 (() => {
@@ -418,6 +426,13 @@ const shade = (s, k) => rgb(k > 0 ? mixc(hex(s), [255, 255, 255], k) : mixc(hex(
 let store = {};
 try { store = JSON.parse(localStorage.getItem('nitrosurge') || '{}'); } catch (e) { store = {}; }
 const save = () => { try { localStorage.setItem('nitrosurge', JSON.stringify(store)); } catch (e) { /* 저장 불가 환경 */ } };
+// 12-02 코인 묶음·첫 구매 꾸러미(인앱, 앱 안에서만)
+if (window.kkPacks) kkPacks.setup({
+  unit: { ko: '코인', en: 'coins', ja: 'コイン' }, icon: '🪙', near: '#coinT|#mCoins|#shopCoins',
+  items: [{ id: 'pack_s', amount: 3000 }, { id: 'pack_m', amount: 16500, tag: '+10%' }, { id: 'pack_l', amount: 37500, tag: '+25%' }],
+  starter: { id: 'starter', amount: 20000 },
+  grant(n) { store.coins = (store.coins | 0) + n; localStorage.setItem('nitrosurge', JSON.stringify(store)); try { document.querySelectorAll('#coinT,#mCoins,#shopCoins').forEach((e) => { e.textContent = store.coins.toLocaleString(); }); } catch (e) { /* 무시 */ } },
+});
 if (store.snd === undefined) store.snd = true;
 if (store.vib === undefined) store.vib = true;
 if (store.mus === undefined) store.mus = true;
@@ -475,7 +490,7 @@ const UPGRADES = [
   { key: 'tank', icon: '⚡', cost: [2000, 4000, 7000, 11000, 16000], now: (lv) => '+' + tankPct(lv) + '%', next: tankPct },
   { key: 'hp', icon: '🛡️', cost: [15000, 40000], now: (lv) => '♥' + maxHearts(lv), next: maxHearts },
   { key: 'cb', icon: '🪙', cost: [3000, 6000, 10000, 15000, 22000], now: (lv) => '+' + Math.round((coinMult(lv) - 1) * 100) + '%', next: (lv) => Math.round((coinMult(lv) - 1) * 100) },
-  { key: 'eng', icon: '🔧', inf: true, cost: engCost, now: (lv) => 'Lv ' + lv, next: (lv) => 2 * lv },
+  { key: 'eng', icon: '🔧', inf: true, cost: engCost, now: (lv) => 'Lv ' + lv, next: (lv) => 2 * lv },
 ];
 const upCost = (u, lv) => (u.inf ? u.cost(lv) : u.cost[lv]);
 const upTop = (u) => (u.inf ? Infinity : u.cost.length);
@@ -1730,7 +1745,7 @@ window.NS = {
 
 function showBanner(i) {
   const z = ZONES[i % ZONES.length];
-  $('banZ').textContent = 'ZONE ' + (i + 1) + ' · ' + z.ko;
+  $('banZ').textContent = 'ZONE ' + (i + 1) + (window.KK_LANG === 'ko' ? ' · ' + z.ko : '');
   $('banN').textContent = z.name;
   const b = $('banner'); b.style.setProperty('--c', z.edge);
   b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');

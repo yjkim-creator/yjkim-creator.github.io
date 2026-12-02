@@ -184,3 +184,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   #score.bump { animation: none; }
 }
+
+/* 12-02 광고 제거 아이콘 글자가 뭉개지지 않게 크게 */
+[data-noads-top] svg { width: 28px !important; height: 28px !important; }

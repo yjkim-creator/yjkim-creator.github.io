@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>붉은 실 단서판</title>
-  <link rel="stylesheet" href="src/style.css?v=2">
+  <link rel="stylesheet" href="src/style.css?v=r5">
   <script>
 // 원스토어 글로벌: 앱이 정해 준 게임 언어(userLanguage)가 저장돼 있으면 기기 언어 대신 그것을 쓴다.
 (function () {
@@ -87,7 +87,11 @@ function startOnestore() {
 startOnestore();
   </script>
   <script>document.documentElement.classList.add("has-rank");</script>
-  <script src="src/noads.js?v=5" data-game="redstring"></script>
+  <script src="src/noads.js?v=10" data-game="redstring"></script>
+  <script src="src/packs.js?v=3" data-game="redstring"></script>
+<!-- 12-02 줄바꿈: 한국어는 낱말 단위, 일본어는 구 단위로 끊고 한 글자만 다음 줄로 넘기지 않는다 -->
+<script>(function(){try{var e=document.documentElement,n=navigator.language||'';if(!e.getAttribute('data-kk-lang')){e.lang=/^ko/i.test(n)?'ko':/^ja/i.test(n)?'ja':'en';e.setAttribute('data-kk-lang','1');}}catch(x){}})();</script>
+<style>body{text-wrap:pretty}html:lang(ko) body{word-break:keep-all}html:lang(ja) body{word-break:auto-phrase}</style>
 </head>
 <body>
   <main id="app"></main>
@@ -95,7 +99,7 @@ startOnestore();
   <script src="lib/sfx.js"></script>
   <script src="src/bank.js"></script>
   <script src="src/logic.js"></script>
-  <script src="src/app.js"></script>
+  <script src="src/app.js?v=r6"></script>
 <script src="src/leaderboard.js"></script>
 <script>window.Rank && Rank.setup(Object.assign({"game": "redstring", "title": "붉은 실 단서판 · 밝혀낸 단서", "unit": "개", "max": 100000, "theme": {"accent": "#B3362B"}}, { read: function () { try { return Number(Logic.foundCount(Logic.sanitize(JSON.parse(localStorage.getItem('redstring-v1'))), /^ko/i.test(navigator.language||'')?'ko':'en')) || 0; } catch (e) { return 0; } } }));</script>
 <script src="live.js" data-game="redstring"></script>

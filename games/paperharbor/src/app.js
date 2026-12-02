@@ -72,6 +72,16 @@
   let puzzle = null;
   let run = null;
   let hintId = null;
+  // 12-02 등대 빛 묶음(인앱). 웹·원스토어에서는 예전처럼 제한 없음.
+  function hintBadge() {
+    const n = window.kkPacks ? kkPacks.hintLeft() : Infinity;
+    document.querySelectorAll('.hint-n').forEach((b) => { b.hidden = !Number.isFinite(n); b.textContent = Number.isFinite(n) ? String(n) : ''; });
+  }
+  if (window.kkPacks) {
+    kkPacks.setup({ kind: 'hint', free: 3, unit: { ko: '등대 빛', en: 'beacons', ja: '灯台の光' }, icon: '🔦',
+      items: [{ id: 'hint_s', amount: 10 }, { id: 'hint_l', amount: 40, tag: '+33%' }] });
+    document.addEventListener('kkpacks', hintBadge);
+  }
   let hintUntil = 0;
   let overlay = null; // 'win' | 'lose' | 'book'
   const anims = [];
@@ -118,7 +128,7 @@
     <footer class="dock">
       <button class="tab" data-act="voyage"><span class="ico ico-sail"></span>${T.voyage}</button>
       <button class="tab" data-act="today"><span class="ico ico-sun"></span>${T.today}</button>
-      <button class="tab" data-act="hint"><span class="ico ico-beam"></span>${T.hint}</button>
+      <button class="tab" data-act="hint"><span class="ico ico-beam"></span>${T.hint}<b class="hint-n" hidden></b></button>
       <button class="tab" data-act="retry"><span class="ico ico-retry"></span>${T.retry}</button>
       <button class="tab" data-act="book"><span class="ico ico-book"></span>${T.book}</button>
     </footer>
@@ -644,6 +654,8 @@
       if (overlay) return;
       const free = Logic.freeBoats(puzzle, run.removed).filter((id) => !anims.some((a) => a.id === id));
       if (!free.length) return;
+      if (window.kkPacks && !kkPacks.useHint()) return; // 앱 안: 하루 무료 3번 + 산 등대 빛
+      hintBadge();
       hintId = free[0];
       hintUntil = now + 2200;
       Sfx.play('beacon');

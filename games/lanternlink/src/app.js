@@ -134,7 +134,8 @@
 
   function tileSize(board) {
     const wide = Math.min(document.body.clientWidth || innerWidth, 480) - 32;
-    const tall = (SHOT ? 732 : innerHeight) - (view === 'free' ? 320 : 400);
+    // 좁은 화면은 안내 글이 두 줄이 되어 30px 더 남긴다(아래 탭에 가리지 않게)
+    const tall = (SHOT ? 732 : innerHeight) - (view === 'free' ? 320 : 400) - ((document.body.clientWidth || innerWidth) < 400 ? 30 : 0);
     return Math.max(44, Math.min(76, Math.floor(Math.min(wide / board.w, tall / board.h))));
   }
 
@@ -172,6 +173,7 @@
       <div class="gauge"><b>${litN}</b><small>/ ${lamps}</small><span>${T.lanterns}</span></div>
       <div class="gauge"><b>${board.moves}</b><small>/ ${board.par}</small><span>${T.turns} · ${T.goal}</span></div>
       <button class="ghost" data-act="restart" ${board.moves && !board.done ? '' : 'disabled'}>${T.restart}</button>
+      ${hintOn() ? `<button class="ghost hintb" data-act="hint" ${board.done ? 'disabled' : ''} aria-label="hint">💡<small>${kkPacks.hintLeft()}</small></button>` : ''}
     </div>${note}`;
   }
 
@@ -192,7 +194,7 @@
     const d = state.day;
     const board = d.boards[d.at];
     const chips = d.boards.map((b, k) => `<button class="chip ${k === d.at ? 'sel' : ''} ${b.done ? 'done' : ''}" data-alley="${k}">
-      <span class="chip-n">${T.alley(k + 1)}</span><span class="chip-s">${T.size(b.w, b.h)}</span>${b.done ? stars(b.stars) : '<span class="stars dim">···</span>'}</button>`).join('');
+      <span class="chip-n">${T.alley(k + 1)}</span><span class="chip-s">${T.size(b.w, b.h)}</span>${stars(b.done ? b.stars : 0)}</button>`).join('');
     let card = '';
     if (board.done) {
       const all = d.boards.every((b) => b.done);
@@ -332,11 +334,31 @@
     }
   }
 
+  // 12-02 힌트(앱 안에서만): 정답과 다른 칸 하나를 맞는 방향까지 돌려 준다. 하루 무료 3번 + 산 힌트.
+  function hintOn() { return !!(window.kkPacks && Number.isFinite(kkPacks.hintLeft())); }
+  if (window.kkPacks) {
+    kkPacks.setup({ kind: 'hint', free: 3, unit: { ko: '힌트', en: 'hints', ja: 'ヒント' }, icon: '💡',
+      items: [{ id: 'hint_s', amount: 10 }, { id: 'hint_l', amount: 40, tag: '+33%' }] });
+    document.addEventListener('kkpacks', () => { try { render(); } catch (e) { /* 무시 */ } });
+  }
+  function useHint() {
+    const b = currentBoard();
+    if (!b || b.done) return;
+    const i = b.cur.findIndex((m, k) => k !== b.src && Logic.turnsTo(m, b.sol[k]) > 0);
+    if (i < 0) return;
+    if (!kkPacks.useHint()) return;
+    const n = Logic.turnsTo(b.cur[i], b.sol[i]);
+    for (let k = 0; k < n; k += 1) setTimeout(() => onTile(i), k * 160);
+    setTimeout(() => { try { render(); } catch (e) { /* 무시 */ } }, n * 160 + 60);
+  }
+
   function act(name) {
     if (name === 'sound') {
       state.sound = !state.sound;
       save();
       if (state.sound) sfx.click();
+    } else if (name === 'hint') {
+      if (hintOn()) useHint();
     } else if (name === 'restart') {
       const b = currentBoard();
       if (view === 'free') state.free = { ...state.free, board: Logic.restart(b) };

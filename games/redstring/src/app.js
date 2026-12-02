@@ -224,7 +224,14 @@
     tie.disabled = run.sel.length !== 4 || !!run.done;
     tie.addEventListener('click', onTie);
     dock.append(clear, tie);
-    if (run.hints >= Logic.HINTS || run.done) dock.querySelector('.lens-btn').classList.add('spent');
+    const extraLens = window.kkPacks && Number.isFinite(kkPacks.hintLeft());
+    if (extraLens && !run.done) {
+      // 남은 돋보기: 이 사건 무료 1번이 남았으면 +1
+      const left = kkPacks.hintLeft() + (run.hints < Logic.HINTS ? 1 : 0);
+      const badge = el('b', 'lens-n', String(left));
+      dock.querySelector('.lens-btn').append(badge);
+    }
+    if ((run.hints >= Logic.HINTS && !extraLens) || run.done) dock.querySelector('.lens-btn').classList.add('spent');
     app.append(dock);
 
     if (toast) {
@@ -486,10 +493,22 @@
     }, 700);
   }
 
+  if (window.kkPacks) {
+    kkPacks.setup({ kind: 'hint', free: 3, unit: { ko: '돋보기', en: 'lenses', ja: '虫めがね' }, icon: '🔍',
+      items: [{ id: 'hint_s', amount: 10 }, { id: 'hint_l', amount: 40, tag: '+33%' }] });
+    document.addEventListener('kkpacks', () => { try { render(); } catch (e) { /* 무시 */ } });
+  }
+
   function onHint() {
     startMusic();
     const run = state.run;
-    const out = Logic.hint(run);
+    // 12-02 앱 안: 사건마다 1번 무료 돋보기를 다 썼으면 하루 무료 3번 + 산 돋보기로 더 쓴다(웹은 예전처럼 1번)
+    let extra = false;
+    if (run.hints >= Logic.HINTS && !run.done && window.kkPacks && Number.isFinite(kkPacks.hintLeft())) {
+      if (!kkPacks.useHint()) return;
+      extra = true;
+    }
+    const out = Logic.hint(run, extra);
     if (!out.pair) { Sfx.play('error'); showToast(T.hintUsed, 'warn'); render(); return; }
     state.run = out.run;
     Sfx.play('power');

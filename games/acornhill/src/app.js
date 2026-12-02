@@ -20,7 +20,7 @@
   };
   const L = LANG === 'ja' ? JA : ko ? {
     hill: (n) => `언덕 ${n}`, today: '오늘의 언덕', score: '점수', streak: (n) => `${n}연속`, draw: '뒤집기', help: '도움',
-    coach: '바구니 맨 위 패보다 1 크거나 작은 패를 톡! 13 다음은 1이에요',
+    coach: '바구니 맨 위 패보다 1 크거나 작은 패를 톡! 13 다음은 1이에요',
     armed: '도토리를 던질 패를 고르세요. 숫자와 상관없이 걷어 냅니다',
     noMove: '걷을 패가 없어요. 더미를 뒤집으세요', covered: '위에 다른 패가 덮여 있어요', mismatch: (a) => `바구니 패 ${a}에서 하나 위나 아래만 이어져요`,
     won: '언덕을 다 걷었어요!', lost: '더미가 바닥났어요', leftStock: (n) => `남은 더미 ${n}장`, bonus: '마무리 보너스', got: (n) => `도토리 +${n}`,
@@ -126,6 +126,13 @@
     if (demo || shotMode) return;
     try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* 저장이 막혀도 게임은 이어진다. */ }
   };
+  // 12-02 도토리 묶음·첫 구매 꾸러미(인앱, 앱 안에서만). 산 도토리는 지갑(bought)에만 들어가고 창고 해금에는 안 센다.
+  if (window.kkPacks) kkPacks.setup({
+    unit: { ko: '도토리', en: 'acorns', ja: 'どんぐり' }, icon: '🌰', near: '.store-head b', nearInside: true,
+    items: [{ id: 'pack_s', amount: 300 }, { id: 'pack_m', amount: 1650, tag: '+10%' }, { id: 'pack_l', amount: 3750, tag: '+25%' }],
+    starter: { id: 'starter', amount: 2000 },
+    grant(n) { if (shotMode) throw new Error('shot'); save = { ...save, bought: (save.bought | 0) + n }; localStorage.setItem(KEY, JSON.stringify(save)); try { if (panel && !panel.hidden) openPanel(); } catch (e) { /* 무시 */ } },
+  });
 
   // ---------- 소리 ----------
   Sfx.define('card', (c, out, t, o) => {

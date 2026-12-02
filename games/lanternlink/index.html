@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>등불 골목</title>
-  <link rel="stylesheet" href="src/style.css">
+  <link rel="stylesheet" href="src/style.css?v=r5">
   <script>
 // 원스토어 글로벌: 앱이 정해 준 게임 언어(userLanguage)가 저장돼 있으면 기기 언어 대신 그것을 쓴다.
 (function () {
@@ -90,13 +90,17 @@ function setupAds(sdk) {
 if (document.readyState === "complete") setTimeout(startOnestore, 800);
 else window.addEventListener("load", () => setTimeout(startOnestore, 800));
   </script>
-  <script src="src/noads.js?v=5" data-game="lanternlink"></script>
+  <script src="src/noads.js?v=10" data-game="lanternlink"></script>
+  <script src="src/packs.js?v=3" data-game="lanternlink"></script>
+<!-- 12-02 줄바꿈: 한국어는 낱말 단위, 일본어는 구 단위로 끊고 한 글자만 다음 줄로 넘기지 않는다 -->
+<script>(function(){try{var e=document.documentElement,n=navigator.language||'';if(!e.getAttribute('data-kk-lang')){e.lang=/^ko/i.test(n)?'ko':/^ja/i.test(n)?'ja':'en';e.setAttribute('data-kk-lang','1');}}catch(x){}})();</script>
+<style>body{text-wrap:pretty}html:lang(ko) body{word-break:keep-all}html:lang(ja) body{word-break:auto-phrase}</style>
 </head>
 <body>
   <main id="app"></main>
   <script src="src/haptics.js" data-game="lanternlink" data-sound="[data-act=&quot;sound&quot;]" data-style="svg" data-off-class="muted"></script>
   <script src="src/logic.js"></script>
-  <script src="src/app.js"></script>
+  <script src="src/app.js?v=r6"></script>
 <script src="src/leaderboard.js"></script>
 <script>window.Rank && Rank.setup(Object.assign({"game": "lanternlink", "title": "등불 골목 · 밝힌 골목 수", "unit": "곳", "max": 100000, "theme": {"panel": "#1b2048", "text": "#f4ecda", "mute": "#9fa3cf", "accent": "#ffc96b", "accentText": "#11143a"}}, { read: function () { return +(JSON.parse(localStorage.getItem('lanternlink-v1')||'{}').cleared)||0; } }));</script>
 <script src="live.js" data-game="lanternlink"></script>

@@ -440,7 +440,26 @@
 
   // Overlay -----------------------------------------------------------------
 
-  function showOverlay({ title, score, detail, primary, secondary, action }) {
+  function rerollOn() { return !!(window.kkPacks && Number.isFinite(kkPacks.hintLeft())); }
+  if (window.kkPacks) {
+    kkPacks.setup({ kind: 'hint', free: 3, unit: { ko: '새 블록', en: 'new blocks', ja: '新しいブロック' }, icon: '🔄',
+      items: [{ id: 'hint_s', amount: 10 }, { id: 'hint_l', amount: 40, tag: '+33%' }] });
+    document.addEventListener('kkpacks', () => { const b = $('overlay-secondary'); if (secondaryAction && b && !b.hidden) b.textContent = `🔄 ${KOREAN ? '새 블록 받고 계속' : 'New blocks, keep going'} · ${kkPacks.hintLeft()}`; });
+  }
+  function doReroll() {
+    if (!kkPacks.useHint()) return false;
+    G.reroll(state);
+    const now = performance.now();
+    fx.pops = state.tray.map(() => now);
+    saveGame();
+    updateHud(false);
+    requestDraw();
+    if (state.gameOver) setTimeout(showGameOver, 400);
+    return true;
+  }
+  let secondaryAction = null;
+  function showOverlay({ title, score, detail, primary, secondary, action, secondaryAction: sa }) {
+    secondaryAction = sa || null;
     $('overlay-title').textContent = title;
     $('overlay-score').textContent = score;
     $('overlay-detail').textContent = detail;
@@ -460,6 +479,9 @@
       score: String(state.score),
       detail: record ? '' : TEXT.bestScore(best),
       primary: TEXT.again,
+      // 12-02 앱 안: 새 블록을 받아 이어 하기(하루 무료 3번 + 산 새 블록)
+      secondary: rerollOn() ? `🔄 ${KOREAN ? '새 블록 받고 계속' : 'New blocks, keep going'} · ${kkPacks.hintLeft()}` : '',
+      secondaryAction: rerollOn() ? doReroll : null,
       // 전면 광고는 '다시 하기'를 누를 때만 띄운다(결과가 뜨는 순간에는 띄우지 않음).
       action: () => { if (window.onestoreAd) window.onestoreAd.atBreak(); newGame(); },
     });
@@ -632,6 +654,7 @@
   });
 
   $('overlay-secondary').addEventListener('click', () => {
+    if (secondaryAction) { const f = secondaryAction; if (f() === false) return; }
     $('overlay').hidden = true;
   });
 

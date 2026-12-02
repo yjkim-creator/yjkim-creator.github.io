@@ -5,6 +5,7 @@
   const SAVE_KEY = 'tiertop-save-v1';
   const RUN_KEY = 'tiertop-run-v1';
   const ko = /^ko/i.test(navigator.language || 'ko');
+  try { document.documentElement.lang = ko ? 'ko' : /^ja/i.test(navigator.language || '') ? 'ja' : 'en'; } catch (e) { /* 무시 */ }
   const T = ko ? {
     title: '층층 베이커리', order: (n) => `${n}의 주문`, layers: (n) => `${n}층`, start: '굽기 시작', resume: '이어서 쌓기', again: '다시 굽기',
     book: '맛 도감', close: '닫기', best: '최고', stamps: '단골 도장', today: '오늘 최고', tapHint: '화면을 톡 — 층이 떨어져요',
@@ -110,6 +111,14 @@
       else localStorage.removeItem(RUN_KEY);
     } catch { /* 무시 */ }
   };
+
+  // 12-02 별 묶음·첫 구매 꾸러미(인앱, 앱 안에서만). 산 별은 단계 지갑(purse)에 바로 들어간다.
+  if (window.kkPacks) kkPacks.setup({
+    unit: { ko: '별', en: 'stars', ja: '星' }, icon: '⭐', near: '.paper header > span', nearInside: true,
+    items: [{ id: 'pack_s', amount: 15 }, { id: 'pack_m', amount: 80, tag: '+10%' }, { id: 'pack_l', amount: 180, tag: '+25%' }],
+    starter: { id: 'starter', amount: 100 },
+    grant(n) { if (demo) throw new Error('demo'); save = { ...save, stage: { ...save.stage, purse: (save.stage.purse | 0) + n } }; localStorage.setItem(SAVE_KEY, JSON.stringify(save)); if (shopOpen) openShop(); },
+  });
 
   // ---------- 무대 ----------
   const app = document.getElementById('app');
@@ -472,7 +481,7 @@
       <button class="ghost" id="shopBtn">${T.shop}</button>
       <button class="ghost" id="titleBook">${T.book}</button></div>
       <div class="row tbar"><button class="ghost" id="questBtn">📋 ${ko ? "할 일" : "Tasks"} ${questCount()}/3</button>
-      <button class="ghost" data-rank-open>${/^en/i.test(navigator.language || '') ? '🏆 Ranking' : '🏆 랭킹'}</button></div>`;
+      <button class="ghost" data-rank-open>${ko ? '🏆 랭킹' : '🏆 Ranking'}</button></div>`;
     sheet.classList.add('open');
     $('#questBtn').addEventListener('click', (e) => { e.stopPropagation(); openQuests(); });
     $('#stageBtn').addEventListener('click', (e) => { e.stopPropagation(); openStage(nextStage()); });
@@ -505,7 +514,7 @@
       ${pending && save.stage.revive > 0 ? `<button class="go" id="reviveBtn">${T.reviveUse(save.stage.revive)}</button>` : ''}
       ${pending && save.stage.revive < 1 ? `<button class="go" id="reviveBuy">${T.reviveBuy(Logic.REVIVE_COST)}</button>` : ''}
       ${pending ? `<button class="ghost" id="giveUp">${T.giveUp}</button>` : `<button class="go" id="againBtn">${T.again}</button>`}
-      <button class="ghost" data-rank-open>${/^en/i.test(navigator.language || '') ? '🏆 Leaderboard' : '🏆 전국 랭킹'}</button>
+      <button class="ghost" data-rank-open>${ko ? '🏆 전국 랭킹' : '🏆 Leaderboard'}</button>
       <div class="row"><button class="ghost" id="endBook">${T.book}</button><button class="ghost" id="endMenu">${T.menu}</button></div>`;
     sheet.classList.add('open');
     if (info.unlocked.length) setTimeout(() => Sfx.play('power'), 400);

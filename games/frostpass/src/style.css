@@ -297,7 +297,13 @@ body.shot .sheet, body.shot .panel { animation: none; }
   .log { width: 24px; }
   .card.big .cdesc { display: block; font-size: 10.5px; }
 }
-@media (max-height: 640px) {
+@media (max-height: 700px) {
   .cdesc { display: none; }
   .card { min-height: 80px; }
 }
+
+/* 12-02 되돌리기(앱 안에서만) */
+.undo-btn { margin-left: auto; min-height: 44px; min-width: 52px; padding: 0 10px; border-radius: 14px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: inherit; font-weight: 800; font-size: 14px; }
+.undo-btn[hidden] { display: none; }
+.row:has(> :only-child) { grid-template-columns: 1fr; }
+.row ~ [data-rank-open], .row ~ [data-noads-open], [data-rank-open] + [data-noads-open] { margin-top: 10px; }

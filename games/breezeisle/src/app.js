@@ -129,6 +129,7 @@
 
   let shownScore = run.score;
   function paintHud(instant) {
+    try { undoPaint(); } catch (e) { /* 무시 */ }
     const m = $('#mode');
     m.querySelector('.label').innerHTML = mode === 'daily' ? `${S.daily}<small>${dateLabel(today)}</small>` : `${S.free}<small>${fmt(run.turn)} ${S.turn}</small>`;
     m.classList.toggle('free', mode === 'free');
@@ -194,12 +195,46 @@
     view.showCursor(i, run.cur, cells, ok);
   }
 
+  // 12-02 '되돌리기'(앱 안에서만): 방금 놓은 한 수를 없던 일로. 하루 무료 3번 + 산 되돌리기.
+  let undoRun = null;
+  const UNDO = ko ? '↩ 되돌리기' : '↩ Undo';
+  function undoOn() { return !!(window.kkPacks && Number.isFinite(kkPacks.hintLeft())); }
+  function undoPaint() {
+    let b = document.getElementById('undoBtn');
+    if (!b) {
+      b = document.createElement('button');
+      b.id = 'undoBtn'; b.type = 'button'; b.className = 'undo-btn'; b.hidden = true;
+      b.addEventListener('click', (e) => { e.stopPropagation(); doUndo(); });
+      document.body.appendChild(b);
+    }
+    const show = undoOn() && !!undoRun && !animating && !run.over;
+    b.hidden = !show;
+    if (show) b.textContent = `${UNDO} · ${kkPacks.hintLeft()}`;
+  }
+  function doUndo() {
+    if (!undoRun || animating || !undoOn()) return;
+    if (!kkPacks.useHint()) return;
+    run = undoRun;
+    undoRun = null;
+    if (!demo) { save[mode] = run; writeSave(); }
+    closeSheet();
+    view.sync(run.board);
+    paintHud(true);
+    undoPaint();
+  }
+  if (window.kkPacks) {
+    kkPacks.setup({ kind: 'hint', free: 3, unit: { ko: '되돌리기', en: 'undos', ja: '戻す' }, icon: '↩️',
+      items: [{ id: 'hint_s', amount: 10 }, { id: 'hint_l', amount: 40, tag: '+33%' }] });
+    document.addEventListener('kkpacks', undoPaint);
+  }
+
   function commit(i, opts = {}) {
     if (animating || run.over) return false;
     const before = run;
     const { run: after, events } = L.place(run, i);
     if (!events.length) { Sfx.play('error'); Kit3D.shake(view.stage, 0.06); return false; }
     run = after;
+    undoRun = demo ? null : before; // 12-02 되돌리기(앱 안 힌트)
     if (!demo) {
       save[mode] = run;
       const found = { ...save.codex };
@@ -226,6 +261,7 @@
       hop: () => { if (Math.random() < 0.35) Sfx.play('squawk'); },
       done: () => {
         animating = false;
+        try { undoPaint(); } catch (e) { /* 무시 */ }
         if (run.over) gameOver();
         opts.done?.();
       },
@@ -288,6 +324,7 @@
       ${vsBestLine(run.score, prevBest)}
       ${madeSummary(run)}
       <p class="sub codex-line">${S.codexLine(L.ITEMS.filter((k) => save.codex[k]).length, L.ITEMS.length)}</p>
+      ${undoOn() && undoRun ? `<div class="row"><button data-act="undo">${UNDO} · ${kkPacks.hintLeft()}</button></div>` : ''}
       <div class="row"><button class="primary" data-act="again">${S.again}</button><button data-act="${isDaily ? 'toFree' : 'toDaily'}">${isDaily ? S.toFree : S.toDaily}</button></div>
       <div class="row"><button data-rank-open>${/^en/i.test(navigator.language || '') ? '🏆 Leaderboard' : '🏆 전국 랭킹'}</button></div>`, 'over');
   }
@@ -331,6 +368,7 @@
   function act(name) {
     Sfx.play('tap');
     if (name === 'close') closeSheet();
+    else if (name === 'undo') doUndo();
     else if (name === 'again') {
       closeSheet();
       if (window.onestoreAd) window.onestoreAd.atBreak();

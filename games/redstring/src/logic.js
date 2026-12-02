@@ -134,11 +134,14 @@
   }
 
   // 돋보기: 아직 못 푼 주제에서 같은 편 두 장을 알려 준다.
-  function hint(run) {
-    if (run.done || run.hints >= HINTS) return { run, pair: null };
+  // extra: 사건마다 1번인 무료 돋보기를 넘어 더 쓰는 경우(앱 안 돋보기 묶음). 같은 주제면 한 장씩 더 알려 준다.
+  function hint(run, extra) {
+    if (run.done || (run.hints >= HINTS && !extra)) return { run, pair: null };
     const g = run.groups.findIndex((_, i) => !run.solved.includes(i));
     if (g < 0) return { run, pair: null };
-    const pair = run.groups[g].words.slice(0, 2);
+    const words = run.groups[g].words;
+    const known = (run.hinted || []).filter((w) => words.includes(w)).length;
+    const pair = words.slice(0, Math.min(4, Math.max(2, known + 1)));
     return { run: { ...run, hints: run.hints + 1, hinted: pair, sel: pair.slice() }, pair };
   }
 

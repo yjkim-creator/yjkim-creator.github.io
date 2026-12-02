@@ -234,7 +234,18 @@
     };
   }
 
+  // 새 블록(앱 안 힌트 묶음): 남은 받침 블록을 새로 받는다. 놓을 자리가 생기면 게임이 이어진다.
+  function reroll(state) {
+    for (let i = 0; i < 6; i++) {
+      state.tray = deal(state);
+      state.gameOver = !state.tray.some((p) => p && anyFit(state.board, p.cells));
+      if (!state.gameOver) break;
+    }
+    return state;
+  }
+
   return {
+    reroll,
     SIZE,
     COLORS,
     TRAY_SIZE,

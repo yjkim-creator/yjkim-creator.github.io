@@ -89,21 +89,21 @@
   // ── 상점에 넣는 '광고 제거' 칸. 게임이 kkNoAds.mount(빈 요소, { lang: 'ko'|'en'|'ja' }) 로 부른다.
   // 모양은 게임 CSS 가 .kkna, .kkna-row, .kkna-tx, .kkna-buy, .kkna-foot, .kkna-restore, .kkna-msg 로 꾸민다.
   const TEXT = {
-    ko: { title: '광고 제거', desc: '중간 광고가 사라지고, 2배·3배 보상을 광고 없이 바로 받아요. 한 번 사면 계속 유지돼요.',
+    ko: { title: '광고 제거', desc: '중간 광고가 사라지고, 2·3배 보상을 광고 없이 바로 받아요. 한 번 사면 계속 유지돼요.',
       desc0: '게임 중간에 나오는 광고가 사라져요. 한 번 사면 계속 유지돼요.', open: '🚫 광고 제거', close: '닫기',
       done: '✓ 구매함', doneDesc: '고마워요! 이제 광고 없이 즐길 수 있어요.', buy: '구매', restore: '구매 복원', tip: '이미 샀다면 같은 단추를 누르면 복원돼요.', keep: '구매는 Google Play·App Store 계정에 남아요. 앱을 지웠다 다시 설치해도 “구매 복원”으로 되찾을 수 있어요.',
       ok: '광고를 제거했어요. 고마워요!', restored: '구매를 복원했어요.', none: '복원할 구매 내역이 없어요.', pending: '결제를 확인하고 있어요. 끝나면 광고가 사라져요.',
       fail: '결제를 마치지 못했어요. 잠시 후 다시 해 주세요.', cancel: '' },
     en: { title: 'Remove ads', desc: 'No more ads between games, and 2×/3× rewards come instantly without watching an ad. Buy once, keep it forever.',
-      desc0: 'No more ads between games. Buy once, keep it forever.', open: '🚫 Remove ads', close: 'Close',
+      desc0: 'No more ads between games. Buy once, keep it forever.', open: '🚫 No Ads', close: 'Close',
       done: '✓ Purchased', doneDesc: 'Thank you! Enjoy the game ad-free.', buy: 'Buy', restore: 'Restore purchase', tip: 'Already bought it? Tap the same button to restore.', keep: 'Your purchase is saved to your Google Play / App Store account. If you reinstall, use Restore purchase to get it back.',
       ok: 'Ads removed. Thank you!', restored: 'Purchase restored.', none: 'No purchase to restore.', pending: 'Payment is being confirmed. Ads will go away once it completes.',
       fail: 'The purchase did not go through. Please try again later.', cancel: '' },
-    ja: { title: '広告を削除', desc: 'ゲームの合間の広告がなくなり、2倍・3倍のごほうびも広告なしですぐにもらえます。一度買えばずっと有効です。',
-      desc0: 'ゲームの合間の広告がなくなります。一度買えばずっと有効です。', open: '🚫 広告を削除', close: '閉じる',
-      done: '✓ 購入済み', doneDesc: 'ありがとうございます！広告なしでお楽しみください。', buy: '購入', restore: '購入を復元', tip: 'すでに購入済みなら、同じボタンで復元できます。', keep: '購入はGoogle Play・App Storeのアカウントに保存されます。再インストールしても「購入を復元」で戻せます。',
-      ok: '広告を削除しました。ありがとうございます！', restored: '購入を復元しました。', none: '復元できる購入がありません。', pending: '支払いを確認しています。完了すると広告がなくなります。',
-      fail: '購入を完了できませんでした。しばらくしてからもう一度お試しください。', cancel: '' },
+    ja: { title: '広告を削除', desc: 'ゲームの​合間の​広告が​なくなり、​2〜3倍の​ごほうびも​広告なしで​すぐに​もらえます。​一度​買えば​ずっと​有効です。',
+      desc0: 'ゲームの​合間の​広告が​なくなります。​一度​買えば​ずっと​有効です。', open: '🚫 広告なし', close: '閉じる',
+      done: '✓ 購入済み', doneDesc: 'ありがとうございます！​広告なしで​お楽しみください。', buy: '購入', restore: '購入を復元', tip: 'すでに​購入済みなら、​同じ​ボタンで​復元できます。', keep: '購入は​Google Play・​App Storeの​アカウントに​保存されます。​再インストールしても​「購入を復元」で​戻せます。',
+      ok: '広告を削除しました。ありがとうございます！', restored: '購入を復元しました。', none: '復元できる購入がありません。', pending: '支払いを​確認しています。​完了すると​広告が​なくなります。',
+      fail: '購入を​完了できませんでした。​しばらくしてから​もう一度​お試しください。', cancel: '' },
   };
   const boxes = [];
   let busy = '';
@@ -137,6 +137,7 @@
     const old = boxes.find((b) => b.el === el);
     const box = old || { el };
     box.lang = opts.lang || 'en';
+    try { el.setAttribute('lang', box.lang); } catch (e) { /* 무시 */ }
     box.buyClass = opts.buyClass || '';
     if (!old) {
       boxes.push(box);
@@ -160,14 +161,16 @@
   // ── 상점이 없는 게임용: '광고 제거' 단추와 창.
   // 게임 화면의 [data-noads-open] 단추(없으면 랭킹 단추 [data-rank-open] 옆에 자동으로 만든 단추)를 누르면 창이 뜬다.
   // 살 수 있을 때(앱 안 + 스토어에 상품 있음)만 보이고, 이미 샀으면 숨긴다. 일반 브라우저에서는 안 보인다.
-  const LANG = (() => { const l = (navigator.language || 'en').toLowerCase(); return l.startsWith('ko') ? 'ko' : l.startsWith('ja') ? 'ja' : 'en'; })();
+  // 게임이 일본어를 지원할 때만(script data-langs="ko,en,ja") 일본어. 아니면 게임처럼 영어로 맞춘다.
+  const LANGS = ((me && me.dataset.langs) || 'ko,en').split(',');
+  const LANG = (() => { const l = (navigator.language || 'en').toLowerCase(); return l.startsWith('ko') ? 'ko' : (l.startsWith('ja') && LANGS.indexOf('ja') >= 0) ? 'ja' : 'en'; })();
   const CSS = `
 .kkns{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.5);font-family:system-ui,-apple-system,sans-serif}
 .kkns-card{width:min(380px,100%);background:#fffdf8;color:#2b2622;border-radius:18px;padding:16px 16px 12px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
 .kkns .kkna-row{display:flex;align-items:center;gap:12px}
 .kkns .kkna-tx{flex:1;min-width:0}
 .kkns .kkna-tx b{display:block;font-size:18px;font-weight:900}
-.kkns .kkna-tx small{display:block;font-size:13px;opacity:.75;margin-top:4px;line-height:1.4}
+.kkns .kkna-tx small{display:block;font-size:13px;opacity:.75;margin-top:4px;line-height:1.4;text-wrap:pretty}
 .kkns .kkna-buy{flex:none;min-width:88px;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:#ff5a7a;color:#fff;font-weight:900;font-size:15px}
 .kkns .kkna-buy:disabled{background:#eee6dc;color:#2b2622}
 .kkns .kkna-foot{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -175,6 +178,12 @@
 .kkns .kkna-tip,.kkns .kkna-msg{font-size:12px;opacity:.8}
 .kkns .kkna-msg{opacity:1;font-weight:800;color:#d23a5a}
 .kkns-close{display:block;width:100%;min-height:42px;margin-top:12px;border:0;border-radius:12px;background:#eee6dc;color:#2b2622;font-size:15px;font-weight:800}
+.kkna small,.kkna-tip,.kkna-msg{text-wrap:pretty}
+.kkna[lang=ko] small,.kkna[lang=ko] .kkna-tip,.kkna[lang=ko] .kkna-msg{word-break:keep-all}
+.kkna[lang=ja] small,.kkna[lang=ja] .kkna-tip,.kkna[lang=ja] .kkna-msg{word-break:keep-all;overflow-wrap:anywhere}
+.kkns .kkna[lang=ja] .kkna-tx small,.kkns .kkna[lang=ja] small{word-break:keep-all!important;overflow-wrap:anywhere}
+.kkns .kkna[lang=ko] .kkna-tx small,.kkns .kkna[lang=ko] small{word-break:keep-all!important}
+[data-noads-top] svg text{stroke:none!important;stroke-width:0!important}
 [data-noads-open][hidden]{display:none!important}`;
   function openSheet(lang) {
     lang = TEXT[lang] ? lang : LANG;
@@ -205,7 +214,7 @@
   const NEAR = (me && me.dataset.noadsNear) || '.kk-vib';
   const WHERE = (me && me.dataset.noadsWhere) || 'afterend';  // 진동 단추 뒤(앞에 넣으면 진동 단추가 다시 생기는 게임이 있다)
   const ICON = '<svg viewBox="0 0 24 24" width="64%" height="64%" aria-hidden="true" style="display:block;margin:auto;pointer-events:none">'
-    + '<text x="12" y="15.3" text-anchor="middle" font-size="8.6" font-weight="900" fill="currentColor" font-family="system-ui,-apple-system,sans-serif">AD</text>'
+    + '<text x="12" y="15.3" text-anchor="middle" font-size="8.6" font-weight="900" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,sans-serif">AD</text>'
     + '<circle cx="12" cy="12" r="9.6" fill="none" stroke="#ff4d5e" stroke-width="2.3"/>'
     + '<line x1="5.2" y1="18.8" x2="18.8" y2="5.2" stroke="#ff4d5e" stroke-width="2.3"/></svg>';
   // 기준 단추: data-noads-near 를 '|' 로 여러 개 줄 수 있다. 기본은 진동 단추, 없으면(아이폰) 소리 단추(haptics.js 의 data-sound).

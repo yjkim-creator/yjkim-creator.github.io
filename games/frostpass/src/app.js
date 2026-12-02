@@ -223,6 +223,7 @@
     <div class="tip" role="status"></div>
     <div class="tray">
       <div class="wood" aria-label="${t.cost}"></div>
+      <button class="undo-btn" data-act="undo" hidden aria-label="undo"></button>
       <button class="wait-btn" data-act="wait">${A.ICONS.wait}<span><b>${t.wait}</b><small>${t.waitSub}</small></span></button>
     </div>
     <div class="hand"></div>
@@ -425,6 +426,7 @@
     renderHand(run);
     renderTip(run);
     $('.wait-btn').disabled = run.phase !== 'battle';
+    undoPaint(run);
     if (events) playEvents(events);
     renderSheet();
   }
@@ -476,6 +478,7 @@
         <div class="stats"><span><b>${run.melted}</b><small>${t.meltedN}</small></span><span><b>${run.hearts}</b><small>${t.hearts}</small></span><span><b>${run.wave}</b><small>${t.reached}</small></span></div>
         ${foot}
         <p class="note codex-line">${t.codex} · ${t.enemies} ${meta.seen.length}/${L.ENEMY_IDS.length} · ${t.cards} ${meta.cards.length}/${L.CARD_IDS.length}</p>
+        ${!won && undoOn() && undoRun ? `<div class="row"><button class="ghost" data-act="undo">${UNDO} · ${kkPacks.hintLeft()}</button></div>` : ''}
         <div class="row">
           <button class="primary" data-act="again">${run.mode === 'daily' ? t.again : t.newPractice}</button>
           <button class="ghost" data-act="${run.mode === 'daily' ? 'practice' : 'daily'}">${run.mode === 'daily' ? t.toPractice : t.toDaily}</button>
@@ -560,8 +563,36 @@
     }
   }
 
+  // 12-02 '되돌리기'(앱 안에서만): 방금 한 수(카드·기다리기)를 없던 일로. 하루 무료 3번 + 산 되돌리기.
+  let undoRun = null;
+  const UNDO = KO ? '↩ 되돌리기' : '↩ Undo';
+  function undoOn() { return !!(window.kkPacks && Number.isFinite(kkPacks.hintLeft())); }
+  if (window.kkPacks) {
+    kkPacks.setup({ kind: 'hint', free: 3, unit: { ko: '되돌리기', en: 'undos', ja: '戻す' }, icon: '↩️',
+      items: [{ id: 'hint_s', amount: 10 }, { id: 'hint_l', amount: 40, tag: '+33%' }] });
+    document.addEventListener('kkpacks', () => { try { render(); } catch (e) { /* 무시 */ } });
+  }
+  function undoPaint(run) {
+    const b = $('.undo-btn');
+    if (!b) return;
+    const show = undoOn() && !!undoRun && (run.phase === 'battle' || run.phase === 'lost');
+    b.hidden = !show;
+    if (show) b.textContent = `↩ ${kkPacks.hintLeft()}`;
+  }
+  function doUndo() {
+    if (!undoRun || !undoOn()) return;
+    if (!kkPacks.useHint()) return;
+    meta[meta.active] = undoRun;
+    undoRun = null;
+    ui.sel = -1;
+    ui.overlay = null;
+    save();
+    render();
+  }
+
   function commit(next) {
     if (!next) return;
+    { const prev = meta[meta.active]; undoRun = prev && prev !== next && !prev.recorded ? prev : null; }
     meta[meta.active] = next;
     noteRun(next);
     if (next.turn >= 3 || next.wave > 1) meta.tip = false;
@@ -629,6 +660,7 @@
       case 'close': ui.overlay = null; break;
       case 'codex': case 'records': case 'how': ui.overlay = act; break;
       case 'sound': meta.sound = !meta.sound; save(); break;
+      case 'undo': doUndo(); return;
       case 'wait': {
         const run = current();
         if (run.phase !== 'battle') return;

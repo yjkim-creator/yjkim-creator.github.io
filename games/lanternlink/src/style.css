@@ -190,7 +190,7 @@ html.shot .card { animation: none; }
 /* 아래 탭 */
 .tabs {
   position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
-  margin: 12px -16px 0; padding: 6px 12px 10px; background: linear-gradient(#0b0d2600, #0b0d26 30%);
+  margin: 12px -16px 0; padding: 6px 12px 10px; background: linear-gradient(#0b0d2600, #0b0d26 8px);
 }
 .tab {
   min-height: 52px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -207,3 +207,7 @@ html.shot .card { animation: none; }
   .ghost { padding: 0 10px; font-size: 12px; }
   .stats b { font-size: 18px; }
 }
+
+/* 12-02 힌트 단추(앱 안에서만) */
+.ghost.hintb { flex: none; padding: 0 10px; display: inline-flex; align-items: center; gap: 3px; }
+.ghost.hintb small { font-size: 11px; opacity: .8; }

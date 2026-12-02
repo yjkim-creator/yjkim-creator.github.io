@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>종이배 포구</title>
-  <link rel="stylesheet" href="src/style.css?v=2">
+  <link rel="stylesheet" href="src/style.css?v=r5">
   <script>
 // 원스토어 글로벌: 앱이 정해 준 게임 언어(userLanguage)가 저장돼 있으면 기기 언어 대신 그것을 쓴다.
 (function () {
@@ -90,14 +90,18 @@ function setupAds(sdk) {
 }
 startOnestore();
   </script>
-  <script src="src/noads.js?v=5" data-game="paperharbor" data-noads-class="icon sound"></script>
+  <script src="src/noads.js?v=10" data-game="paperharbor" data-noads-class="icon sound"></script>
+  <script src="src/packs.js?v=3" data-game="paperharbor"></script>
+<!-- 12-02 줄바꿈: 한국어는 낱말 단위, 일본어는 구 단위로 끊고 한 글자만 다음 줄로 넘기지 않는다 -->
+<script>(function(){try{var e=document.documentElement,n=navigator.language||'';if(!e.getAttribute('data-kk-lang')){e.lang=/^ko/i.test(n)?'ko':/^ja/i.test(n)?'ja':'en';e.setAttribute('data-kk-lang','1');}}catch(x){}})();</script>
+<style>body{text-wrap:pretty}html:lang(ko) body{word-break:keep-all}html:lang(ja) body{word-break:auto-phrase}</style>
 </head>
 <body>
   <main id="app"></main>
   <script src="src/haptics.js" data-game="paperharbor" data-sound="#b-sound" data-style="svg" data-keep="sound"></script>
   <script src="lib/sfx.js"></script>
   <script src="src/logic.js"></script>
-  <script src="src/app.js"></script>
+  <script src="src/app.js?v=r5"></script>
 <script src="src/leaderboard.js"></script>
 <script>window.Rank && Rank.setup(Object.assign({"game": "paperharbor", "title": "종이배 포구 · 모은 별", "unit": "★", "max": 100000, "theme": {"bg": "rgba(18,63,78,.6)", "panel": "#FBF4E4", "text": "#2E2A24", "mute": "#7a6f5f", "accent": "#1F6F8B", "accentText": "#FBF4E4", "line": "rgba(46,42,36,.12)", "font": "\"Pretendard\",\"Noto Sans KR\",system-ui,sans-serif"}}, { read: function () { return window.Logic.totalStars(window.Logic.sanitize(JSON.parse(localStorage.getItem('paperharbor-v1')))); } }));</script>
 <script src="live.js" data-game="paperharbor"></script>
