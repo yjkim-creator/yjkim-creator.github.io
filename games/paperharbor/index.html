@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>종이배 포구</title>
-  <link rel="stylesheet" href="src/style.css">
+  <link rel="stylesheet" href="src/style.css?v=2">
   <script>
 // 원스토어 글로벌: 앱이 정해 준 게임 언어(userLanguage)가 저장돼 있으면 기기 언어 대신 그것을 쓴다.
 (function () {
@@ -90,7 +90,7 @@ function setupAds(sdk) {
 }
 startOnestore();
   </script>
-  <script src="src/noads.js?v=2" data-game="paperharbor"></script>
+  <script src="src/noads.js?v=3" data-game="paperharbor" data-noads-class="icon sound"></script>
 </head>
 <body>
   <main id="app"></main>
@@ -100,6 +100,6 @@ startOnestore();
   <script src="src/app.js"></script>
 <script src="src/leaderboard.js"></script>
 <script>window.Rank && Rank.setup(Object.assign({"game": "paperharbor", "title": "종이배 포구 · 모은 별", "unit": "★", "max": 100000, "theme": {"bg": "rgba(18,63,78,.6)", "panel": "#FBF4E4", "text": "#2E2A24", "mute": "#7a6f5f", "accent": "#1F6F8B", "accentText": "#FBF4E4", "line": "rgba(46,42,36,.12)", "font": "\"Pretendard\",\"Noto Sans KR\",system-ui,sans-serif"}}, { read: function () { return window.Logic.totalStars(window.Logic.sanitize(JSON.parse(localStorage.getItem('paperharbor-v1')))); } }));</script>
-<script src="live.js" data-game="paperharbor"></script>
+<script src="live.js" data-game="paperharbor" data-noads-class="icon sound"></script>
 </body>
 </html>

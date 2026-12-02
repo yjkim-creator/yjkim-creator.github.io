@@ -200,7 +200,32 @@
     const on = !owned && window.kkNoAds.available();
     document.querySelectorAll('[data-noads-open]').forEach((b) => { b.hidden = !on; });
   }
+  // 첫 화면 위쪽 아이콘 줄(소리·진동 단추 옆)에 'AD 금지' 아이콘 단추. 기준 단추는 script 의 data-noads-near(기본 .kk-vib).
+  const NEAR = (me && me.dataset.noadsNear) || '.kk-vib';
+  const WHERE = (me && me.dataset.noadsWhere) || 'afterend';  // 진동 단추 뒤(앞에 넣으면 진동 단추가 다시 생기는 게임이 있다)
+  const ICON = '<svg viewBox="0 0 24 24" width="64%" height="64%" aria-hidden="true" style="display:block;margin:auto;pointer-events:none">'
+    + '<text x="12" y="15.3" text-anchor="middle" font-size="8.6" font-weight="900" fill="currentColor" font-family="system-ui,-apple-system,sans-serif">AD</text>'
+    + '<circle cx="12" cy="12" r="9.6" fill="none" stroke="#ff4d5e" stroke-width="2.3"/>'
+    + '<line x1="5.2" y1="18.8" x2="18.8" y2="5.2" stroke="#ff4d5e" stroke-width="2.3"/></svg>';
+  function addTopIcon() {
+    if (document.querySelector('[data-noads-top]')) return;
+    const a = document.querySelector(NEAR);
+    if (!a) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = (me && me.dataset.noadsClass) || (a.className.split(/\s+/).filter(Boolean)[0] || '');
+    b.setAttribute('data-noads-open', '');
+    b.setAttribute('data-noads-top', '');
+    b.setAttribute(AUTO, '');
+    b.setAttribute('aria-label', TEXT[LANG].title);
+    b.title = TEXT[LANG].title;
+    b.innerHTML = ICON;
+    const r = a.getBoundingClientRect();
+    if (r.width > 0) { b.style.width = Math.round(r.width) + 'px'; b.style.height = Math.round(r.height) + 'px'; b.style.padding = '0'; b.style.flex = 'none'; }
+    a.insertAdjacentElement(WHERE, b);
+  }
   function addOpeners() {
+    if (!owned && window.kkNoAds.available()) addTopIcon();
     if (document.querySelector('[data-noads-open]:not([' + AUTO + '])') || !window.kkNoAds.available() || owned) { showOpeners(); return; }
     document.querySelectorAll('button[data-rank-open]').forEach((r) => {
       const n = r.nextElementSibling;
