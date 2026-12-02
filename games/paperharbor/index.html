@@ -90,7 +90,7 @@ function setupAds(sdk) {
 }
 startOnestore();
   </script>
-  <script src="src/noads.js?v=3" data-game="paperharbor" data-noads-class="icon sound"></script>
+  <script src="src/noads.js?v=4" data-game="paperharbor" data-noads-class="icon sound"></script>
 </head>
 <body>
   <main id="app"></main>
@@ -100,6 +100,6 @@ startOnestore();
   <script src="src/app.js"></script>
 <script src="src/leaderboard.js"></script>
 <script>window.Rank && Rank.setup(Object.assign({"game": "paperharbor", "title": "종이배 포구 · 모은 별", "unit": "★", "max": 100000, "theme": {"bg": "rgba(18,63,78,.6)", "panel": "#FBF4E4", "text": "#2E2A24", "mute": "#7a6f5f", "accent": "#1F6F8B", "accentText": "#FBF4E4", "line": "rgba(46,42,36,.12)", "font": "\"Pretendard\",\"Noto Sans KR\",system-ui,sans-serif"}}, { read: function () { return window.Logic.totalStars(window.Logic.sanitize(JSON.parse(localStorage.getItem('paperharbor-v1')))); } }));</script>
-<script src="live.js" data-game="paperharbor" data-noads-class="icon sound"></script>
+<script src="live.js" data-game="paperharbor"></script>
 </body>
 </html>

@@ -454,3 +454,4 @@ body.shot .veil { position: absolute; }
 /* 진동 버튼까지 네 개가 되면 사이를 좁혀 사건 날짜가 잘리지 않게 한다. */
 .tools:has(.kk-vib) { gap: 4px; }
 .tools:has(.kk-vib) .icon { width: 40px; }
+body:has([data-noads-top]:not([hidden])) .strands .date { font-size: 10.5px; letter-spacing: -0.3px; }

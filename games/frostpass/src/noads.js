@@ -207,13 +207,32 @@
     + '<text x="12" y="15.3" text-anchor="middle" font-size="8.6" font-weight="900" fill="currentColor" font-family="system-ui,-apple-system,sans-serif">AD</text>'
     + '<circle cx="12" cy="12" r="9.6" fill="none" stroke="#ff4d5e" stroke-width="2.3"/>'
     + '<line x1="5.2" y1="18.8" x2="18.8" y2="5.2" stroke="#ff4d5e" stroke-width="2.3"/></svg>';
+  // 기준 단추: data-noads-near 를 '|' 로 여러 개 줄 수 있다. 기본은 진동 단추, 없으면(아이폰) 소리 단추(haptics.js 의 data-sound).
+  function anchorEl() {
+    const hs = document.querySelector('script[src*="haptics.js"]');
+    const list = ((me && me.dataset.noadsNear) || ('.kk-vib' + (hs && hs.dataset.sound ? '|' + hs.dataset.sound : ''))).split('|');
+    for (const sel of list) { try { const a = document.querySelector(sel.trim()); if (a) return a; } catch (e) { /* */ } }
+    return null;
+  }
+  // where="below": 기준 단추 바로 아래에 떠 있는 단추(머리줄에 자리가 없는 게임).
+  function placeBelow(b, a) {
+    const r = a.getBoundingClientRect();
+    const vis = !!a.offsetParent && r.width > 0;
+    b.style.display = vis ? '' : 'none';
+    if (!vis) return;
+    b.style.position = 'fixed';
+    b.style.top = Math.round(r.bottom + 8) + 'px';
+    b.style.left = Math.round(r.left + (r.width - parseFloat(b.style.width || r.width)) / 2) + 'px';
+    b.style.zIndex = '20';
+  }
   function addTopIcon() {
-    if (document.querySelector('[data-noads-top]')) return;
-    const a = document.querySelector(NEAR);
+    const a = anchorEl();
+    let b = document.querySelector('[data-noads-top]');
+    if (b) { if (WHERE === 'below' && a) placeBelow(b, a); return; }
     if (!a) return;
-    const b = document.createElement('button');
+    b = document.createElement('button');
     b.type = 'button';
-    b.className = (me && me.dataset.noadsClass) || (a.className.split(/\s+/).filter(Boolean)[0] || '');
+    b.className = (me && me.dataset.noadsClass) || (a.className.split(/\s+/).filter(function (c) { return c && c !== 'kk-vib'; })[0] || '');
     b.setAttribute('data-noads-open', '');
     b.setAttribute('data-noads-top', '');
     b.setAttribute(AUTO, '');
@@ -222,7 +241,8 @@
     b.innerHTML = ICON;
     const r = a.getBoundingClientRect();
     if (r.width > 0) { b.style.width = Math.round(r.width) + 'px'; b.style.height = Math.round(r.height) + 'px'; b.style.padding = '0'; b.style.flex = 'none'; }
-    a.insertAdjacentElement(WHERE, b);
+    if (WHERE === 'below') { document.body.appendChild(b); placeBelow(b, a); window.addEventListener('resize', later); }
+    else a.insertAdjacentElement(WHERE, b);
   }
   function addOpeners() {
     if (!owned && window.kkNoAds.available()) addTopIcon();
@@ -237,6 +257,7 @@
       b.setAttribute('data-noads-open', '');
       b.setAttribute(AUTO, '');
       b.textContent = TEXT[LANG].open;
+      b.style.whiteSpace = 'nowrap';
       r.insertAdjacentElement('afterend', b);
     });
     showOpeners();
