@@ -73,7 +73,7 @@ function setupAds(sdk) {
   let busy = false;
   try { sdk.ads.loadInterstitial({ placementId: AD_ID }); } catch (e) {}
   window.onestoreAd.atBreak = () => {
-    if (busy || Date.now() - last < AD_GAP) return;
+    if (busy || Date.now() - last < AD_GAP || (window.kkNoAds && kkNoAds.owned())) return;
     busy = true;
     adBusy = true;
     sdk.ads.showInterstitialAsync({ placementId: AD_ID })
@@ -90,6 +90,7 @@ function setupAds(sdk) {
 if (document.readyState === "complete") setTimeout(startOnestore, 800);
 else window.addEventListener("load", () => setTimeout(startOnestore, 800));
   </script>
+  <script src="src/noads.js?v=2" data-game="lanternlink"></script>
 </head>
 <body>
   <main id="app"></main>

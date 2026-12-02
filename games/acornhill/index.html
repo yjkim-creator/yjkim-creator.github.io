@@ -35,7 +35,7 @@ function setupAds(sdk) {
   let busy = false;
   try { sdk.ads.loadInterstitial({ placementId: AD_ID }); } catch (e) {}
   window.onestoreAd.atBreak = () => {
-    if (busy || Date.now() - last < AD_GAP) return;
+    if (busy || Date.now() - last < AD_GAP || (window.kkNoAds && kkNoAds.owned())) return;
     busy = true;
     adBusy = true;
     sdk.ads.showInterstitialAsync({ placementId: AD_ID }).catch(() => {}).then(() => {
@@ -88,6 +88,7 @@ function startOnestore() {
 startOnestore();
   </script>
   <script>document.documentElement.classList.add("has-rank");</script>
+  <script src="src/noads.js?v=2" data-game="acornhill"></script>
 </head>
 <body>
   <main id="app"></main>

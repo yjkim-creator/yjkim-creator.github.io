@@ -351,6 +351,9 @@
       const acts = el('div', 'acts');
       acts.append(actButton('primary', T.openDaily, () => openRun('daily', day)));
       acts.append(actButton('', T.openFile(state.level), () => openRun('case', state.level)));
+      const noads = actButton('', LANG === 'ko' ? '🚫 광고 제거' : '🚫 Remove ads', () => {});
+      noads.setAttribute('data-noads-open', ''); noads.hidden = true;
+      acts.append(noads);
       acts.append(actButton('', T.closeSheet, closeSheet));
       card.append(acts);
     }
