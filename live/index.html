@@ -27,7 +27,7 @@ h1{font-size:30px;line-height:1.15;margin:10px 0 4px;letter-spacing:-.5px}
 .kpi .lab{display:flex;align-items:center;gap:7px;color:var(--mute);font-size:14px}
 .kpi .lab i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .kpi .val{font-size:30px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
-.kpi .chg{font-size:14px;font-weight:700;margin-left:4px}
+.kpi .chg{display:block;font-size:13px;font-weight:700;margin-top:1px}
 .chg.up{color:var(--up)}.chg.down{color:var(--down)}.chg.na{color:var(--soft);font-weight:500}
 .vs{color:var(--soft);font-size:12px}
 .chart{position:relative;margin:14px -4px 0}
@@ -82,9 +82,9 @@ button{border:1px solid var(--line);background:#132036;color:var(--text);border-
     <div class="upd" id="upd"></div>
 
     <div class="kpis">
-      <div class="kpi" id="k1"><div class="lab"><i style="background:var(--rev)"></i><span id="k1l">수익</span></div><div class="val" style="color:var(--rev)"><span id="k1v">–</span><span class="chg" id="k1c"></span></div></div>
-      <div class="kpi"><div class="lab"><i style="background:var(--users)"></i>사용자</div><div class="val" style="color:var(--users)"><span id="k2v">–</span><span class="chg" id="k2c"></span></div></div>
-      <div class="kpi"><div class="lab"><i style="background:var(--sess)"></i>세션</div><div class="val" style="color:var(--sess)"><span id="k3v">–</span><span class="chg" id="k3c"></span></div></div>
+      <div class="kpi" id="k1"><div class="lab"><i style="background:var(--rev)"></i><span id="k1l">수익 (30일)</span></div><div class="val" style="color:var(--rev)"><span id="k1v">–</span><span class="chg" id="k1c"></span></div></div>
+      <div class="kpi"><div class="lab"><i style="background:var(--users)"></i>사용자 (30일)</div><div class="val" style="color:var(--users)"><span id="k2v">–</span><span class="chg" id="k2c"></span></div></div>
+      <div class="kpi"><div class="lab"><i style="background:var(--sess)"></i>세션 (30일)</div><div class="val" style="color:var(--sess)"><span id="k3v">–</span><span class="chg" id="k3c"></span></div></div>
       <div class="kpi"><div class="lab"><i style="background:var(--dur)"></i>평균 이용 시간</div><div class="val" style="color:var(--dur)"><span id="k4v">–</span><span class="chg" id="k4c"></span></div></div>
     </div>
     <div class="vs" id="vs"></div>
@@ -100,10 +100,10 @@ button{border:1px solid var(--line);background:#132036;color:var(--text);border-
     <div class="lower">
       <div class="src">
         <h3>데이터 출처</h3>
-        <div class="srow"><div class="ic" style="background:rgba(243,191,106,.15);color:var(--dur)">GA</div><div class="nm" style="color:var(--dur)">GA4</div><div class="n" id="s-ga">–</div></div>
-        <div class="srow" id="s-ad-row"><div class="ic" style="background:rgba(240,122,138,.15);color:#f59a6b">Ad</div><div class="nm" style="color:#f59a6b">AdMob</div><div class="n" id="s-ad">–</div></div>
-        <div class="srow"><div class="ic" style="background:rgba(94,156,245,.15);color:var(--sess)">FB</div><div class="nm" style="color:var(--sess)">Firebase 집계</div><div class="n" id="s-fb">–</div></div>
-        <div class="total"><b id="s-total">–</b><span>게임</span></div>
+        <div class="srow"><div class="ic" style="background:rgba(243,191,106,.15);color:var(--dur)">GA</div><div class="nm" style="color:var(--dur)">GA4 · 기기 잡힌 게임</div><div class="n" id="s-ga">–</div></div>
+        <div class="srow" id="s-ad-row"><div class="ic" style="background:rgba(240,122,138,.15);color:#f59a6b">Ad</div><div class="nm" style="color:#f59a6b">AdMob · 수익 난 앱</div><div class="n" id="s-ad">–</div></div>
+        <div class="srow"><div class="ic" style="background:rgba(94,156,245,.15);color:var(--sess)">FB</div><div class="nm" style="color:var(--sess)">집계 대상 게임</div><div class="n" id="s-fb">–</div></div>
+        <div class="total"><b id="s-total">–</b><span>게임(전체)</span></div>
       </div>
       <div class="mix" id="mix" hidden>
         <h3>수익 비중 (30일)</h3>
@@ -142,6 +142,7 @@ button{border:1px solid var(--line);background:#132036;color:var(--text);border-
   var LIVE_GAMES = ['novaguard', 'tidehunt', 'fixnook', 'tiertop', 'nitrosurge', 'bloomblocks', 'acornhill', 'paperharbor',
     'breezeisle', 'redstring', 'notebookputt', 'lanternlink', 'frostpass', 'tidekeeper'];
   var MIXC = ['#2fd3a6', '#5e9cf5', '#a48bf5', '#f3bf6a', '#f07a8a', '#4ad7e8', '#c3e66e', '#f59a6b', '#8d9ab0'];
+  var COMPARE_FROM = { ga: '2026-12-03', rev: '2026-11-20' };  // 이 날짜 이후 데이터만 비교에 쓴다
   var state = { now: null, rev: null };
   var $ = function (id) { return document.getElementById(id); };
 
@@ -174,8 +175,8 @@ button{border:1px solid var(--line);background:#132036;color:var(--text);border-
     var m = Math.floor(sec / 60), s = sec % 60;
     return m ? m + '분 ' + s + '초' : s + '초';
   }
-  function chg(elm, cur, prev) {
-    if (!prev) { elm.textContent = ''; return; }
+  function chg(elm, cur, prev, ok) {
+    if (!prev || !ok) { elm.textContent = ''; elm.className = 'chg'; return; }
     var p = (cur - prev) / prev * 100;
     elm.textContent = ' (' + (p >= 0 ? '+' : '') + p.toFixed(1) + '%)';
     elm.className = 'chg ' + (p >= 0 ? 'up' : 'down');
@@ -201,6 +202,9 @@ button{border:1px solid var(--line);background:#132036;color:var(--text);border-
       out.lines.forEach(function (L) { L.data = L.data.slice(first); });
       out.start = addDays(out.start, first);
     }
+    // 오늘은 일반 보고서에 늦게 들어와 0으로 보이므로, 끝이 모두 0이면 뺀다.
+    var last = out.lines[0].data.length - 1;
+    if (last > 6 && out.lines.every(function (L) { return !L.data[last]; })) out.lines.forEach(function (L) { L.data = L.data.slice(0, last); });
     return out;
   }
   function cur() { return state.rev && state.rev.currency ? state.rev.currency.stringValue : 'USD'; }
@@ -221,7 +225,7 @@ button{border:1px solid var(--line);background:#132036;color:var(--text);border-
   function drawChart() {
     var S = series(), svg = $('svg');
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    if (!S) return;
+    if (!S) { $('axis').textContent = ''; $('legend').textContent = ''; return; }
     var W = 520, H = 220, ns = 'http://www.w3.org/2000/svg';
     [0.25, 0.6].forEach(function (y) {
       var l = document.createElementNS(ns, 'line');
@@ -258,6 +262,7 @@ button{border:1px solid var(--line);background:#132036;color:var(--text);border-
 
     var box = $('chart'), tip = $('tip');
     function show(ev) {
+      clearTimeout(hideT);
       var r = svg.getBoundingClientRect();
       var cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
       var i = Math.max(0, Math.min(n - 1, Math.round(cx / r.width * (n - 1))));
@@ -273,12 +278,14 @@ button{border:1px solid var(--line);background:#132036;color:var(--text);border-
       });
       tip.style.display = 'block';
       var left = r.left - box.getBoundingClientRect().left + x / W * r.width;
-      left = Math.max(70, Math.min(box.clientWidth - 70, left));
+      var half = tip.offsetWidth / 2 + 4;
+      left = Math.max(half, Math.min(box.clientWidth - half, left));
       tip.style.left = left + 'px'; tip.style.top = '6px';
     }
     function hide() { tip.style.display = 'none'; cursor.style.display = 'none'; }
+    var hideT;
     svg.onmousemove = show; svg.ontouchstart = show; svg.ontouchmove = show;
-    svg.onmouseleave = hide; svg.ontouchend = function () { setTimeout(hide, 1500); };
+    svg.onmouseleave = hide; svg.ontouchend = function () { clearTimeout(hideT); hideT = setTimeout(hide, 1500); };
   }
 
   function drawDonut(mix) {
@@ -315,17 +322,22 @@ button{border:1px solid var(--line);background:#132036;color:var(--text);border-
     $('upd').className = age > 40 ? 'upd warn' : 'upd';
     if (t) {
       $('range').textContent = str(t.start) + '  —  ' + str(t.end);
-      $('k2v').textContent = n0(val(t.users_total)); chg($('k2c'), val(t.users_total), val(t.users_prev));
-      $('k3v').textContent = n0(val(t.sessions_total)); chg($('k3c'), val(t.sessions_total), val(t.sessions_prev));
-      $('k4v').textContent = dur(val(t.avg_dur_total)); chg($('k4c'), val(t.avg_dur_total), val(t.avg_dur_prev));
-      var hasPrev = val(t.users_prev) || val(t.sessions_prev);
-      $('vs').textContent = hasPrev ? 'vs. ' + str(t.prev_start) + ' – ' + str(t.prev_end)
-        : '지난 30일과 비교는 집계를 시작한 11월 30일부터 30일이 지나면 보여요. 12월 3일 전 사용자 수는 실행 횟수라 크게 나와요.';
+      var gaOk = str(t.prev_start) >= COMPARE_FROM.ga;
+      $('k2v').textContent = n0(val(t.users_total)); chg($('k2c'), val(t.users_total), val(t.users_prev), gaOk);
+      $('k3v').textContent = n0(val(t.sessions_total)); chg($('k3c'), val(t.sessions_total), val(t.sessions_prev), gaOk);
+      $('k4v').textContent = dur(val(t.avg_dur_total)); chg($('k4c'), val(t.avg_dur_total), val(t.avg_dur_prev), gaOk);
+      $('vs').textContent = gaOk ? 'vs. ' + str(t.prev_start) + ' – ' + str(t.prev_end)
+        : '지난 30일 대비 %는 기기 번호로 세기 시작한 12월 3일부터 60일이 지난 2027년 1월 31일께부터 보여요. 12월 3일 전 사용자 수는 실행 횟수라 크게 나와요.';
+    } else {
+      $('range').textContent = '추이 데이터 없음';
+      ['k2v', 'k3v', 'k4v'].forEach(function (k) { $(k).textContent = '–'; });
+      ['k2c', 'k3c', 'k4c'].forEach(function (k) { $(k).textContent = ''; });
+      $('vs').textContent = '';
     }
     var rt = state.rev && sub(state.rev, 'trend');
     if (rt) {
-      $('k1l').textContent = '수익';
-      $('k1v').textContent = usd(val(rt.revenue_total), cur(), 2); chg($('k1c'), val(rt.revenue_total), val(rt.revenue_prev));
+      $('k1l').textContent = '수익 (30일)';
+      $('k1v').textContent = usd(val(rt.revenue_total), cur(), 2); chg($('k1c'), val(rt.revenue_total), val(rt.revenue_prev), addDays(str(rt.start), -30) >= COMPARE_FROM.rev);
       $('s-ad').textContent = val(rt.apps); $('s-ad-row').hidden = false;
       drawDonut(fmap(rt, 'mix'));
     } else {
@@ -362,7 +374,7 @@ button{border:1px solid var(--line);background:#132036;color:var(--text);border-
   }
 
   function drawRevTable() {
-    var f = state.rev; if (!f) return;
+    var f = state.rev; if (!f) { $('revsec').hidden = true; return; }
     var t = fmap(f, 'today'), y = fmap(f, 'yesterday'), m = fmap(f, 'month'), mi = fmap(f, 'month_impr');
     var games = Object.keys(m).concat(Object.keys(t).filter(function (g) { return !(g in m); }));
     games.sort(function (a, b) { return (m[b] || 0) - (m[a] || 0) || (t[b] || 0) - (t[a] || 0); });
@@ -390,11 +402,13 @@ button{border:1px solid var(--line);background:#132036;color:var(--text);border-
     }).then(function (j) { return j.fields; });
   }
   function load() {
-    var jobs = [get('now').then(function (f) { state.now = f; }).catch(function () {
-      $('upd').textContent = '불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; $('upd').className = 'upd warn';
-    })];
+    var failed = false;
+    var jobs = [get('now').then(function (f) { state.now = f; }).catch(function () { failed = true; })];
     if (KEY) jobs.push(get('rev-' + KEY).then(function (f) { state.rev = f; }).catch(function () { state.rev = null; }));
-    Promise.all(jobs).then(function () { drawCard(); drawTable(); drawRevTable(); });
+    Promise.all(jobs).then(function () {
+      drawCard(); drawTable(); drawRevTable();
+      if (failed) { $('upd').textContent = '지금은 새 숫자를 불러오지 못했어요(인터넷 확인). 아래는 마지막으로 받은 값이에요.'; $('upd').className = 'upd warn'; }
+    });
   }
   $('reload').addEventListener('click', load);
   var rt;
