@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
 <title>지금 플레이 중</title>
 <style>
 :root{--bg:#f6f7fb;--card:#fff;--text:#1d2433;--mute:#6b7385;--line:#e4e7ef;--accent:#2f6fed;--live:#16a34a;--warn:#b45309}
@@ -46,6 +47,20 @@ button{margin-top:10px;border:1px solid var(--line);background:var(--card);color
     <thead><tr><th>게임</th><th>지금</th><th>오늘</th><th>7일</th><th>28일</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
+  <section id="rev" hidden>
+    <h2 style="font-size:17px;margin:22px 0 2px">광고 수익 (AdMob 예상)</h2>
+    <div class="sub" id="rev-at"></div>
+    <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
+      <div class="tile"><b id="r-today">–</b><span>오늘</span></div>
+      <div class="tile"><b id="r-yday">–</b><span>어제</span></div>
+      <div class="tile"><b id="r-month">–</b><span>이번 달</span></div>
+    </div>
+    <table>
+      <thead><tr><th>게임</th><th>오늘</th><th>어제</th><th>이번 달</th><th>노출(달)</th></tr></thead>
+      <tbody id="rev-rows"></tbody>
+    </table>
+    <p class="note">AdMob 계정 통화 기준 예상 수익이에요(확정 금액은 다음 달에 정해져요). 원스토어 광고 수익은 빠져 있어요. 이 주소는 다른 사람에게 보내지 마세요.</p>
+  </section>
   <button id="reload" type="button">새로고침</button>
   <p class="note" id="note">PC가 15분마다 Google Analytics 숫자를 올리고, 이 화면은 1분마다 다시 읽어요. "지금"은 지난 30분 동안 켜져 있던 기기 수예요. 기기 수는 일반 보고서라 몇 시간 늦게 반영돼요.</p>
 </main>
@@ -57,8 +72,14 @@ button{margin-top:10px;border:1px solid var(--line);background:var(--card);color
     novaguard: '별지기', tidehunt: '파도 사냥꾼', fixnook: '달그락 수리 공방', tiertop: '층층 베이커리',
     nitrosurge: 'Nitro Surge', bloomblocks: 'Bloom Blocks', acornhill: '도토리 언덕', paperharbor: '종이배 포구',
     breezeisle: '산들섬 정원', redstring: '붉은 실 단서판', notebookputt: '공책 골프', lanternlink: '등불 골목',
-    frostpass: '서리 고개', tidekeeper: '조수 웅덩이'
+    frostpass: '서리 고개', tidekeeper: '조수 웅덩이', voltguard: '볼타리스', stageon: 'STAGE ON', aethercrown: '에테르 크라운',
+    lastblock: '라스트 블록', kungkung: '쿵쿵 공룡섬'
   };
+  // 광고 수익: 주소 끝 #k=<32자 비밀값> 이 있을 때만 읽는다(값은 서버로 보내는 주소에만 쓰고 화면에 표시하지 않음).
+  var KEY = (/[#&]k=([0-9a-f]{32})/.exec(location.hash) || [])[1] || '';
+  var REV_URL = KEY ? URL.replace(/now$/, 'rev-' + KEY) : '';
+  var LIVE_GAMES = ['novaguard', 'tidehunt', 'fixnook', 'tiertop', 'nitrosurge', 'bloomblocks', 'acornhill', 'paperharbor',
+    'breezeisle', 'redstring', 'notebookputt', 'lanternlink', 'frostpass', 'tidekeeper'];
   var NOTE = document.getElementById('note').textContent;
   function num(v) { return v ? Number(v.integerValue || 0) : 0; }
   function map(f, k) {
@@ -86,7 +107,7 @@ button{margin-top:10px;border:1px solid var(--line);background:var(--card);color
     document.getElementById('t-1d').textContent = f.devices_1d_total ? num(f.devices_1d_total) : '–';
     document.getElementById('t-7d').textContent = f.devices_7d_total ? num(f.devices_7d_total) : '–';
     document.getElementById('t-28d').textContent = f.devices_28d_total ? num(f.devices_28d_total) : '–';
-    var games = Object.keys(NAMES).concat(Object.keys(d28).filter(function (g) { return !NAMES[g]; }));
+    var games = LIVE_GAMES.concat(Object.keys(d28).filter(function (g) { return LIVE_GAMES.indexOf(g) < 0; }));
     games.sort(function (a, b) { return (now[b] || 0) - (now[a] || 0) || (d1[b] || 0) - (d1[a] || 0) || (d7[b] || 0) - (d7[a] || 0); });
     var body = document.getElementById('rows');
     body.textContent = '';
@@ -102,6 +123,39 @@ button{margin-top:10px;border:1px solid var(--line);background:var(--card);color
     });
     document.getElementById('note').textContent = NOTE + (f.devices_7d_since ? ' 기기 수는 ' + f.devices_7d_since.stringValue + '부터 셉니다.' : '');
   }
+  function money(micros, cur) {
+    var v = micros / 1e6;
+    try { return v.toLocaleString('ko-KR', { style: 'currency', currency: cur || 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    catch (e) { return v.toFixed(2) + ' ' + (cur || ''); }
+  }
+  function drawRev(f) {
+    var cur = f.currency ? f.currency.stringValue : 'USD';
+    var at = new Date(f.at.timestampValue);
+    document.getElementById('rev-at').textContent = '마지막 갱신 ' + fmt(at) + ' · 날짜는 한국 시간 기준';
+    var t = map(f, 'today'), y = map(f, 'yesterday'), m = map(f, 'month'), mi = map(f, 'month_impr');
+    document.getElementById('r-today').textContent = money(num(f.today_total), cur);
+    document.getElementById('r-yday').textContent = money(num(f.yesterday_total), cur);
+    document.getElementById('r-month').textContent = money(num(f.month_total), cur);
+    var games = Object.keys(m).concat(Object.keys(t).filter(function (g) { return !(g in m); }));
+    games.sort(function (a, b) { return (m[b] || 0) - (m[a] || 0) || (t[b] || 0) - (t[a] || 0); });
+    var body = document.getElementById('rev-rows');
+    body.textContent = '';
+    if (!games.length) {
+      var tr0 = document.createElement('tr');
+      var td0 = el('td', '이번 달 수익이 아직 없어요.', 'zero');
+      td0.colSpan = 5;
+      tr0.appendChild(td0);
+      body.appendChild(tr0);
+    }
+    games.forEach(function (g) {
+      var tr = document.createElement('tr');
+      tr.appendChild(el('td', NAMES[g] || g));
+      [t, y, m].forEach(function (x) { tr.appendChild(el('td', money(x[g] || 0, cur), x[g] ? '' : 'zero')); });
+      tr.appendChild(el('td', String(mi[g] || 0), mi[g] ? '' : 'zero'));
+      body.appendChild(tr);
+    });
+    document.getElementById('rev').hidden = false;
+  }
   function load() {
     fetch(URL, { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
@@ -111,6 +165,15 @@ button{margin-top:10px;border:1px solid var(--line);background:var(--card);color
       a.textContent = '불러오지 못했어요. 인터넷 연결을 확인해 주세요.';
       a.className = 'sub warn';
     });
+    if (REV_URL) {
+      fetch(REV_URL, { cache: 'no-store', referrerPolicy: 'no-referrer' }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      }).then(function (j) { drawRev(j.fields); }).catch(function () {
+        document.getElementById('rev').hidden = false;
+        document.getElementById('rev-at').textContent = '수익을 불러오지 못했어요. 주소가 맞는지 확인해 주세요.';
+      });
+    }
   }
   document.getElementById('reload').addEventListener('click', load);
   load();
