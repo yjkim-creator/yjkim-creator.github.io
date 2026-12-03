@@ -2,72 +2,136 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>지금 플레이 중</title>
+<meta name="theme-color" content="#0d1420">
+<title>쿵쿵랩 현황</title>
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--text:#1d2433;--mute:#6b7385;--line:#e4e7ef;--accent:#2f6fed;--live:#16a34a;--warn:#b45309}
-@media (prefers-color-scheme:dark){:root{--bg:#11141b;--card:#1a1f29;--text:#e8ebf2;--mute:#97a0b3;--line:#2a3140;--accent:#7aa5ff;--live:#4ade80;--warn:#fbbf24}}
+:root{
+  --page:#0a0f17;--card1:#14223a;--card2:#0c1422;--line:rgba(255,255,255,.08);--text:#e9eef7;--mute:#8d9ab0;--soft:#5d6a80;
+  --rev:#2fd3a6;--users:#a48bf5;--sess:#5e9cf5;--dur:#f3bf6a;--up:#5fd39a;--down:#f07a8a;--now:#4ade80;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
-main{max-width:720px;margin:0 auto;padding:16px}
-h1{font-size:20px;margin:4px 0 2px}
-.sub{color:var(--mute);font-size:13px}
-.sub.warn{color:var(--warn)}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.tile b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
-.tile span{color:var(--mute);font-size:12px}
-.tile.now b{color:var(--live)}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+html,body{margin:0;background:var(--page);color:var(--text)}
+body{font:15px/1.45 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+.card{background:linear-gradient(160deg,var(--card1),var(--card2) 60%);border:1px solid var(--line);border-radius:28px;padding:22px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.brand{display:flex;align-items:center;gap:8px;color:#c9d3e3;font-size:15px}
+.brand svg{width:22px;height:22px}
+h1{font-size:30px;line-height:1.15;margin:10px 0 4px;letter-spacing:-.5px}
+.range{color:var(--mute);font-size:15px}
+.upd{color:var(--soft);font-size:12px;margin-top:2px}
+.upd.warn{color:var(--dur)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px;margin:22px 0 6px}
+.kpi .lab{display:flex;align-items:center;gap:7px;color:var(--mute);font-size:14px}
+.kpi .lab i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.kpi .val{font-size:30px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
+.kpi .chg{font-size:14px;font-weight:700;margin-left:4px}
+.chg.up{color:var(--up)}.chg.down{color:var(--down)}.chg.na{color:var(--soft);font-weight:500}
+.vs{color:var(--soft);font-size:12px}
+.chart{position:relative;margin:14px -4px 0}
+.chart svg{display:block;width:100%;height:220px;overflow:visible}
+.chart .axis{display:flex;justify-content:space-between;color:var(--soft);font-size:12px;padding:6px 4px 0}
+.tip{position:absolute;pointer-events:none;background:rgba(8,13,22,.95);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.6;white-space:nowrap;transform:translate(-50%,-100%);display:none}
+.tip b{display:block;color:var(--text);font-size:12px;margin-bottom:2px}
+.tip i{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--mute);font-size:12px;margin-top:8px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.lower{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.src h3,.mix h3{font-size:14px;color:var(--mute);font-weight:600;margin:0 0 10px}
+.srow{display:flex;align-items:center;gap:10px;margin:9px 0}
+.srow .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:800}
+.srow .nm{flex:1;font-weight:700}
+.srow .n{font-weight:800;font-variant-numeric:tabular-nums}
+.total{text-align:center;margin-top:10px}
+.total b{display:block;font-size:34px;color:var(--rev);font-weight:800;line-height:1}
+.total span{color:var(--mute);font-size:12px}
+.mix{min-width:150px}
+.mix .dn{display:flex;align-items:center;gap:10px}
+.mix ul{list-style:none;margin:0;padding:0;font-size:12px;color:#cdd6e6}
+.mix li{display:flex;align-items:center;gap:6px;margin:3px 0;white-space:nowrap}
+.mix li i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.foot{display:flex;justify-content:space-between;color:var(--soft);font-size:11px;margin-top:4px}
+.sec{margin-top:18px;background:#101a2b;border:1px solid var(--line);border-radius:20px;padding:14px 14px 6px}
+.sec h2{font-size:15px;margin:2px 4px 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
 th:first-child,td:first-child{text-align:left;white-space:normal}
 th{font-size:12px;color:var(--mute);font-weight:600}
 tr:last-child td{border-bottom:0}
-td.now{color:var(--live);font-weight:700}
-td.zero{color:var(--mute)}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--live);margin-right:6px;vertical-align:middle}
-.note{color:var(--mute);font-size:12px;margin-top:12px}
-button{margin-top:10px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:6px 12px;font:inherit}
-@media (max-width:480px){.tiles{grid-template-columns:repeat(2,1fr)}th,td{padding:8px 6px;font-size:14px}}
+td.z{color:var(--soft)}
+td.now{color:var(--now);font-weight:800}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--now);margin-right:6px;vertical-align:middle}
+.note{color:var(--soft);font-size:12px;margin:10px 4px}
+button{border:1px solid var(--line);background:#132036;color:var(--text);border-radius:10px;padding:7px 14px;font:inherit;font-size:13px;margin:12px 0 0}
+@media (max-width:420px){h1{font-size:26px}.kpi .val{font-size:25px}.lower{grid-template-columns:1fr}.mix{justify-self:start}}
 </style>
 </head>
 <body>
-<main>
-  <h1>지금 플레이 중</h1>
-  <div class="sub" id="at">불러오는 중…</div>
-  <div class="tiles">
-    <div class="tile now"><b id="t-now">–</b><span>지난 30분</span></div>
-    <div class="tile"><b id="t-1d">–</b><span>오늘 기기</span></div>
-    <div class="tile"><b id="t-7d">–</b><span>7일 기기</span></div>
-    <div class="tile"><b id="t-28d">–</b><span>28일 기기</span></div>
-  </div>
-  <table>
-    <thead><tr><th>게임</th><th>지금</th><th>오늘</th><th>7일</th><th>28일</th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
-  <section id="rev" hidden>
-    <h2 style="font-size:17px;margin:22px 0 2px">광고 수익 (AdMob 예상)</h2>
-    <div class="sub" id="rev-at"></div>
-    <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
-      <div class="tile"><b id="r-today">–</b><span>오늘</span></div>
-      <div class="tile"><b id="r-yday">–</b><span>어제</span></div>
-      <div class="tile"><b id="r-month">–</b><span>이번 달</span></div>
+<div class="wrap">
+  <div class="card" id="card">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 6-8"/><path d="M18 3v3M16.5 4.5h3"/></svg>
+      <span>쿵쿵랩 현황</span>
     </div>
-    <table>
-      <thead><tr><th>게임</th><th>오늘</th><th>어제</th><th>이번 달</th><th>노출(달)</th></tr></thead>
-      <tbody id="rev-rows"></tbody>
-    </table>
+    <h1>앱·웹 실적</h1>
+    <div class="range" id="range">불러오는 중…</div>
+    <div class="upd" id="upd"></div>
+
+    <div class="kpis">
+      <div class="kpi" id="k1"><div class="lab"><i style="background:var(--rev)"></i><span id="k1l">수익</span></div><div class="val" style="color:var(--rev)"><span id="k1v">–</span><span class="chg" id="k1c"></span></div></div>
+      <div class="kpi"><div class="lab"><i style="background:var(--users)"></i>사용자</div><div class="val" style="color:var(--users)"><span id="k2v">–</span><span class="chg" id="k2c"></span></div></div>
+      <div class="kpi"><div class="lab"><i style="background:var(--sess)"></i>세션</div><div class="val" style="color:var(--sess)"><span id="k3v">–</span><span class="chg" id="k3c"></span></div></div>
+      <div class="kpi"><div class="lab"><i style="background:var(--dur)"></i>평균 이용 시간</div><div class="val" style="color:var(--dur)"><span id="k4v">–</span><span class="chg" id="k4c"></span></div></div>
+    </div>
+    <div class="vs" id="vs"></div>
+
+    <div class="chart" id="chart">
+      <svg id="svg" viewBox="0 0 520 220" preserveAspectRatio="none" aria-label="30일 추이"></svg>
+      <div class="axis" id="axis"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="legend" id="legend"></div>
+
+    <hr>
+    <div class="lower">
+      <div class="src">
+        <h3>데이터 출처</h3>
+        <div class="srow"><div class="ic" style="background:rgba(243,191,106,.15);color:var(--dur)">GA</div><div class="nm" style="color:var(--dur)">GA4</div><div class="n" id="s-ga">–</div></div>
+        <div class="srow" id="s-ad-row"><div class="ic" style="background:rgba(240,122,138,.15);color:#f59a6b">Ad</div><div class="nm" style="color:#f59a6b">AdMob</div><div class="n" id="s-ad">–</div></div>
+        <div class="srow"><div class="ic" style="background:rgba(94,156,245,.15);color:var(--sess)">FB</div><div class="nm" style="color:var(--sess)">Firebase 집계</div><div class="n" id="s-fb">–</div></div>
+        <div class="total"><b id="s-total">–</b><span>게임</span></div>
+      </div>
+      <div class="mix" id="mix" hidden>
+        <h3>수익 비중 (30일)</h3>
+        <div class="dn"><svg id="donut" width="96" height="96" viewBox="0 0 42 42"></svg><ul id="mixlist"></ul></div>
+      </div>
+    </div>
+    <hr>
+    <div class="foot"><span id="foot-l">15분마다 PC가 갱신 · 화면은 1분마다 다시 읽음</span><span>KungkungLab</span></div>
+  </div>
+
+  <div class="sec">
+    <h2>지금 플레이 중 · 게임별 기기 수</h2>
+    <table><thead><tr><th>게임</th><th>지금</th><th>오늘</th><th>7일</th><th>28일</th></tr></thead><tbody id="rows"></tbody></table>
+    <p class="note" id="note"></p>
+  </div>
+
+  <div class="sec" id="revsec" hidden>
+    <h2>광고 수익 (AdMob 예상)</h2>
+    <table><thead><tr><th>게임</th><th>오늘</th><th>어제</th><th>이번 달</th><th>노출(달)</th></tr></thead><tbody id="rev-rows"></tbody></table>
     <p class="note">AdMob 계정 통화 기준 예상 수익이에요(확정 금액은 다음 달에 정해져요). 원스토어 광고 수익은 빠져 있어요. 이 주소는 다른 사람에게 보내지 마세요.</p>
-  </section>
+  </div>
   <button id="reload" type="button">새로고침</button>
-  <p class="note" id="note">PC가 15분마다 Google Analytics 숫자를 올리고, 이 화면은 1분마다 다시 읽어요. "지금"은 지난 30분 동안 켜져 있던 기기 수예요. 기기 수는 일반 보고서라 몇 시간 늦게 반영돼요.</p>
-</main>
+</div>
 <script>
 (function () {
   'use strict';
-  var URL = 'https://firestore.googleapis.com/v1/projects/kungkunglab-rank/databases/(default)/documents/live/now';
+  var BASE = 'https://firestore.googleapis.com/v1/projects/kungkunglab-rank/databases/(default)/documents/live/';
+  var KEY = (/[#&]k=([0-9a-f]{32})/.exec(location.hash) || [])[1] || '';
   var NAMES = {
     novaguard: '별지기', tidehunt: '파도 사냥꾼', fixnook: '달그락 수리 공방', tiertop: '층층 베이커리',
     nitrosurge: 'Nitro Surge', bloomblocks: 'Bloom Blocks', acornhill: '도토리 언덕', paperharbor: '종이배 포구',
@@ -75,107 +139,266 @@ button{margin-top:10px;border:1px solid var(--line);background:var(--card);color
     frostpass: '서리 고개', tidekeeper: '조수 웅덩이', voltguard: '볼타리스', stageon: 'STAGE ON', aethercrown: '에테르 크라운',
     lastblock: '라스트 블록', kungkung: '쿵쿵 공룡섬'
   };
-  // 광고 수익: 주소 끝 #k=<32자 비밀값> 이 있을 때만 읽는다(값은 서버로 보내는 주소에만 쓰고 화면에 표시하지 않음).
-  var KEY = (/[#&]k=([0-9a-f]{32})/.exec(location.hash) || [])[1] || '';
-  var REV_URL = KEY ? URL.replace(/now$/, 'rev-' + KEY) : '';
   var LIVE_GAMES = ['novaguard', 'tidehunt', 'fixnook', 'tiertop', 'nitrosurge', 'bloomblocks', 'acornhill', 'paperharbor',
     'breezeisle', 'redstring', 'notebookputt', 'lanternlink', 'frostpass', 'tidekeeper'];
-  var NOTE = document.getElementById('note').textContent;
-  function num(v) { return v ? Number(v.integerValue || 0) : 0; }
-  function map(f, k) {
-    var out = {}, m = f[k] && f[k].mapValue && f[k].mapValue.fields;
-    if (m) Object.keys(m).forEach(function (g) { out[g] = num(m[g]); });
+  var MIXC = ['#2fd3a6', '#5e9cf5', '#a48bf5', '#f3bf6a', '#f07a8a', '#4ad7e8', '#c3e66e', '#f59a6b', '#8d9ab0'];
+  var state = { now: null, rev: null };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function val(v) {
+    if (!v) return 0;
+    if ('integerValue' in v) return Number(v.integerValue);
+    if ('doubleValue' in v) return Number(v.doubleValue);
+    return 0;
+  }
+  function str(v) { return v && v.stringValue || ''; }
+  function fmap(f, k) {
+    var out = {}, m = f && f[k] && f[k].mapValue && f[k].mapValue.fields;
+    if (m) Object.keys(m).forEach(function (g) { out[g] = val(m[g]); });
     return out;
   }
-  function el(tag, text, cls) {
-    var e = document.createElement(tag);
-    e.textContent = text;
-    if (cls) e.className = cls;
-    return e;
+  function farr(f, k) {
+    var a = f && f[k] && f[k].arrayValue && f[k].arrayValue.values;
+    return a ? a.map(val) : [];
   }
-  function fmt(d) {
-    return d.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  function sub(f, k) { return (f && f[k] && f[k].mapValue && f[k].mapValue.fields) || null; }
+  function el(tag, text, cls) { var e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
+  function n0(x) { return Math.round(x).toLocaleString('ko-KR'); }
+  function usd(micros, cur, dec) {
+    var v = micros / 1e6;
+    try { return v.toLocaleString('en-US', { style: 'currency', currency: cur || 'USD', minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+    catch (e) { return '$' + v.toFixed(dec); }
   }
-  function draw(f) {
-    var at = new Date(f.at.timestampValue);
-    var age = Math.round((Date.now() - at) / 60000);
-    var atEl = document.getElementById('at');
-    atEl.textContent = '마지막 갱신 ' + fmt(at) + ' (' + age + '분 전)' + (age > 40 ? ' · PC가 꺼져 있으면 갱신이 멈춰요' : '');
-    atEl.className = age > 40 ? 'sub warn' : 'sub';
-    var now = map(f, 'apps'), d1 = map(f, 'devices_1d'), d7 = map(f, 'devices_7d'), d28 = map(f, 'devices_28d');
-    document.getElementById('t-now').textContent = num(f.total);
-    document.getElementById('t-1d').textContent = f.devices_1d_total ? num(f.devices_1d_total) : '–';
-    document.getElementById('t-7d').textContent = f.devices_7d_total ? num(f.devices_7d_total) : '–';
-    document.getElementById('t-28d').textContent = f.devices_28d_total ? num(f.devices_28d_total) : '–';
+  function dur(sec) {
+    sec = Math.round(sec);
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m ? m + '분 ' + s + '초' : s + '초';
+  }
+  function chg(elm, cur, prev) {
+    if (!prev) { elm.textContent = ''; return; }
+    var p = (cur - prev) / prev * 100;
+    elm.textContent = ' (' + (p >= 0 ? '+' : '') + p.toFixed(1) + '%)';
+    elm.className = 'chg ' + (p >= 0 ? 'up' : 'down');
+  }
+  function md(iso) { var p = iso.split('-'); return Number(p[1]) + '/' + Number(p[2]); }
+  function addDays(iso, n) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function kst(d) { return d.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+
+  function series() {
+    var t = state.now && sub(state.now, 'trend');
+    if (!t) return null;
+    var out = { start: str(t.start), end: str(t.end), lines: [] };
+    var rt = state.rev && sub(state.rev, 'trend');
+    if (rt) out.lines.push({ key: 'rev', name: '수익', color: 'var(--rev)', hex: '#2fd3a6', data: farr(rt, 'revenue'), fmt: function (v) { return usd(v, cur(), 2); } });
+    out.lines.push({ key: 'users', name: '사용자', color: 'var(--users)', hex: '#a48bf5', data: farr(t, 'users'), fmt: n0 });
+    out.lines.push({ key: 'sess', name: '세션', color: 'var(--sess)', hex: '#5e9cf5', data: farr(t, 'sessions'), fmt: n0, dash: true });
+    out.lines.push({ key: 'dur', name: '평균 이용 시간', color: 'var(--dur)', hex: '#f3bf6a', data: farr(t, 'avg_dur'), fmt: dur });
+    // 데이터가 하나도 없는 앞쪽 날짜는 잘라서 그린다(최소 7일은 남김).
+    var len = out.lines[0].data.length, first = len;
+    out.lines.forEach(function (L) { for (var i = 0; i < L.data.length; i++) if (L.data[i] > 0) { first = Math.min(first, i); break; } });
+    first = Math.max(0, Math.min(first - 1, len - 7));
+    if (first > 0) {
+      out.lines.forEach(function (L) { L.data = L.data.slice(first); });
+      out.start = addDays(out.start, first);
+    }
+    return out;
+  }
+  function cur() { return state.rev && state.rev.currency ? state.rev.currency.stringValue : 'USD'; }
+
+  function smooth(pts) {
+    if (pts.length < 2) return '';
+    var d = 'M' + pts[0][0].toFixed(1) + ',' + pts[0][1].toFixed(1);
+    for (var i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      var c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      var c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      c1y = Math.max(4, Math.min(216, c1y)); c2y = Math.max(4, Math.min(216, c2y));
+      d += ' C' + c1x.toFixed(1) + ',' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ',' + c2y.toFixed(1) + ' ' + p2[0].toFixed(1) + ',' + p2[1].toFixed(1);
+    }
+    return d;
+  }
+
+  function drawChart() {
+    var S = series(), svg = $('svg');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    if (!S) return;
+    var W = 520, H = 220, ns = 'http://www.w3.org/2000/svg';
+    [0.25, 0.6].forEach(function (y) {
+      var l = document.createElementNS(ns, 'line');
+      l.setAttribute('x1', 0); l.setAttribute('x2', W); l.setAttribute('y1', H * y); l.setAttribute('y2', H * y);
+      l.setAttribute('stroke', 'rgba(255,255,255,.12)'); l.setAttribute('stroke-dasharray', '3 5');
+      svg.appendChild(l);
+    });
+    var n = S.lines[0].data.length || 30;
+    var xs = function (i) { return n > 1 ? i * W / (n - 1) : W / 2; };
+    S.lines.forEach(function (L) {
+      var mx = Math.max.apply(null, L.data.concat([0]));
+      var pts = L.data.map(function (v, i) { return [xs(i), mx ? H - 8 - (v / mx) * (H - 24) : H - 8]; });
+      var p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', smooth(pts));
+      p.setAttribute('fill', 'none'); p.setAttribute('stroke', L.hex); p.setAttribute('stroke-width', '2.6');
+      p.setAttribute('stroke-linecap', 'round'); p.setAttribute('vector-effect', 'non-scaling-stroke');
+      if (L.dash) p.setAttribute('stroke-dasharray', '7 6');
+      svg.appendChild(p);
+    });
+    var cursor = document.createElementNS(ns, 'line');
+    cursor.setAttribute('y1', 0); cursor.setAttribute('y2', H); cursor.setAttribute('stroke', 'rgba(255,255,255,.35)');
+    cursor.setAttribute('vector-effect', 'non-scaling-stroke'); cursor.style.display = 'none';
+    svg.appendChild(cursor);
+
+    var ax = $('axis'); ax.textContent = '';
+    [0, Math.round((n - 1) / 3), Math.round(2 * (n - 1) / 3), n - 1].forEach(function (i) { ax.appendChild(el('span', md(addDays(S.start, i)))); });
+    var lg = $('legend'); lg.textContent = '';
+    S.lines.forEach(function (L) {
+      var s = document.createElement('span'), i = document.createElement('i');
+      i.style.background = L.hex; if (L.dash) i.style.background = 'repeating-linear-gradient(90deg,' + L.hex + ' 0 4px,transparent 4px 7px)';
+      s.appendChild(i); s.appendChild(document.createTextNode(L.name)); lg.appendChild(s);
+    });
+    lg.appendChild(el('span', '각 선은 자기 최댓값 기준 높이'));
+
+    var box = $('chart'), tip = $('tip');
+    function show(ev) {
+      var r = svg.getBoundingClientRect();
+      var cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+      var i = Math.max(0, Math.min(n - 1, Math.round(cx / r.width * (n - 1))));
+      var x = xs(i);
+      cursor.setAttribute('x1', x); cursor.setAttribute('x2', x); cursor.style.display = '';
+      tip.textContent = '';
+      tip.appendChild(el('b', addDays(S.start, i)));
+      S.lines.forEach(function (L) {
+        var row = document.createElement('div'), d = document.createElement('i');
+        d.style.background = L.hex; row.appendChild(d);
+        row.appendChild(document.createTextNode(L.name + ' ' + L.fmt(L.data[i] || 0)));
+        tip.appendChild(row);
+      });
+      tip.style.display = 'block';
+      var left = r.left - box.getBoundingClientRect().left + x / W * r.width;
+      left = Math.max(70, Math.min(box.clientWidth - 70, left));
+      tip.style.left = left + 'px'; tip.style.top = '6px';
+    }
+    function hide() { tip.style.display = 'none'; cursor.style.display = 'none'; }
+    svg.onmousemove = show; svg.ontouchstart = show; svg.ontouchmove = show;
+    svg.onmouseleave = hide; svg.ontouchend = function () { setTimeout(hide, 1500); };
+  }
+
+  function drawDonut(mix) {
+    var svg = $('donut'), list = $('mixlist'), ns = 'http://www.w3.org/2000/svg';
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    list.textContent = '';
+    var ks = Object.keys(mix).filter(function (k) { return mix[k] > 0; }).sort(function (a, b) { return mix[b] - mix[a]; });
+    var tot = ks.reduce(function (s, k) { return s + mix[k]; }, 0);
+    if (!tot) { $('mix').hidden = true; return; }
+    if (ks.length > 6) { var rest = ks.slice(5).reduce(function (s, k) { return s + mix[k]; }, 0); ks = ks.slice(0, 5); mix = Object.assign({}, mix, { _etc: rest }); ks.push('_etc'); }
+    var R = 15.9155, off = 25;
+    var bg = document.createElementNS(ns, 'circle');
+    bg.setAttribute('cx', 21); bg.setAttribute('cy', 21); bg.setAttribute('r', R); bg.setAttribute('fill', 'none');
+    bg.setAttribute('stroke', 'rgba(255,255,255,.06)'); bg.setAttribute('stroke-width', 5); svg.appendChild(bg);
+    ks.forEach(function (k, i) {
+      var pct = mix[k] / tot * 100, c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', 21); c.setAttribute('cy', 21); c.setAttribute('r', R); c.setAttribute('fill', 'none');
+      c.setAttribute('stroke', MIXC[i % MIXC.length]); c.setAttribute('stroke-width', 5);
+      c.setAttribute('stroke-dasharray', Math.max(pct - 0.6, 0.4) + ' ' + (100 - Math.max(pct - 0.6, 0.4)));
+      c.setAttribute('stroke-dashoffset', off); off -= pct; svg.appendChild(c);
+      var li = document.createElement('li'), d = document.createElement('i');
+      d.style.background = MIXC[i % MIXC.length]; li.appendChild(d);
+      li.appendChild(document.createTextNode((k === '_etc' ? '기타' : (NAMES[k] || k)) + ' ' + pct.toFixed(1) + '%'));
+      list.appendChild(li);
+    });
+    $('mix').hidden = false;
+  }
+
+  function drawCard() {
+    var f = state.now; if (!f) return;
+    var t = sub(f, 'trend');
+    var at = new Date(f.at.timestampValue), age = Math.round((Date.now() - at) / 60000);
+    $('upd').textContent = '마지막 갱신 ' + kst(at) + ' (' + age + '분 전)' + (age > 40 ? ' · PC가 꺼져 있으면 갱신이 멈춰요' : '');
+    $('upd').className = age > 40 ? 'upd warn' : 'upd';
+    if (t) {
+      $('range').textContent = str(t.start) + '  —  ' + str(t.end);
+      $('k2v').textContent = n0(val(t.users_total)); chg($('k2c'), val(t.users_total), val(t.users_prev));
+      $('k3v').textContent = n0(val(t.sessions_total)); chg($('k3c'), val(t.sessions_total), val(t.sessions_prev));
+      $('k4v').textContent = dur(val(t.avg_dur_total)); chg($('k4c'), val(t.avg_dur_total), val(t.avg_dur_prev));
+      var hasPrev = val(t.users_prev) || val(t.sessions_prev);
+      $('vs').textContent = hasPrev ? 'vs. ' + str(t.prev_start) + ' – ' + str(t.prev_end)
+        : '지난 30일과 비교는 집계를 시작한 11월 30일부터 30일이 지나면 보여요. 12월 3일 전 사용자 수는 실행 횟수라 크게 나와요.';
+    }
+    var rt = state.rev && sub(state.rev, 'trend');
+    if (rt) {
+      $('k1l').textContent = '수익';
+      $('k1v').textContent = usd(val(rt.revenue_total), cur(), 2); chg($('k1c'), val(rt.revenue_total), val(rt.revenue_prev));
+      $('s-ad').textContent = val(rt.apps); $('s-ad-row').hidden = false;
+      drawDonut(fmap(rt, 'mix'));
+    } else {
+      $('k1l').textContent = '지금 플레이 중';
+      $('k1v').textContent = n0(val(f.total)); $('k1c').textContent = ''; $('k1c').className = 'chg';
+      $('s-ad-row').hidden = true; $('mix').hidden = true;
+    }
+    var d28 = fmap(f, 'devices_28d');
+    var ga = LIVE_GAMES.filter(function (g) { return (d28[g] || 0) > 0; }).length;
+    $('s-ga').textContent = ga;
+    $('s-fb').textContent = LIVE_GAMES.length;
+    var all = {}; LIVE_GAMES.forEach(function (g) { all[g] = 1; });
+    if (rt) Object.keys(fmap(rt, 'mix')).forEach(function (g) { all[g] = 1; });
+    $('s-total').textContent = Object.keys(all).length;
+    drawChart();
+  }
+
+  function drawTable() {
+    var f = state.now; if (!f) return;
+    var now = fmap(f, 'apps'), d1 = fmap(f, 'devices_1d'), d7 = fmap(f, 'devices_7d'), d28 = fmap(f, 'devices_28d');
     var games = LIVE_GAMES.concat(Object.keys(d28).filter(function (g) { return LIVE_GAMES.indexOf(g) < 0; }));
     games.sort(function (a, b) { return (now[b] || 0) - (now[a] || 0) || (d1[b] || 0) - (d1[a] || 0) || (d7[b] || 0) - (d7[a] || 0); });
-    var body = document.getElementById('rows');
-    body.textContent = '';
+    var body = $('rows'); body.textContent = '';
     games.forEach(function (g) {
-      var tr = document.createElement('tr');
-      var name = el('td', '');
-      if (now[g]) name.appendChild(el('span', '', 'dot'));
-      name.appendChild(document.createTextNode(NAMES[g] || g));
-      tr.appendChild(name);
-      tr.appendChild(el('td', String(now[g] || 0), now[g] ? 'now' : 'zero'));
-      [d1, d7, d28].forEach(function (m) { tr.appendChild(el('td', String(m[g] || 0), m[g] ? '' : 'zero')); });
+      var tr = document.createElement('tr'), nm = el('td', '');
+      if (now[g]) nm.appendChild(el('span', '', 'dot'));
+      nm.appendChild(document.createTextNode(NAMES[g] || g)); tr.appendChild(nm);
+      tr.appendChild(el('td', String(now[g] || 0), now[g] ? 'now' : 'z'));
+      [d1, d7, d28].forEach(function (m) { tr.appendChild(el('td', String(m[g] || 0), m[g] ? '' : 'z')); });
       body.appendChild(tr);
     });
-    document.getElementById('note').textContent = NOTE + (f.devices_7d_since ? ' 기기 수는 ' + f.devices_7d_since.stringValue + '부터 셉니다.' : '');
+    $('note').textContent = '"지금"은 지난 30분 동안 켜져 있던 기기 수예요. 기기 수는 일반 보고서라 몇 시간 늦게 반영돼요.' +
+      (f.devices_7d_since ? ' 기기 수는 ' + str(f.devices_7d_since) + '부터 셉니다.' : '');
   }
-  function money(micros, cur) {
-    var v = micros / 1e6;
-    try { return v.toLocaleString('ko-KR', { style: 'currency', currency: cur || 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-    catch (e) { return v.toFixed(2) + ' ' + (cur || ''); }
-  }
-  function drawRev(f) {
-    var cur = f.currency ? f.currency.stringValue : 'USD';
-    var at = new Date(f.at.timestampValue);
-    document.getElementById('rev-at').textContent = '마지막 갱신 ' + fmt(at) + ' · 날짜는 한국 시간 기준';
-    var t = map(f, 'today'), y = map(f, 'yesterday'), m = map(f, 'month'), mi = map(f, 'month_impr');
-    document.getElementById('r-today').textContent = money(num(f.today_total), cur);
-    document.getElementById('r-yday').textContent = money(num(f.yesterday_total), cur);
-    document.getElementById('r-month').textContent = money(num(f.month_total), cur);
+
+  function drawRevTable() {
+    var f = state.rev; if (!f) return;
+    var t = fmap(f, 'today'), y = fmap(f, 'yesterday'), m = fmap(f, 'month'), mi = fmap(f, 'month_impr');
     var games = Object.keys(m).concat(Object.keys(t).filter(function (g) { return !(g in m); }));
     games.sort(function (a, b) { return (m[b] || 0) - (m[a] || 0) || (t[b] || 0) - (t[a] || 0); });
-    var body = document.getElementById('rev-rows');
-    body.textContent = '';
-    if (!games.length) {
-      var tr0 = document.createElement('tr');
-      var td0 = el('td', '이번 달 수익이 아직 없어요.', 'zero');
-      td0.colSpan = 5;
-      tr0.appendChild(td0);
-      body.appendChild(tr0);
-    }
+    var body = $('rev-rows'); body.textContent = '';
+    var tot = document.createElement('tr');
+    tot.appendChild(el('td', '합계'));
+    [f.today_total, f.yesterday_total, f.month_total].forEach(function (v) { tot.appendChild(el('td', usd(val(v), cur(), 2))); });
+    tot.appendChild(el('td', ''));
+    tot.style.fontWeight = '800';
+    body.appendChild(tot);
     games.forEach(function (g) {
       var tr = document.createElement('tr');
       tr.appendChild(el('td', NAMES[g] || g));
-      [t, y, m].forEach(function (x) { tr.appendChild(el('td', money(x[g] || 0, cur), x[g] ? '' : 'zero')); });
-      tr.appendChild(el('td', String(mi[g] || 0), mi[g] ? '' : 'zero'));
+      [t, y, m].forEach(function (x) { tr.appendChild(el('td', usd(x[g] || 0, cur(), 2), x[g] ? '' : 'z')); });
+      tr.appendChild(el('td', String(mi[g] || 0), mi[g] ? '' : 'z'));
       body.appendChild(tr);
     });
-    document.getElementById('rev').hidden = false;
+    $('revsec').hidden = false;
   }
-  function load() {
-    fetch(URL, { cache: 'no-store' }).then(function (r) {
+
+  function get(name) {
+    return fetch(BASE + name, { cache: 'no-store', referrerPolicy: 'no-referrer' }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
       return r.json();
-    }).then(function (j) { draw(j.fields); }).catch(function () {
-      var a = document.getElementById('at');
-      a.textContent = '불러오지 못했어요. 인터넷 연결을 확인해 주세요.';
-      a.className = 'sub warn';
-    });
-    if (REV_URL) {
-      fetch(REV_URL, { cache: 'no-store', referrerPolicy: 'no-referrer' }).then(function (r) {
-        if (!r.ok) throw new Error(r.status);
-        return r.json();
-      }).then(function (j) { drawRev(j.fields); }).catch(function () {
-        document.getElementById('rev').hidden = false;
-        document.getElementById('rev-at').textContent = '수익을 불러오지 못했어요. 주소가 맞는지 확인해 주세요.';
-      });
-    }
+    }).then(function (j) { return j.fields; });
   }
-  document.getElementById('reload').addEventListener('click', load);
+  function load() {
+    var jobs = [get('now').then(function (f) { state.now = f; }).catch(function () {
+      $('upd').textContent = '불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; $('upd').className = 'upd warn';
+    })];
+    if (KEY) jobs.push(get('rev-' + KEY).then(function (f) { state.rev = f; }).catch(function () { state.rev = null; }));
+    Promise.all(jobs).then(function () { drawCard(); drawTable(); drawRevTable(); });
+  }
+  $('reload').addEventListener('click', load);
+  var rt;
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(drawChart, 150); });
   load();
   setInterval(load, 60000);
 })();
