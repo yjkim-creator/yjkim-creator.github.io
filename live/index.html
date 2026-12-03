@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>지금 플레이 중</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1d2433;--mute:#6b7385;--line:#e4e7ef;--accent:#2f6fed;--live:#16a34a;--warn:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#11141b;--card:#1a1f29;--text:#e8ebf2;--mute:#97a0b3;--line:#2a3140;--accent:#7aa5ff;--live:#4ade80;--warn:#fbbf24}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 2px}
+.sub{color:var(--mute);font-size:13px}
+.sub.warn{color:var(--warn)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tile b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.tile span{color:var(--mute);font-size:12px}
+.tile.now b{color:var(--live)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-size:12px;color:var(--mute);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.now{color:var(--live);font-weight:700}
+td.zero{color:var(--mute)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--live);margin-right:6px;vertical-align:middle}
+.note{color:var(--mute);font-size:12px;margin-top:12px}
+button{margin-top:10px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:6px 12px;font:inherit}
+@media (max-width:480px){.tiles{grid-template-columns:repeat(2,1fr)}th,td{padding:8px 6px;font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>지금 플레이 중</h1>
+  <div class="sub" id="at">불러오는 중…</div>
+  <div class="tiles">
+    <div class="tile now"><b id="t-now">–</b><span>지난 30분</span></div>
+    <div class="tile"><b id="t-1d">–</b><span>오늘 기기</span></div>
+    <div class="tile"><b id="t-7d">–</b><span>7일 기기</span></div>
+    <div class="tile"><b id="t-28d">–</b><span>28일 기기</span></div>
+  </div>
+  <table>
+    <thead><tr><th>게임</th><th>지금</th><th>오늘</th><th>7일</th><th>28일</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <button id="reload" type="button">새로고침</button>
+  <p class="note" id="note">PC가 15분마다 Google Analytics 숫자를 올리고, 이 화면은 1분마다 다시 읽어요. "지금"은 지난 30분 동안 켜져 있던 기기 수예요. 기기 수는 일반 보고서라 몇 시간 늦게 반영돼요.</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var URL = 'https://firestore.googleapis.com/v1/projects/kungkunglab-rank/databases/(default)/documents/live/now';
+  var NAMES = {
+    novaguard: '별지기', tidehunt: '파도 사냥꾼', fixnook: '달그락 수리 공방', tiertop: '층층 베이커리',
+    nitrosurge: 'Nitro Surge', bloomblocks: 'Bloom Blocks', acornhill: '도토리 언덕', paperharbor: '종이배 포구',
+    breezeisle: '산들섬 정원', redstring: '붉은 실 단서판', notebookputt: '공책 골프', lanternlink: '등불 골목',
+    frostpass: '서리 고개', tidekeeper: '조수 웅덩이'
+  };
+  var NOTE = document.getElementById('note').textContent;
+  function num(v) { return v ? Number(v.integerValue || 0) : 0; }
+  function map(f, k) {
+    var out = {}, m = f[k] && f[k].mapValue && f[k].mapValue.fields;
+    if (m) Object.keys(m).forEach(function (g) { out[g] = num(m[g]); });
+    return out;
+  }
+  function el(tag, text, cls) {
+    var e = document.createElement(tag);
+    e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  function fmt(d) {
+    return d.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+  function draw(f) {
+    var at = new Date(f.at.timestampValue);
+    var age = Math.round((Date.now() - at) / 60000);
+    var atEl = document.getElementById('at');
+    atEl.textContent = '마지막 갱신 ' + fmt(at) + ' (' + age + '분 전)' + (age > 40 ? ' · PC가 꺼져 있으면 갱신이 멈춰요' : '');
+    atEl.className = age > 40 ? 'sub warn' : 'sub';
+    var now = map(f, 'apps'), d1 = map(f, 'devices_1d'), d7 = map(f, 'devices_7d'), d28 = map(f, 'devices_28d');
+    document.getElementById('t-now').textContent = num(f.total);
+    document.getElementById('t-1d').textContent = f.devices_1d_total ? num(f.devices_1d_total) : '–';
+    document.getElementById('t-7d').textContent = f.devices_7d_total ? num(f.devices_7d_total) : '–';
+    document.getElementById('t-28d').textContent = f.devices_28d_total ? num(f.devices_28d_total) : '–';
+    var games = Object.keys(NAMES).concat(Object.keys(d28).filter(function (g) { return !NAMES[g]; }));
+    games.sort(function (a, b) { return (now[b] || 0) - (now[a] || 0) || (d1[b] || 0) - (d1[a] || 0) || (d7[b] || 0) - (d7[a] || 0); });
+    var body = document.getElementById('rows');
+    body.textContent = '';
+    games.forEach(function (g) {
+      var tr = document.createElement('tr');
+      var name = el('td', '');
+      if (now[g]) name.appendChild(el('span', '', 'dot'));
+      name.appendChild(document.createTextNode(NAMES[g] || g));
+      tr.appendChild(name);
+      tr.appendChild(el('td', String(now[g] || 0), now[g] ? 'now' : 'zero'));
+      [d1, d7, d28].forEach(function (m) { tr.appendChild(el('td', String(m[g] || 0), m[g] ? '' : 'zero')); });
+      body.appendChild(tr);
+    });
+    document.getElementById('note').textContent = NOTE + (f.devices_7d_since ? ' 기기 수는 ' + f.devices_7d_since.stringValue + '부터 셉니다.' : '');
+  }
+  function load() {
+    fetch(URL, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }).then(function (j) { draw(j.fields); }).catch(function () {
+      var a = document.getElementById('at');
+      a.textContent = '불러오지 못했어요. 인터넷 연결을 확인해 주세요.';
+      a.className = 'sub warn';
+    });
+  }
+  document.getElementById('reload').addEventListener('click', load);
+  load();
+  setInterval(load, 60000);
+})();
+</script>
+</body>
+</html>
