@@ -30,6 +30,7 @@
   var os = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(ua) ? 'android' : 'desktop';
   var isWeb = location.protocol === 'https:' && /\.github\.io$/.test(location.hostname);
   var platform = (isWeb ? 'web_' : 'app_') + os;
+  var osName = os === 'ios' ? 'iOS' : os === 'android' ? 'Android' : 'Other';
   var url = 'https://www.google-analytics.com/mp/collect?measurement_id=' + MID + '&api_secret=' + SECRET;
 
   var sid = 0, last = 0, hiddenAt = 0, timer = 0;
@@ -42,6 +43,8 @@
       client_id: cid,
       non_personalized_ads: true,
       user_properties: { game: { value: game }, platform: { value: platform } },
+      // 현황판의 iOS·Android·웹 나누기용: GA 기본 측정기준 '운영체제'(operatingSystem)·'브라우저'(browser=app/web)로 들어간다.
+      device: { category: os === 'desktop' ? 'desktop' : 'mobile', operating_system: osName, browser: isWeb ? 'web' : 'app' },
       events: [{ name: name, params: { game: game, platform: platform, page_title: game, screen_name: game, session_id: String(sid), engagement_time_msec: eng } }],
     });
     try {
