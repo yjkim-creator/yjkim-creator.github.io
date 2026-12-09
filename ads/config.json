@@ -1,5 +1,34 @@
 {
   "gap": 90,
   "first": 60,
-  "apps": {}
+  "apps": {
+    "com.kungkunglab.bloomblocks": {
+      "rewarded": "ca-app-pub-8019830922029104/9219232977",
+      "rewarded_ios": "ca-app-pub-8019830922029104/4494674856"
+    },
+    "com.kungkunglab.breezeisle": {
+      "rewarded": "ca-app-pub-8019830922029104/7534229173",
+      "rewarded_ios": "ca-app-pub-8019830922029104/6896321960"
+    },
+    "com.kungkunglab.frostpass": {
+      "rewarded": "ca-app-pub-8019830922029104/8433919865",
+      "rewarded_ios": "ca-app-pub-8019830922029104/9494885943"
+    },
+    "com.kungkunglab.lanternlink": {
+      "rewarded": "ca-app-pub-8019830922029104/1923196880",
+      "rewarded_ios": "ca-app-pub-8019830922029104/5670870208"
+    },
+    "com.kungkunglab.notebookputt": {
+      "rewarded": "ca-app-pub-8019830922029104/5083325650",
+      "rewarded_ios": "ca-app-pub-8019830922029104/5555640930"
+    },
+    "com.kungkunglab.paperharbor": {
+      "rewarded": "ca-app-pub-8019830922029104/7120838195",
+      "rewarded_ios": "ca-app-pub-8019830922029104/5045339190"
+    },
+    "com.kungkunglab.redstring": {
+      "rewarded": "ca-app-pub-8019830922029104/5807756524",
+      "rewarded_ios": "ca-app-pub-8019830922029104/2281902498"
+    }
+  }
 }
