@@ -29,18 +29,21 @@
       title: (u) => u + ' 상점', starter: '첫 구매 꾸러미', starterDesc: (n, u) => `광고 제거 + ${u} ${n}개. 한 번만 살 수 있어요.`,
       bonus: '덤', close: '닫기', have: (f, b, u) => `오늘 무료 ${f}개 · 산 ${u} ${b}개 남음 (무료는 매일 다시 채워져요)`, ok: (n, u) => `${u} ${n}개를 받았어요. 고마워요!`, pending: '결제를 확인하고 있어요. 끝나면 바로 들어와요.',
       fail: '결제를 마치지 못했어요. 잠시 후 다시 해 주세요.', busy: '…',
+      ad: (u) => `광고 보고 ${u} 1개 받기`, adDesc: (n) => `오늘 ${n}번 더 받을 수 있어요`, adBtn: '광고 보기', adOk: (u) => `${u} 1개를 받았어요!`, adFail: '광고를 끝까지 봐야 받을 수 있어요.',
       keep: (u) => `${u}${eun(u)} 이 기기에만 저장돼요. 앱을 지우거나 기기를 바꾸면 남은 ${u}${eun(u)} 되찾을 수 없어요. 광고 제거(꾸러미 포함)는 “구매 복원”으로 되찾을 수 있어요.`,
     },
     en: {
       title: (u) => u.charAt(0).toUpperCase() + u.slice(1) + ' shop', starter: 'Starter pack', starterDesc: (n, u) => `Remove ads + ${n} ${u}. One time only.`,
       bonus: 'bonus', close: 'Close', have: (f, b, u) => `Free today: ${f} · Bought ${u}: ${b} (free ones refill every day)`, ok: (n, u) => `You got ${n} ${u}. Thank you!`, pending: 'Payment is being confirmed. It will arrive once it completes.',
       fail: 'The purchase did not go through. Please try again later.', busy: '…',
+      ad: (u) => `Watch an ad for 1 more`, adDesc: (n) => `${n} more today`, adBtn: 'Watch', adOk: (u) => `You got 1 more!`, adFail: 'Watch the whole ad to get it.',
       keep: (u) => `${u.charAt(0).toUpperCase() + u.slice(1)} are saved on this device only. If you delete the app or change devices, remaining ${u} cannot be recovered. Remove ads (including the starter pack) can be recovered with Restore purchase.`,
     },
     ja: {
       title: (u) => u + 'ショップ', starter: 'はじめてパック', starterDesc: (n, u) => `広告なし＋​${u}${n}個。​1回だけ​購入できます。`,
       bonus: 'おまけ', close: '閉じる', have: (f, b, u) => `今日の無料 ${f}個・​購入した${u} ${b}個​（無料分は​毎日補充）`, ok: (n, u) => `${u}を​${n}個​受け取りました。​ありがとうございます！`, pending: '決済を​確認しています。​完了すると​すぐ届きます。',
       fail: '購入できませんでした。​しばらくしてから​もう一度​お試しください。', busy: '…',
+      ad: (u) => `広告を見て${u}を1個もらう`, adDesc: (n) => `今日はあと${n}回`, adBtn: '広告を見る', adOk: (u) => `${u}を1個​受け取りました！`, adFail: '広告を最後まで見ると​もらえます。',
       keep: (u) => `${u}は​この端末にだけ​保存されます。​アプリを​削除したり​端末を​替えたりすると、​残りの${u}は​戻せません。​広告なし​（パックを含む）は​「購入を復元」で​戻せます。`,
     },
   };
@@ -101,7 +104,7 @@
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   function hintState() {
     const d = load();
-    if (d.day !== today()) { d.day = today(); d.used = 0; }
+    if (d.day !== today()) { d.day = today(); d.used = 0; d.ad = 0; }
     d.bought = d.bought | 0; d.used = d.used | 0;
     return d;
   }
@@ -119,6 +122,35 @@
     save(d);
     try { document.dispatchEvent(new CustomEvent('kkpacks')); } catch (e) { /* 무시 */ }
     return true;
+  }
+
+  // ── 광고 보고 힌트 1개(보상형 광고). 힌트 게임에서 하루 AD_DAY 번까지. 광고 제거를 산 사람에겐 보이지 않는다.
+  const AD_DAY = 5;
+  function adRewardReady() {
+    if (!conf || conf.kind !== 'hint' || owned()) return false;
+    try { return !!(window.AndroidAds && typeof window.AndroidAds.showRewarded === 'function' && window.AndroidAds.rewardedReady && window.AndroidAds.rewardedReady()); } catch (e) { return false; }
+  }
+  function adLeft() { const d = hintState(); return Math.max(0, AD_DAY - (d.ad | 0)); }
+  function watchAd() {
+    if (busy || !adRewardReady() || adLeft() <= 0) return;
+    busy = 'ad'; msg = ''; paint();
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      window.__tiertopOnReward = null;
+      busy = '';
+      if (ok) {
+        const d = hintState();
+        d.ad = (d.ad | 0) + 1; d.bought = (d.bought | 0) + 1;
+        save(d);
+        msg = T.adOk(unit());
+        try { document.dispatchEvent(new CustomEvent('kkpacks')); } catch (e) { /* 무시 */ }
+      } else msg = T.adFail;
+      paint();
+    };
+    window.__tiertopOnReward = finish;
+    try { window.AndroidAds.showRewarded(); } catch (e) { finish(false); }
   }
 
   const api = {
@@ -199,6 +231,10 @@
       const d = hintState();
       const free = Math.max(0, (conf.free | 0) - d.used);
       h += `<p class="kkps-have">${esc(T.have(free, d.bought, u))}</p>`;
+      if (adRewardReady() && adLeft() > 0) {
+        h += `<div class="kkps-row kkps-starter"><div class="kkps-ic">🎬</div><div class="kkps-tx"><b>${esc(T.ad(u))}</b><small>${esc(T.adDesc(adLeft()))}</small></div>`
+          + `<button class="kkps-buy" type="button" data-kkad="1" ${busy ? 'disabled' : ''}>${busy === 'ad' ? T.busy : esc(T.adBtn)}</button></div>`;
+      }
     }
     if (conf.starter && !owned()) {
       h += row(conf.starter.id || 'starter', '🎁', T.starter, T.starterDesc(fmt(conf.starter.amount), u), '', 'kkps-starter');
@@ -227,6 +263,7 @@
     wrap.innerHTML = `<div class="kkps-card" role="dialog" aria-modal="true" lang="${LANG}"></div>`;
     wrap.addEventListener('click', (e) => {
       if (e.target === wrap || (e.target.closest && e.target.closest('.kkps-close'))) { close(); return; }
+      if (e.target.closest && e.target.closest('[data-kkad]')) { watchAd(); return; }
       const b = e.target.closest && e.target.closest('[data-kkps]');
       if (!b || busy) return;
       const n = native();
