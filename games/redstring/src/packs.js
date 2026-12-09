@@ -141,7 +141,7 @@
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      window.__tiertopOnReward = null;
+      if (window.__tiertopOnReward === finish) window.__tiertopOnReward = null;
       busy = '';
       if (ok) {
         const d = hintState();
