@@ -241,21 +241,24 @@ function startOnestore() {
     })
     .catch((e) => console.warn("onestore sdk", e && (e.reason || e.message)));
 }
-// 전면 광고: 자연스러운 쉬는 구간에서만, 2분 30초에 한 번 이하로 보여 줍니다.
+// 전면 광고: 자연스러운 쉬는 구간에서만, 간격(기본 90초, /ads/config.json)을 두고 보여 줍니다.
 const AD_ID = "x3TAN-TJYU-3KKH-KLV2";
-const AD_GAP = 150000;
+let AD_GAP = 90000, AD_FIRST = 60000;
+const AD_LAUNCH = Date.now();
+// 광고 간격·첫 광고 시간은 /ads/config.json 에서 바꿀 수 있다(앱과 같은 파일, 최소 45초·30초).
+try { fetch("/ads/config.json", { cache: "no-store" }).then((r) => r.json()).then((j) => { if (j.gap > 0) AD_GAP = Math.max(45, j.gap) * 1000; if (j.first > 0) AD_FIRST = Math.max(30, j.first) * 1000; }).catch(() => {}); } catch (e) {}
 window.onestoreAd = { atBreak() {} };
 let adOpen = false;
 let adBusy = false;
 let adQuietUntil = 0;
 function setupAds(sdk) {
   try { if (!sdk.ads || !sdk.ads.isSupported("interstitial")) return; } catch (e) { return; }
-  let last = Date.now();
+  let last = 0;
   let busy = false;
   try { sdk.ads.loadInterstitial({ placementId: AD_ID }); } catch (e) {}
-  // 전면 광고를 띄운다. 플레이어가 직접 누른 광고(optIn)는 150초 간격을 적용하지 않는다.
+  // 전면 광고를 띄운다. 플레이어가 직접 누른 광고(optIn)는 간격을 적용하지 않는다.
   function present(optIn, done) {
-    if (busy || (!optIn && Date.now() - last < AD_GAP)) { if (done) done(false); return; }
+    if (busy || (!optIn && (Date.now() - last < AD_GAP || Date.now() - AD_LAUNCH < AD_FIRST))) { if (done) done(false); return; }
     busy = true;
     adBusy = true;
     let settled = false;
@@ -1579,7 +1582,7 @@ function watchReward(done) {
   }
   done(false);
 }
-// 2배를 안 보고 '다시하기'를 누를 때만 평소의 전면 광고(150초 간격)를 한 번 부른다. 메뉴·상점·뒤로 가기에서는 부르지 않는다.
+// 2배를 안 보고 '다시하기'를 누를 때만 평소의 전면 광고(광고 간격 규칙)를 한 번 부른다. 메뉴·상점·뒤로 가기에서는 부르지 않는다.
 function takeBreak() {
   if (!breakDue) return;
   breakDue = false;

@@ -22,7 +22,10 @@
 // 원스토어 앱 안에서 실행될 때 SDK와 연결한다. 일반 브라우저에서는 아무 일도 하지 않는다.
 import { createSDK } from "https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js";
 const AD_ID = "xWEW9-92LQ-2VLM-B6PA";
-const AD_GAP = 150000;
+let AD_GAP = 90000, AD_FIRST = 60000;
+const AD_LAUNCH = Date.now();
+// 광고 간격·첫 광고 시간은 /ads/config.json 에서 바꿀 수 있다(앱과 같은 파일, 최소 45초·30초).
+try { fetch("/ads/config.json", { cache: "no-store" }).then((r) => r.json()).then((j) => { if (j.gap > 0) AD_GAP = Math.max(45, j.gap) * 1000; if (j.first > 0) AD_FIRST = Math.max(30, j.first) * 1000; }).catch(() => {}); } catch (e) {}
 window.onestoreAd = { atBreak() {} };
 let adOpen = false;
 let adBusy = false;
@@ -30,11 +33,11 @@ let adQuietUntil = 0;
 function setupAds(sdk) {
   if (!AD_ID) return;
   try { if (!sdk.ads || !sdk.ads.isSupported("interstitial")) return; } catch (e) { return; }
-  let last = Date.now();
+  let last = 0;
   let busy = false;
   try { sdk.ads.loadInterstitial({ placementId: AD_ID }); } catch (e) {}
   window.onestoreAd.atBreak = () => {
-    if (busy || Date.now() - last < AD_GAP || (window.kkNoAds && kkNoAds.owned())) return;
+    if (busy || Date.now() - last < AD_GAP || Date.now() - AD_LAUNCH < AD_FIRST || (window.kkNoAds && kkNoAds.owned())) return;
     busy = true;
     adBusy = true;
     sdk.ads.showInterstitialAsync({ placementId: AD_ID }).catch(() => {}).then(() => {
