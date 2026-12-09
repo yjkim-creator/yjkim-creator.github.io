@@ -135,9 +135,12 @@
     if (busy || !adRewardReady() || adLeft() <= 0) return;
     busy = 'ad'; msg = ''; paint();
     let settled = false;
+    // 앱이 끝내 결과를 알려 주지 않아도 단추가 영영 잠기지 않게 2분 뒤 풀어 준다.
+    const timer = setTimeout(() => finish(false), 120000);
     const finish = (ok) => {
       if (settled) return;
       settled = true;
+      clearTimeout(timer);
       window.__tiertopOnReward = null;
       busy = '';
       if (ok) {
@@ -258,6 +261,7 @@
     }
     close();
     msg = '';
+    if (busy === 'ad') busy = '';
     wrap = document.createElement('div');
     wrap.className = 'kkps';
     wrap.innerHTML = `<div class="kkps-card" role="dialog" aria-modal="true" lang="${LANG}"></div>`;
@@ -275,6 +279,15 @@
     });
     document.body.appendChild(wrap);
     paint();
+    // 보상형 광고가 아직 받아지는 중이면, 창이 열려 있는 동안 잠깐 다시 보고 준비되면 광고 줄을 보여 준다.
+    if (conf.kind === 'hint' && !owned() && !adRewardReady()) {
+      const mine = wrap; let tries = 0;
+      const poll = setInterval(() => {
+        tries++;
+        if (wrap !== mine || tries > 15) { clearInterval(poll); return; }
+        if (adRewardReady()) { clearInterval(poll); paint(); }
+      }, 2000);
+    }
     const n = native();
     if (n && !Object.keys(prices).length) { try { n.packs(ids().join(',')); } catch (e) { /* 무시 */ } }
   }
