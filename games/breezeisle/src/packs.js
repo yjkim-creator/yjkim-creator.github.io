@@ -142,7 +142,7 @@
       settled = true;
       clearTimeout(timer);
       if (window.__tiertopOnReward === finish) window.__tiertopOnReward = null;
-      busy = '';
+      if (busy === 'ad') busy = '';
       if (ok) {
         const d = hintState();
         d.ad = (d.ad | 0) + 1; d.bought = (d.bought | 0) + 1;
