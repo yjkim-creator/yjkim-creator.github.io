@@ -517,6 +517,7 @@
       rings.push({ x: at.x, y: at.y, r: cell * 0.9, t0: now, dur: 700, color: '255,255,255' });
       splash(at.x, at.y, 10, 'rgba(230,248,250,0.9)', now);
       if (!demo) state.sailed += 1;
+      try { if (window.KKX && KKX.ev) { if (!demo && !SHOT) KKX.ev('sail'); } } catch (e) { /* 재방문 묶음 */ }
     } else {
       anims.push({ type: 'bump', id, t0: now, dur: 520, dist: res.dist });
       Sfx.play('whoosh', { vol: 0.5 });
@@ -541,6 +542,7 @@
   }
 
   function finish(won, now) {
+    try { if (window.KKX && KKX.ev) { if (!demo && !SHOT) { KKX.ev('play'); if (won) { KKX.ev('clear'); if (Logic.starsFor(run.bumps) >= 3) KKX.ev('star3'); } } } } catch (e) { /* 재방문 묶음 */ }
     if (won) {
       if (!demo) {
         state = Logic.recordWin(state, ref, run.bumps);
