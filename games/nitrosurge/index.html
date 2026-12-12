@@ -1502,6 +1502,7 @@ let attendGot = null;
   store.att = { last: key, n: (a.n | 0) + 1 };
   store.coins += ATTEND[day - 1];
   attendGot = { day, pay: ATTEND[day - 1] };
+  window.__kkxAttend = 1; try { document.dispatchEvent(new CustomEvent('kkattend')); } catch (e) { /* */ }
   save();
 })();
 let boostNext = false;
@@ -1620,6 +1621,7 @@ function gameOver() {
   $('stTop').textContent = Math.round(topSpeed) + ' km/h';
   $('stNear').textContent = nearCount;
   $('stCombo').textContent = 'x' + (1 + maxCombo);
+  try { if (window.KKX && KKX.ev) { if (!/shot=/.test(location.hash)) { KKX.ev('play'); KKX.ev('near', nearCount); KKX.best('score', sc); KKX.best('km', Math.floor(meters / 1000)); } } } catch (e) { /* 재방문 묶음 */ }
 }
 $('playBtn').onclick = startGame;
 $('retryBtn').onclick = () => { takeBreak(); startGame(); };
@@ -2541,5 +2543,9 @@ loop();
 <script src="src/inbox.js?v=1"></script>
 <script>window.kkInbox && kkInbox.setup(Object.assign({"app": "nitrosurge", "where": "corner", "theme": {"bg": "rgba(8,0,20,.78)", "panel": "#1a0630", "text": "#ffffff", "mute": "#ffb3f0", "accent": "#ff2bd6", "accentText": "#ffffff", "line": "rgba(255,255,255,.14)", "font": "system-ui,sans-serif"}, "corner": "tr"}, { rewards: {"coins": {"ko": "코인", "en": "coins", "ja": "コイン", "icon": "🪙"}}, grant: function(k,n){return k==="coins"&&window.kkGift?kkGift(n):false;}, home: function(){var b=document.getElementById('playBtn');return !!(b&&b.offsetParent);} }));</script>
 <!-- /kk-inbox -->
+<!-- kk-extras -->
+<script src="src/extras.js?v=1"></script>
+<script>window.KKX && KKX.setup && KKX.setup(Object.assign({"game": "nitrosurge", "kids": false, "features": ["achieve", "roulette", "giftbox", "share", "notify", "review"], "title": {"ko": "Nitro Surge", "en": "Nitro Surge", "ja": "Nitro Surge"}, "unit": {"ko": "코인", "en": "coins", "ja": "コイン"}, "icon": "🪙", "theme": {"bg": "rgba(8,0,20,.78)", "panel": "#1a0630", "text": "#ffffff", "mute": "#ffb3f0", "accent": "#ff2bd6", "accentText": "#ffffff", "line": "rgba(255,255,255,.14)", "font": "system-ui,sans-serif"}, "where": "corner", "corner": "tr", "offset": {"top": 62, "right": 10}, "achieve": {"pay": [300, 600, 1200], "list": [{"key": "play", "tiers": [10, 50, 200], "icon": "🏁", "src": "cnt", "text": {"ko": "{n}번 달리기", "en": "Race {n} times", "ja": "{n}回走る"}}, {"key": "score", "tiers": [2000, 10000, 30000], "icon": "🏆", "src": "best", "text": {"ko": "한 판 {n}점", "en": "Score {n} in one run", "ja": "1回で{n}点"}}, {"key": "near", "tiers": [50, 300, 1000], "icon": "⚡", "src": "cnt", "text": {"ko": "아슬아슬 {n}번", "en": "{n} near misses", "ja": "ニアミス{n}回"}}, {"key": "km", "tiers": [2, 5, 10], "icon": "🛣️", "src": "best", "text": {"ko": "한 판 {n}km", "en": "Drive {n} km in one run", "ja": "1回で{n}km"}}, {"key": "days", "tiers": [3, 7, 30], "icon": "📅", "src": "cnt", "text": {"ko": "{n}일 들르기", "en": "Visit on {n} days", "ja": "{n}日あそぶ"}}, {"key": "spins", "tiers": [5, 30], "icon": "🎡", "src": "cnt", "text": {"ko": "룰렛 {n}번 돌리기", "en": "Spin the wheel {n} times", "ja": "ルーレットを{n}回"}}, {"key": "gifts", "tiers": [5, 30], "icon": "🎁", "src": "cnt", "text": {"ko": "선물 상자 {n}번 열기", "en": "Open the gift box {n} times", "ja": "ギフトボックスを{n}回開ける"}}]}, "roulette": {"slices": [{"n": 100, "w": 24}, {"n": 200, "w": 14}, {"n": 100, "w": 24}, {"n": 300, "w": 6}, {"n": 150, "w": 16}, {"n": 200, "w": 12}, {"n": 500, "w": 3}, {"n": 1500, "w": 1}], "ads": 3}, "giftbox": {"cap": 8, "min": 10, "rate": 60}, "share": {"near": "#coinRow", "where": "beforeend", "key": "score", "msg": {"ko": "Nitro Surge에서 {n}점을 냈어요! 🏁", "en": "I scored {n} in Nitro Surge! 🏁", "ja": "Nitro Surgeで{n}点! 🏁"}, "url": "https://yjkim-creator.github.io/games/nitrosurge/"}}, { grant: function(n){return window.kkGift?kkGift(n):false;}, home: function(){var b=document.getElementById('playBtn');return !!(b&&b.offsetParent);} }));</script>
+<!-- /kk-extras -->
 </body>
 </html>
