@@ -94,6 +94,7 @@
   // 오늘 처음 켰으면 출석 도장 한 칸(별은 바로 지갑에). 제목 화면에 한 줄로 알린다.
   let attendInfo = null;
   { const a = Logic.attend(save, today); if (a) { save = a.save; attendInfo = a; try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch { /* 저장이 막혀도 돈다 */ } } }
+  if (attendInfo) { window.__kkxAttend = 1; try { document.dispatchEvent(new CustomEvent('kkattend')); } catch (e) { /* */ } }
   let run = null;
   try { run = Logic.sanitizeRun(JSON.parse(localStorage.getItem(RUN_KEY)), order); } catch { run = null; }
   let demo = false;
@@ -359,6 +360,7 @@
     const quest = Logic.trackQuests(result.save, finished, today);
     save = quest.save;
     endInfo = { run: finished, ...result, save, quest, pending: false, committed: true };
+    try { if (window.KKX && KKX.ev) { if (!demo) { KKX.ev('play'); KKX.ev('perf', finished.perfects || 0); KKX.best('height', Logic.height(finished)); } } } catch (e) { /* 재방문 묶음 */ }
     run = null;
     writeSave();
     mode = 'end';
@@ -384,6 +386,7 @@
     const pay = Logic.stagePay(finished);
     if (pay) save = Logic.grantPurse(save, pay);
     endInfo = { run: finished, stage: true, ...result, pay, bonus: false, committed: true, pending: false };
+    try { if (window.KKX && KKX.ev) { if (!demo) { KKX.ev('play'); KKX.ev('perf', finished.perfects || 0); if (result.cleared) KKX.ev('clear'); } } } catch (e) { /* 재방문 묶음 */ }
     writeSave();
     if (result.cleared && window.Rank && !/shot=/.test(location.hash)) Rank.submit(Logic.stageRankScore(save), 'stage');
   }
