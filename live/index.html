@@ -369,7 +369,7 @@ button{border:1px solid var(--line);background:#132036;color:var(--text);border-
       [d1, d7, d28].forEach(function (m) { tr.appendChild(el('td', String(m[g] || 0), m[g] ? '' : 'z')); });
       body.appendChild(tr);
     });
-    $('note').textContent = '"지금"은 지난 30분 동안 켜져 있던 기기 수예요. 기기 수는 일반 보고서라 몇 시간 늦게 반영돼요.' +
+    $('note').textContent = '"지금"은 지난 30분 동안 앱에서 켜져 있던 기기 수예요(웹·PC·검사 로봇 제외). 기기 수는 일반 보고서라 몇 시간 늦게 반영돼요.' +
       (f.devices_7d_since ? ' 기기 수는 ' + str(f.devices_7d_since) + '부터 셉니다.' : '');
   }
 

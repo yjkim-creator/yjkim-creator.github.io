@@ -15,6 +15,8 @@
   window.__kkLive = true;
   // 스크린샷·시연·시험·자동 검사 때는 보내지 않는다.
   if (/shot=|demo|test|debug|fakead/.test(location.hash + location.search) || navigator.webdriver) return;
+  // 검색·검사 로봇(구글 봇, 라이트하우스, 머리 없는 브라우저 등)은 세지 않는다.
+  if (/bot|crawl|spider|slurp|headless|lighthouse|inspectiontool|pagespeed|preview|facebookexternalhit|yeti/i.test(navigator.userAgent || '')) return;
 
   // 기기 번호: 처음 켤 때 무작위로 만들어 이 게임의 저장소에 둔다(광고 ID 아님). 고유 기기 수를 세는 데만 쓴다.
   // 저장소를 못 쓰면(사생활 모드 등) 이번 실행에만 쓰는 임시 번호로 대신한다.
@@ -31,6 +33,8 @@
   var isWeb = location.protocol === 'https:' && /\.github\.io$/.test(location.hostname);
   var platform = (isWeb ? 'web_' : 'app_') + os;
   var osName = os === 'ios' ? 'iOS' : os === 'android' ? 'Android' : 'Other';
+  // 현황판 '지금' 칸은 앱만 센다: 웹(github.io) 신호는 화면 이름 끝에 @web 을 붙여 따로 거른다(집계 때 떼어 냄).
+  var screen = isWeb ? game + '@web' : game;
   var url = 'https://www.google-analytics.com/mp/collect?measurement_id=' + MID + '&api_secret=' + SECRET;
 
   var sid = 0, last = 0, hiddenAt = 0, timer = 0;
@@ -45,7 +49,7 @@
       user_properties: { game: { value: game }, platform: { value: platform } },
       // 현황판의 iOS·Android·웹 나누기용: GA 기본 측정기준 '운영체제'(operatingSystem)·'브라우저'(browser=app/web)로 들어간다.
       device: { category: os === 'desktop' ? 'desktop' : 'mobile', operating_system: osName, browser: isWeb ? 'web' : 'app' },
-      events: [{ name: name, params: { game: game, platform: platform, page_title: game, screen_name: game, session_id: String(sid), engagement_time_msec: eng } }],
+      events: [{ name: name, params: { game: game, platform: platform, page_title: screen, screen_name: screen, session_id: String(sid), engagement_time_msec: eng } }],
     });
     try {
       fetch(url, { method: 'POST', body: body, mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(function () {});
