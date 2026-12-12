@@ -107,5 +107,15 @@ else window.addEventListener("load", () => setTimeout(startOnestore, 800));
 <script src="src/leaderboard.js"></script>
 <script>window.Rank && Rank.setup(Object.assign({"game": "notebookputt", "title": "공책 골프 · 계단 코스 최고 층", "unit": "층", "max": 99999, "theme": {"bg": "rgba(31,47,77,.55)", "panel": "#fffdf6", "text": "#1f2f4d", "mute": "#5a6b89", "accent": "#2f5da8", "accentText": "#ffffff", "line": "rgba(31,47,77,.12)", "font": "\"Noto Sans KR\",\"Apple SD Gothic Neo\",system-ui,sans-serif"}}, { read: function () { return (function(s){var b=+((s.ladder||{}).best)||0;return b>1?b:0;})(JSON.parse(localStorage.getItem('notebook-putt-v1')||'{}')); } }));</script>
 <script src="live.js" data-game="notebookputt"></script>
+<!-- kk-inbox -->
+<script>window.kkGiveHint=window.kkGiveHint||function(g,n){try{var k='kkpacks:'+g,d=JSON.parse(localStorage.getItem(k)||'{}')||{};d.bought=(d.bought|0)+n;localStorage.setItem(k,JSON.stringify(d));document.dispatchEvent(new CustomEvent('kkpacks'));return n;}catch(e){return false;}};</script>
+<script src="src/inbox.js?v=1"></script>
+<script>window.kkInbox && kkInbox.setup(Object.assign({"app": "notebookputt", "where": "corner", "theme": {"bg": "rgba(31,47,77,.55)", "panel": "#fffdf6", "text": "#1f2f4d", "mute": "#5a6b89", "accent": "#2f5da8", "accentText": "#ffffff", "line": "rgba(31,47,77,.12)", "font": "\"Noto Sans KR\",\"Apple SD Gothic Neo\",system-ui,sans-serif"}, "corner": "tl", "offset": {"top": 34, "left": 2}}, { rewards: {"hint": {"ko": "다시 치기", "en": "retakes", "ja": "打ち直し", "icon": "↩️"}}, grant: function(k,n){return k==='hint'&&window.kkGiveHint?kkGiveHint("notebookputt",n):false;}, home: function(){var s=document.getElementById('sheet');return !s||s.classList.contains('hidden');}, usable: function(){return !!(window.kkPacks&&Number.isFinite(kkPacks.hintLeft()));} }));</script>
+<!-- /kk-inbox -->
+<!-- kk-attend -->
+<script>window.kkGiveHint=window.kkGiveHint||function(g,n){try{var k='kkpacks:'+g,d=JSON.parse(localStorage.getItem(k)||'{}')||{};d.bought=(d.bought|0)+n;localStorage.setItem(k,JSON.stringify(d));document.dispatchEvent(new CustomEvent('kkpacks'));return n;}catch(e){return false;}};</script>
+<script src="src/attend.js?v=1"></script>
+<script>window.kkAttend && kkAttend.setup(Object.assign({"game": "notebookputt", "unit": {"ko": "다시 치기", "en": "retakes", "ja": "打ち直し"}, "icon": "↩️", "theme": {"bg": "rgba(31,47,77,.55)", "panel": "#fffdf6", "text": "#1f2f4d", "mute": "#5a6b89", "accent": "#2f5da8", "accentText": "#ffffff", "line": "rgba(31,47,77,.12)", "font": "\"Noto Sans KR\",\"Apple SD Gothic Neo\",system-ui,sans-serif"}, "rewards": [1, 1, 2, 1, 2, 2, 5]}, { grant: function(d,n){return window.kkGiveHint?kkGiveHint("notebookputt",n):false;}, when: function(){return !!(window.kkPacks&&Number.isFinite(kkPacks.hintLeft()));}, home: function(){var s=document.getElementById('sheet');return !s||s.classList.contains('hidden');} }));</script>
+<!-- /kk-attend -->
 </body>
 </html>
