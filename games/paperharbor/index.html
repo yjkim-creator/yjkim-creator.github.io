@@ -108,5 +108,15 @@ startOnestore();
 <script src="src/leaderboard.js"></script>
 <script>window.Rank && Rank.setup(Object.assign({"game": "paperharbor", "title": "종이배 포구 · 모은 별", "unit": "★", "max": 100000, "theme": {"bg": "rgba(18,63,78,.6)", "panel": "#FBF4E4", "text": "#2E2A24", "mute": "#7a6f5f", "accent": "#1F6F8B", "accentText": "#FBF4E4", "line": "rgba(46,42,36,.12)", "font": "\"Pretendard\",\"Noto Sans KR\",system-ui,sans-serif"}}, { read: function () { return window.Logic.totalStars(window.Logic.sanitize(JSON.parse(localStorage.getItem('paperharbor-v1')))); } }));</script>
 <script src="live.js" data-game="paperharbor"></script>
+<!-- kk-inbox -->
+<script>window.kkGiveHint=window.kkGiveHint||function(g,n){try{var k='kkpacks:'+g,d=JSON.parse(localStorage.getItem(k)||'{}')||{};d.bought=(d.bought|0)+n;localStorage.setItem(k,JSON.stringify(d));document.dispatchEvent(new CustomEvent('kkpacks'));return n;}catch(e){return false;}};</script>
+<script src="src/inbox.js?v=1"></script>
+<script>window.kkInbox && kkInbox.setup(Object.assign({"app": "paperharbor", "where": "beforebegin", "theme": {"bg": "rgba(18,63,78,.6)", "panel": "#FBF4E4", "text": "#2E2A24", "mute": "#7a6f5f", "accent": "#1F6F8B", "accentText": "#FBF4E4", "line": "rgba(46,42,36,.12)", "font": "\"Pretendard\",\"Noto Sans KR\",system-ui,sans-serif"}, "near": "#b-sound", "cls": "icon sound"}, { rewards: {"hint": {"ko": "등대 빛", "en": "beacons", "ja": "灯台の光", "icon": "🔦"}}, grant: function(k,n){return k==='hint'&&window.kkGiveHint?kkGiveHint("paperharbor",n):false;}, usable: function(){return !!(window.kkPacks&&Number.isFinite(kkPacks.hintLeft()));} }));</script>
+<!-- /kk-inbox -->
+<!-- kk-attend -->
+<script>window.kkGiveHint=window.kkGiveHint||function(g,n){try{var k='kkpacks:'+g,d=JSON.parse(localStorage.getItem(k)||'{}')||{};d.bought=(d.bought|0)+n;localStorage.setItem(k,JSON.stringify(d));document.dispatchEvent(new CustomEvent('kkpacks'));return n;}catch(e){return false;}};</script>
+<script src="src/attend.js?v=1"></script>
+<script>window.kkAttend && kkAttend.setup(Object.assign({"game": "paperharbor", "unit": {"ko": "등대 빛", "en": "beacons", "ja": "灯台の光"}, "icon": "🔦", "theme": {"bg": "rgba(18,63,78,.6)", "panel": "#FBF4E4", "text": "#2E2A24", "mute": "#7a6f5f", "accent": "#1F6F8B", "accentText": "#FBF4E4", "line": "rgba(46,42,36,.12)", "font": "\"Pretendard\",\"Noto Sans KR\",system-ui,sans-serif"}, "rewards": [1, 1, 2, 1, 2, 2, 5]}, { grant: function(d,n){return window.kkGiveHint?kkGiveHint("paperharbor",n):false;}, when: function(){return !!(window.kkPacks&&Number.isFinite(kkPacks.hintLeft()));} }));</script>
+<!-- /kk-attend -->
 </body>
 </html>
