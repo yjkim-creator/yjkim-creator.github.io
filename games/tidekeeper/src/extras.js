@@ -13,7 +13,8 @@
   'use strict';
   const X = (window.KKX = window.KKX || {});
   if (X.native) return;
-  const ios = () => { try { return window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.kkNative; } catch (e) { return null; } };
+  // 옛 iOS 빌드도 kkNative 처리기(햅틱·Game Center)는 있지만 cmd 를 처리하지 못한다 → 새 다리를 넣은 빌드가 다는 표시(kkNativeExtras)가 있을 때만 쓴다.
+  const ios = () => { try { return (window.kkNativeExtras && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.kkNative) || null; } catch (e) { return null; } };
   const and = () => (window.KKNative && typeof window.KKNative.review === 'function' ? window.KKNative : null);
   const kids = () => !!(X.cfg && X.cfg.kids);
   const post = (cmd, extra) => {
@@ -48,12 +49,12 @@
       if (a && typeof a.share === 'function') { try { a.share(String(text)); return true; } catch (e) { return false; } }
       return post('share', { text: String(text) });
     },
-    // 기기 알림 권한을 묻는다. cb(true|false). 앱이 끝내 답하지 않으면 20초 뒤 false.
+    // 기기 알림 권한을 묻는다. cb(true|false). 앱이 끝내 답하지 않으면 3분 뒤 false.
     notifyAsk(cb) {
       if (kids() || !this.available) { if (cb) cb(false); return; }
       let done = false;
       const fin = (v) => { if (done) return; done = true; clearTimeout(t); if (cb) cb(v === true || v === 'true'); };
-      const t = setTimeout(() => fin(false), 20000);
+      const t = setTimeout(() => fin(false), 180000);   // 권한 창을 오래 두어도 답을 받게 3분
       listen('notify', fin, true);
       const a = and();
       if (a && typeof a.notifyAsk === 'function') { try { a.notifyAsk(); } catch (e) { fin(false); } return; }
@@ -709,9 +710,9 @@
   if (!X || !X.feature) return;
   const U = X.util;
   const TEXT = {
-    ko: { tab: '룰렛', sub: '하루 한 번 무료로 돌려요', spin: '돌리기', free: '무료로 돌리기', extra: '한 번 더 (광고 제거 혜택)', ad: (n) => `광고 보고 돌리기 (${n}번 남음)`, adBusy: '광고를 불러오는 중…', adFail: '광고를 끝까지 봐야 돌릴 수 있어요.', none: '오늘은 다 돌렸어요. 내일 또 만나요!', odds: '확률', big: '대박!' },
-    en: { tab: 'Spin', sub: 'One free spin every day', spin: 'Spin', free: 'Free spin', extra: 'One more (ad-free perk)', ad: (n) => `Watch an ad to spin (${n} left)`, adBusy: 'Loading ad…', adFail: 'Watch the whole ad to spin.', none: 'No spins left today. See you tomorrow!', odds: 'Odds', big: 'Jackpot!' },
-    ja: { tab: 'ルーレット', sub: '1日1回無料で回せます', spin: '回す', free: '無料で回す', extra: 'もう1回(広告なし特典)', ad: (n) => `広告を見て回す(残り${n}回)`, adBusy: '広告を読み込み中…', adFail: '広告を最後まで見ると回せます。', none: '今日はもう回せません。また明日!', odds: '確率', big: '大当たり!' },
+    ko: { tab: '룰렛', sub: '하루 한 번 무료로 돌려요', spin: '돌리기', free: '무료로 돌리기', extra: '한 번 더 (광고 제거 혜택)', ad: (n) => `광고 보고 돌리기 (${n}번 남음)`, adBusy: '광고를 불러오는 중…', adWait: '광고 준비 중이에요. 잠시 뒤 다시 열어 주세요', adFail: '광고를 끝까지 봐야 돌릴 수 있어요.', none: '오늘은 다 돌렸어요. 내일 또 만나요!', odds: '확률', big: '대박!' },
+    en: { tab: 'Spin', sub: 'One free spin every day', spin: 'Spin', free: 'Free spin', extra: 'One more (ad-free perk)', ad: (n) => `Watch an ad to spin (${n} left)`, adBusy: 'Loading ad…', adWait: 'Ad not ready yet. Try again in a moment', adFail: 'Watch the whole ad to spin.', none: 'No spins left today. See you tomorrow!', odds: 'Odds', big: 'Jackpot!' },
+    ja: { tab: 'ルーレット', sub: '1日1回無料で回せます', spin: '回す', free: '無料で回す', extra: 'もう1回(広告なし特典)', ad: (n) => `広告を見て回す(残り${n}回)`, adBusy: '広告を読み込み中…', adWait: '広告を準備中です。少し後でもう一度', adFail: '広告を最後まで見ると回せます。', none: '今日はもう回せません。また明日!', odds: '確率', big: '大当たり!' },
   };
   const T = TEXT[U.LANG];
   let c = null;
@@ -762,8 +763,9 @@
     const sum = total();
     const odds = c.slices.map((s) => ({ n: s.n, p: s.w / sum })).reduce((acc, s) => { const f = acc.find((x) => x.n === s.n); if (f) f.p += s.p; else acc.push(Object.assign({}, s)); return acc; }, [])
       .sort((a, b) => a.n - b.n).map((s) => `${U.fmt(s.n)} ${(s.p * 100).toFixed(s.p < 0.1 ? 1 : 0)}%`).join(' · ');
-    const label = busy ? T.adBusy : m === 'free' ? T.free : m === 'extra' ? T.extra : m === 'ad' ? T.ad(c.ads - today().ad) : T.none;
-    const btn = `<div class="kkx-row"><button class="${m === 'free' || m === 'extra' ? 'kkx-go' : ''}" data-kkx="spin" ${m && !spinning && !busy ? '' : 'disabled'}>${U.esc(spinning ? '…' : label)}</button></div>`;
+    const wait = m === 'ad' && !busy && !X.native.adReady();   // 광고가 아직 안 들어왔으면 누를 수 없게(누르고 실패 안내를 보지 않게)
+    const label = busy ? T.adBusy : wait ? T.adWait : m === 'free' ? T.free : m === 'extra' ? T.extra : m === 'ad' ? T.ad(c.ads - today().ad) : T.none;
+    const btn = `<div class="kkx-row"><button class="${m === 'free' || m === 'extra' ? 'kkx-go' : ''}" data-kkx="spin" ${m && !spinning && !busy && !wait ? '' : 'disabled'}>${U.esc(spinning ? '…' : label)}</button></div>`;
     return `<p class="kkx-sub">${U.esc(T.sub)}</p>${wheel()}${btn}<p class="kkx-note">${U.esc(T.odds)}: ${U.esc(odds)}</p>`;
   }
   function spin(kind) {
