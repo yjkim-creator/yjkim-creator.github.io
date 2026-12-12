@@ -471,6 +471,7 @@
   }
 
   function showGameOver() {
+    try { if (window.KKX && KKX.ev) { if (KKX.once('bb' + state.score + ':' + (state.moves || 0))) { KKX.ev('play'); KKX.best('score', state.score); } } } catch (e) { /* 재방문 묶음 */ }
     const record = state.score > startBest && state.score > 0;
     if (window.Rank && !/shot=/.test(location.hash)) Rank.submit(state.score);
     soundOver();
@@ -599,9 +600,11 @@
     const x = Math.max(boardX + cell, Math.min(boardX + boardPx - cell, boardX + (c + piece.width / 2) * cell));
     const y = boardY + (r + piece.height / 2) * cell;
     if (result.lines) {
+      try { if (window.KKX && KKX.ev) { KKX.ev('lines', result.lines); } } catch (e) { /* 재방문 묶음 */ }
       spawnClear(result, now);
       addFloater(`+${result.points}`, x, y, Math.max(22, cell * 0.7), '#ffffff');
       if (result.combo >= 2) {
+        try { if (window.KKX && KKX.ev) { KKX.ev('combo'); } } catch (e) { /* 재방문 묶음 */ }
         addFloater(TEXT.combo(result.combo), W / 2, boardY + boardPx * 0.3, Math.max(28, cell * 0.85), '#ffb347');
       }
       if (result.perfect) {
