@@ -133,6 +133,8 @@
     starter: { id: 'starter', amount: 2000 },
     grant(n) { if (shotMode) throw new Error('shot'); save = { ...save, bought: (save.bought | 0) + n }; localStorage.setItem(KEY, JSON.stringify(save)); try { if (panel && !panel.hidden) openPanel(); } catch (e) { /* 무시 */ } },
   });
+  // 12-12 우편함 선물: 도토리 지갑(bought)에 넣는다(창고 해금에는 안 셈).
+  window.kkGift = (n) => { if (shotMode) return false; save = { ...save, bought: (save.bought | 0) + n }; localStorage.setItem(KEY, JSON.stringify(save)); try { if (panel && !panel.hidden) openPanel(); } catch (e) { /* 무시 */ } return n; };
 
   // ---------- 소리 ----------
   Sfx.define('card', (c, out, t, o) => {

@@ -109,5 +109,9 @@ startOnestore();
 <script src="src/leaderboard.js"></script>
 <script>window.Rank && Rank.setup(Object.assign({"game": "acornhill", "title": {"ko": "도토리 언덕 · 한 판 최고 점수", "en": "Acorn Hill · Best single run", "ja": "どんぐりの丘・1回のベストスコア"}, "unit": {"ko": "점", "en": "pts", "ja": "点"}, "max": 5000, "theme": {"accent": "#C8742E"}}, { read: function () { try { return Number(Logic.best(Logic.sanitize(JSON.parse(localStorage.getItem('acornhill-v1'))))) || 0; } catch (e) { return 0; } } }));</script>
 <script src="live.js" data-game="acornhill"></script>
+<!-- kk-inbox -->
+<script src="src/inbox.js?v=1"></script>
+<script>window.kkInbox && kkInbox.setup(Object.assign({"app": "acornhill", "where": "beforebegin", "theme": {"accent": "#C8742E"}, "near": ".mute"}, { rewards: {"acorns": {"ko": "도토리", "en": "acorns", "ja": "どんぐり", "icon": "🌰"}}, grant: function(k,n){return k==="acorns"&&window.kkGift?kkGift(n):false;} }));</script>
+<!-- /kk-inbox -->
 </body>
 </html>
