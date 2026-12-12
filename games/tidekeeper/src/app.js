@@ -340,11 +340,13 @@
     if (sound) sound();
     if (result.visitors && result.visitors.length) {
       showToast(T.newVisitor(T.visitors[result.visitors[0]][0]), 'visitor');
+      try { if (window.KKX && KKX.ev) { if (!SHOT) KKX.ev('visitor', result.visitors.length); } } catch (e) { /* 재방문 묶음 */ }
       setTimeout(sfx.visitor, 180);
       if (sound) window.Haptics && Haptics.buzz('good');
     }
     if (result.daily) {
       showToast(T.taskDone, 'pearl');
+      try { if (window.KKX && KKX.ev) { if (!SHOT) KKX.ev('task'); } } catch (e) { /* 재방문 묶음 */ }
       setTimeout(sfx.pearl, 360);
       if (sound) window.Haptics && Haptics.buzz('big');
     }
@@ -377,6 +379,7 @@
       return;
     }
     const r = Logic.tap(state, now);
+    try { if (window.KKX && KKX.ev) { if (!SHOT) KKX.ev('tap'); } } catch (e) { /* 재방문 묶음 */ }
     apply(r, sfx.stir);
     const t = performance.now() / 1000;
     fx.push({ kind: 'ring', x, y, t0: t, life: 0.6 });
@@ -469,6 +472,7 @@
           if (!open) { sfx.nope(); return; }
           const res = Logic.plant(state, ui.sel, sp, clock());
           if (apply(res, sfx.plant)) {
+            try { if (window.KKX && KKX.ev) { if (!SHOT) KKX.ev('plant'); } } catch (e) { /* 재방문 묶음 */ }
             burst(ui.sel);
             renderSheet();
             renderTop();
@@ -495,6 +499,7 @@
     const grow = el('button', 'btn primary grow');
     grow.addEventListener('click', () => {
       if (apply(Logic.upgrade(state, ui.sel, clock()), sfx.grow)) {
+        try { if (window.KKX && KKX.ev) { if (!SHOT) KKX.ev('upgrade'); } } catch (e) { /* 재방문 묶음 */ }
         burst(ui.sel);
         renderSheet();
         renderTop();
@@ -655,6 +660,7 @@
           if (apply(res, sfx.pearl)) {
             closeOverlay();
             showToast(T.released(res.gain), 'pearl');
+            try { if (window.KKX && KKX.ev) { if (!SHOT) KKX.ev('release'); } } catch (e) { /* 재방문 묶음 */ }
             // 전면 광고는 바다로 돌려보내 새로 시작할 때만(다른 창을 닫을 때는 띄우지 않음).
             if (window.onestoreAd) window.onestoreAd.atBreak();
           }
