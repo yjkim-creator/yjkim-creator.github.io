@@ -317,6 +317,7 @@
     if (litN > beforeLit) { sfx.glow(litN); if (!SHOT) window.Haptics && Haptics.buzz('tick'); }
     save();
     if (after.done) {
+      try { if (window.KKX && KKX.ev) { if (!SHOT) { KKX.ev('play'); KKX.ev('clear'); if (after.stars === 3) KKX.ev('star3'); if (view === 'today' && state.day.boards.every((b) => b.done)) KKX.ev('dayall'); } } } catch (e) { /* 재방문 묶음 */ }
       sfx.solve();
       if (!SHOT) window.Haptics && Haptics.buzz('big');
       justSolved = true;
