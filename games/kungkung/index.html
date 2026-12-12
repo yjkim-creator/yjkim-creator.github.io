@@ -239,5 +239,9 @@ else window.addEventListener("load", () => setTimeout(startOnestore, 800));
 <script src="src/adventure.js"></script>
 <script src="src/play.js"></script>
 <script src="src/game.js"></script>
+<!-- kk-attend -->
+<script src="src/attend.js?v=1"></script>
+<script>window.kkAttend && kkAttend.setup(Object.assign({"game": "kungkung", "unit": {"ko": "코인", "en": "coins", "ja": "コイン"}, "icon": "🪙", "theme": {"bg": "rgba(5,14,22,.62)", "panel": "#0F2233", "text": "#FFF4DC", "mute": "#C9B78A", "accent": "#FFD565", "accentText": "#3A2200", "line": "rgba(255,222,150,.2)", "font": "'Jua',system-ui,sans-serif"}, "rewards": [10, 10, 15, 15, 20, 20, 60]}, { grant: function(d,n){return window.kkGift?kkGift(n):false;}, label: function(d,n){var l=(navigator.language||'').toLowerCase();return l.indexOf('ko')===0?n+'분치':l.indexOf('ja')===0?n+'分ぶん':n+' min';}, home: function(){var s=document.getElementById('sheet');return !s||s.hidden;} }));</script>
+<!-- /kk-attend -->
 </body>
 </html>

@@ -38,6 +38,8 @@
   A.installGradients();
   const save = S.load(readSave());
   const awayAtStart = I.offline(save, WORKERS);
+  // 12-12 출석·우편 선물: 지금 초당 수입으로 N분치 코인(처음엔 분당 최소 50).
+  window.kkGift = (mins) => { const n = Math.floor(Math.max(50 * mins, I.income(save, WORKERS) * 60 * mins)); save.idle.coins += n; writeSave(); try { updateCoins(); } catch (e) { /* 무시 */ } return n; };
   S.catchUp(save);
   S.ensureDaily(save, MISSIONS);
   snd.configure(save.opts);
