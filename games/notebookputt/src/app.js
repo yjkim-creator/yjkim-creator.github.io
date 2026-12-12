@@ -478,6 +478,7 @@
     if (result === 'cup') rest = { x: hole.cup.x, y: hole.cup.y };
     if (holeOut) {
       pendingOut = holeOut;
+      try { if (window.KKX && KKX.ev) { if (!SHOT) { KKX.ev('play'); if (!holeOut.pickedUp) KKX.ev('clear'); if (!holeOut.pickedUp && holeOut.strokes <= holeOut.par) KKX.ev('par'); if (holeOut.ace) KKX.ev('ace'); if (holeOut.roundDone) KKX.ev('round'); if (state.mode === 'ladder') KKX.best('floor', state.ladder.level - 1); } } } catch (e) { /* 재방문 묶음 */ }
       if (holeOut.ace) { sfx.ace(); if (!SHOT) window.Haptics && Haptics.buzz('big'); }
       setTimeout(() => showHoleOut(holeOut), result === 'cup' ? 650 : 250);
     }
