@@ -146,6 +146,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #shopList .pv{width:74px;height:44px;flex:none;border-radius:8px;background:#0b0420 center/contain no-repeat}
 #shopList .tx{flex:1;min-width:0}
 #shopList .tx b{display:block;font:800 15px/1.25 system-ui,sans-serif}
+#shopList .tx b .lv{font-size:12px;opacity:.75;font-weight:700;white-space:nowrap}
 #shopList .tx small{display:block;font-size:12px;opacity:.7;margin-top:2px}
 /* 광고 제거(shared/iap/noads.js) */
 .kkna{width:min(420px,100%);flex:none;background:rgba(255,43,214,.1);border:1px solid rgba(255,43,214,.55);border-radius:14px;padding:8px 10px;text-align:left}
@@ -443,11 +444,11 @@ if (store.vib === undefined) store.vib = true;
 if (store.mus === undefined) store.mus = true;
 store.best = store.best || 0;
 store.coins = Math.max(0, Math.floor(+store.coins || 0));
-store.fly = Math.max(0, Math.min(6, Math.floor(+store.fly || 0)));
-store.tank = Math.max(0, Math.min(5, Math.floor(+store.tank || 0)));   // 니트로 탱크 0~5
-store.hp = Math.max(0, Math.min(2, Math.floor(+store.hp || 0)));       // 차체 내구 0~2 (하트 3~5개)
-store.cb = Math.max(0, Math.min(5, Math.floor(+store.cb || 0)));       // 코인 보너스 0~5
-store.eng = Math.max(0, Math.min(999, Math.floor(+store.eng || 0)));  // 엔진 튜닝(무제한)
+store.fly = Math.max(0, Math.min(9999, Math.floor(+store.fly || 0)));   // 2026-12-12 모든 강화 단계 제한 없음
+store.tank = Math.max(0, Math.min(9999, Math.floor(+store.tank || 0)));   // 니트로 탱크(5단계 뒤는 완만하게)
+store.hp = Math.max(0, Math.min(9999, Math.floor(+store.hp || 0)));    // 차체 내구(2단계까지 하트 3~5개, 그 뒤는 충돌 뒤 무적 시간)
+store.cb = Math.max(0, Math.min(9999, Math.floor(+store.cb || 0)));    // 코인 보너스(5단계 뒤는 +5%씩)
+store.eng = Math.max(0, Math.min(9999, Math.floor(+store.eng || 0)));  // 엔진 튜닝(무제한)
 if (!Array.isArray(store.cars)) store.cars = ['ntr'];
 if (!Array.isArray(store.wings)) store.wings = ['gold'];
 if (!store.cars.includes(store.car)) store.car = 'ntr';
@@ -465,10 +466,11 @@ const TXT = {
         earn: (n) => `+${n} 🪙`, dbl: (n) => `▶ 広告を見て2倍 (+${n})`, dblOk: (n) => `+${n} 🪙 x2!`, dblFail: '今は広告を読み込めません', dblFree: (n) => `▶ 2倍もらう (+${n})` },
 }[LANG];
 const FLY_COST = [1500, 3000, 5000, 8000, 12000, 18000];   // 비행 강화 1~6단계 값
-const flyTime = (lv) => 4 + 0.5 * lv;
-const nitroDrain = (lv) => 0.26 - 0.016 * lv;      // 부스트 때 초당 니트로 소모(5단계 0.18)
-const maxHearts = (lv) => 3 + lv;                  // 차체 내구: 하트 3 → 5
-const coinMult = (lv) => 1 + 0.1 * lv;             // 코인 보너스: +10%씩
+const flyTime = (lv) => (lv <= 6 ? 4 + 0.5 * lv : Math.round((7 + 3 * (1 - Math.pow(0.85, lv - 6))) * 10) / 10);   // 6단계 7초, 그 뒤 10초에 가까워짐
+const nitroDrain = (lv) => (lv <= 5 ? 0.26 - 0.016 * lv : 0.12 + 0.06 * Math.pow(0.88, lv - 5));   // 부스트 때 초당 니트로 소모(5단계 0.18, 그 뒤 0.12에 가까워짐)
+const maxHearts = (lv) => 3 + Math.min(2, lv);     // 차체 내구: 하트 3 → 5(하트 칸은 차 능력 포함 7개까지)
+const hpGuard = (lv) => (lv <= 2 ? 0 : Math.round(2 * (1 - Math.pow(0.9, lv - 2)) * 10) / 10);   // 3단계부터 충돌 뒤 무적 +초(2초에 가까워짐)
+const coinMult = (lv) => 1 + (lv <= 5 ? 0.1 * lv : 0.5 + 0.05 * (lv - 5));   // 코인 보너스: 5단계까지 +10%씩, 그 뒤 +5%씩
 const engMult = () => 1 + 0.02 * store.eng;        // 엔진 튜닝: 점수 +2%씩, 끝없음
 const engCost = (lv) => Math.round(5000 * Math.pow(1.15, lv) / 50) * 50;
 const tankPct = (lv) => Math.round((nitroDrain(0) / nitroDrain(lv) - 1) * 100);
@@ -476,26 +478,28 @@ const tankPct = (lv) => Math.round((nitroDrain(0) / nitroDrain(lv) - 1) * 100);
 const UP_TXT = {
   ko: { fly: ['비행 시간', (v) => `노란 날개로 ${v}초 비행`],
         tank: ['니트로 탱크', (v) => `부스트 지속 +${v}%`],
-        hp: ['차체 내구', (v) => `하트 ${v}개로 출발`],
+        hp: ['차체 내구', (v) => (v <= 2 ? `하트 ${maxHearts(v)}개로 출발` : `하트 ${maxHearts(v)}개 · 충돌 뒤 무적 +${hpGuard(v)}초`)],
         cb: ['코인 보너스', (v) => `받는 코인 +${v}%`],
         eng: ['엔진 튜닝', (v) => `점수 +${v}% · 단계 제한 없음`] },
   en: { fly: ['Flight time', (v) => `Fly for ${v}s with yellow wings`],
         tank: ['Nitro tank', (v) => `Boost lasts +${v}%`],
-        hp: ['Armor', (v) => `Start with ${v} hearts`],
+        hp: ['Armor', (v) => (v <= 2 ? `Start with ${maxHearts(v)} hearts` : `${maxHearts(v)} hearts · +${hpGuard(v)}s safe time after a crash`)],
         cb: ['Coin bonus', (v) => `+${v}% coins per run`],
         eng: ['Engine tuning', (v) => `Score +${v}% · no level cap`] },
   ja: { fly: ['飛行時間', (v) => `黄色い翼で${v}秒飛行`],
         tank: ['ニトロタンク', (v) => `ブースト持続 +${v}%`],
-        hp: ['ボディ強化', (v) => `ハート${v}個でスタート`],
+        hp: ['ボディ強化', (v) => (v <= 2 ? `ハート${maxHearts(v)}個でスタート` : `ハート${maxHearts(v)}個・衝突後の無敵 +${hpGuard(v)}秒`)],
         cb: ['コインボーナス', (v) => `獲得コイン +${v}%`],
         eng: ['エンジン調整', (v) => `スコア +${v}%・上限なし`] },
 }[LANG];
+// 2026-12-12 영재님 요청: 모든 강화를 무제한으로. 원래 단계까지는 같은 값, 그 뒤는 마지막 값에서 단계마다 비싸진다.
+const extCost = (list, mult) => (lv) => (lv < list.length ? list[lv] : Math.round(list[list.length - 1] * Math.pow(mult, lv - list.length + 1) / 100) * 100);
 const UPGRADES = [
-  { key: 'fly', cost: FLY_COST, now: (lv) => flyTime(lv) + 's', next: flyTime },
-  { key: 'tank', icon: '⚡', cost: [2000, 4000, 7000, 11000, 16000], now: (lv) => '+' + tankPct(lv) + '%', next: tankPct },
-  { key: 'hp', icon: '🛡️', cost: [15000, 40000], now: (lv) => '♥' + maxHearts(lv), next: maxHearts },
-  { key: 'cb', icon: '🪙', cost: [3000, 6000, 10000, 15000, 22000], now: (lv) => '+' + Math.round((coinMult(lv) - 1) * 100) + '%', next: (lv) => Math.round((coinMult(lv) - 1) * 100) },
-  { key: 'eng', icon: '🔧', inf: true, cost: engCost, now: (lv) => 'Lv ' + lv, next: (lv) => 2 * lv },
+  { key: 'fly', inf: true, cost: extCost(FLY_COST, 1.3), now: (lv) => flyTime(lv) + 's', next: flyTime },
+  { key: 'tank', icon: '⚡', inf: true, cost: extCost([2000, 4000, 7000, 11000, 16000], 1.3), now: (lv) => '+' + tankPct(lv) + '%', next: tankPct },
+  { key: 'hp', icon: '🛡️', inf: true, cost: extCost([15000, 40000], 1.25), now: (lv) => '♥' + maxHearts(lv) + (hpGuard(lv) ? ' +' + hpGuard(lv) + 's' : ''), next: (lv) => lv },
+  { key: 'cb', icon: '🪙', inf: true, cost: extCost([3000, 6000, 10000, 15000, 22000], 1.25), now: (lv) => '+' + Math.round((coinMult(lv) - 1) * 100) + '%', next: (lv) => Math.round((coinMult(lv) - 1) * 100) },
+  { key: 'eng', icon: '🔧', inf: true, cost: engCost, now: (lv) => 'Lv ' + lv, next: (lv) => 2 * lv },
 ];
 const upCost = (u, lv) => (u.inf ? u.cost(lv) : u.cost[lv]);
 const upTop = (u) => (u.inf ? Infinity : u.cost.length);
@@ -1663,7 +1667,7 @@ function renderShop() {
       const lv = store[u.key], top = upTop(u), cost = upCost(u, lv), [name, desc] = UP_TXT[u.key];
       const bar = u.inf ? '' : Array.from({ length: top }, (_, i) => `<i class="${i < lv ? 'f' : ''}"></i>`).join('');
       const pv = u.icon ? `<div class="pv ic">${u.icon}</div>` : `<div class="pv" style="background:${wingPreview(curWing())}"></div>`;
-      L.push(`<li>${pv}<div class="tx"><b>${name} ${u.now(lv)}</b><small>${desc(u.next(Math.min(top, lv + 1)))}</small>${bar ? `<div class="lvbar">${bar}</div>` : ''}</div>`
+      L.push(`<li>${pv}<div class="tx"><b>${name} ${u.key === 'eng' ? '' : '<span class="lv">Lv ' + lv + '</span> '}${u.now(lv)}</b><small>${desc(u.next(Math.min(top, lv + 1)))}</small>${bar ? `<div class="lvbar">${bar}</div>` : ''}</div>`
         + (lv >= top ? `<button class="buy on" disabled>${TXT.max}</button>` : `<button class="buy" data-act="up" data-id="${u.key}" ${store.coins < cost ? 'disabled' : ''}>🪙 ${cost.toLocaleString()}</button>`) + '</li>');
     }
   } else {
@@ -1792,7 +1796,7 @@ function autopilot() {
   return clamp((autoX - playerX) * 3, -1, 1);
 }
 function crash(car) {
-  hearts--; invuln = 1.8 + perk('guard'); shake = 1; flash = 1; combo = 0; comboT = 0;
+  hearts--; invuln = 1.8 + perk('guard') + hpGuard(store.hp); shake = 1; flash = 1; combo = 0; comboT = 0;
   speed = Math.min(speed, car.base * 0.55);
   car.hit = true; car.speed = car.base * 1.2;
   boosting = false; airT = 0; airKind = 0;
