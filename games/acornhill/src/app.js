@@ -374,6 +374,7 @@
       if (state.streak > 0 && state.streak % 5 === 0) { Sfx.play('power'); world.squirrel.hop(); }
       world.squirrel.look(pos.x > 1 ? -0.1 : -0.7);
       if (wasGold) {
+        try { if (window.KKX && KKX.ev) { if (!demo) KKX.ev('gold'); } } catch (e) { /* 재방문 묶음 */ }
         pop(X.gold(Logic.GOLD_ACORNS), { x: at.x, y: at.y - 60 }, 'big gold-pop');
         Sfx.play('power');
         Kit3D.burst(world.scene, pos, '#f2b33d', { count: 22, speed: 4.5, size: 0.15, life: 0.9 });
@@ -529,6 +530,7 @@
     lastStars = { prev: prevStars, removed: state.removed.filter(Boolean).length, total: state.removed.length };
     if (!demo) { save = Logic.finish(save, state); writeSave(); }
     const attend = !demo && state.mode === 'day' && save.att.last === state.key && prevAtt !== state.key ? Logic.attendReward(save.att.days) : null;
+    if (attend) { window.__kkxAttend = 1; try { document.dispatchEvent(new CustomEvent('kkattend')); } catch (e) { /* */ } }
     lastResult = { st, gained, starCount, before, attend, doubled: false, days: attend ? save.att.days : 0 };
     if (st === 'won') {
       Sfx.play('win');
@@ -541,6 +543,7 @@
       Sfx.play('lose');
       world.squirrel.shake();
     }
+    try { if (window.KKX && KKX.ev) { if (!demo) { KKX.ev('play'); if (st === 'won') KKX.ev('clear'); KKX.ev('stars', starCount || 0); KKX.best('score', state.score); } } } catch (e) { /* 재방문 묶음 */ }
     showResult(st, gained, starCount, before);
   }
   function extraLines() {
