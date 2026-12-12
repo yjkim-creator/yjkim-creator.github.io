@@ -436,6 +436,8 @@ if (window.kkPacks) kkPacks.setup({
   starter: { id: 'starter', amount: 20000 },
   grant(n) { store.coins = (store.coins | 0) + n; localStorage.setItem('nitrosurge', JSON.stringify(store)); try { document.querySelectorAll('#coinT,#mCoins,#shopCoins').forEach((e) => { e.textContent = store.coins.toLocaleString(); }); } catch (e) { /* 무시 */ } },
 });
+// 12-12 우편함 선물: 코인
+window.kkGift = (n) => { store.coins = (store.coins | 0) + n; save(); try { document.querySelectorAll('#coinT,#mCoins,#shopCoins').forEach((e) => { e.textContent = store.coins.toLocaleString(); }); } catch (e) { /* 무시 */ } return n; };
 if (store.snd === undefined) store.snd = true;
 if (store.vib === undefined) store.vib = true;
 if (store.mus === undefined) store.mus = true;
@@ -2535,5 +2537,9 @@ loop();
 <script src="src/leaderboard.js"></script>
 <script>window.Rank && Rank.setup(Object.assign({"game": "nitrosurge", "title": "Nitro Surge · 최고 점수", "unit": "점", "max": 50000000, "theme": {"bg": "rgba(8,0,20,.78)", "panel": "#1a0630", "text": "#ffffff", "mute": "#ffb3f0", "accent": "#ff2bd6", "accentText": "#ffffff", "line": "rgba(255,255,255,.14)", "font": "system-ui,sans-serif"}}, { read: function () { return JSON.parse(localStorage.getItem('nitrosurge')||'{}').best; } }));</script>
 <script src="live.js" data-game="nitrosurge"></script>
+<!-- kk-inbox -->
+<script src="src/inbox.js?v=1"></script>
+<script>window.kkInbox && kkInbox.setup(Object.assign({"app": "nitrosurge", "where": "corner", "theme": {"bg": "rgba(8,0,20,.78)", "panel": "#1a0630", "text": "#ffffff", "mute": "#ffb3f0", "accent": "#ff2bd6", "accentText": "#ffffff", "line": "rgba(255,255,255,.14)", "font": "system-ui,sans-serif"}, "corner": "tr"}, { rewards: {"coins": {"ko": "코인", "en": "coins", "ja": "コイン", "icon": "🪙"}}, grant: function(k,n){return k==="coins"&&window.kkGift?kkGift(n):false;}, home: function(){var b=document.getElementById('playBtn');return !!(b&&b.offsetParent);} }));</script>
+<!-- /kk-inbox -->
 </body>
 </html>
