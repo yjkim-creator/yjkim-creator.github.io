@@ -664,6 +664,7 @@
         const need = Logic.PEARL_UNIT - state.runEarned;
         panel.append(el('p', 'sea-gain dim', T.seaNeed(fmt(Math.max(1, need)))));
       }
+      if (window.Rank) { const rk = el('button', 'btn ghost wide', Rank.label); rk.setAttribute('data-rank-open', ''); panel.append(rk); }
     } else if (kind === 'welcome') {
       head.append(el('h2', '', T.welcome));
       panel.append(head);
@@ -788,6 +789,8 @@
     setInterval(save, 5000);
   }
 
+  // 12-12 출석·우편 선물: 지금 초당 수입으로 N분치 플랑크톤(처음엔 분당 최소 30). 진주·랭킹 기록(totalEarned)에는 안 셈.
+  window.kkGift = (mins) => { if (SHOT || !state) return false; const n = Math.floor(Math.max(30 * mins, Logic.perSecond(state, clock()) * 60 * mins)); state.plankton += n; save(); renderTop(); return n; };
   window.addEventListener('resize', () => { layout(); if (SHOT) shotScene(); });
   start();
 })();

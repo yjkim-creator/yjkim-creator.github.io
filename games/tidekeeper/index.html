@@ -102,5 +102,15 @@ else window.addEventListener("load", () => setTimeout(startOnestore, 800));
   <script src="src/art.js"></script>
   <script src="src/app.js"></script>
 <script src="live.js" data-game="tidekeeper"></script>
+<!-- kk-inbox -->
+<script src="src/inbox.js?v=1"></script>
+<script>window.kkInbox && kkInbox.setup(Object.assign({"app": "tidekeeper", "where": "beforebegin", "theme": {"bg": "rgba(4,24,30,.62)", "panel": "#12404d", "text": "#e9fffb", "mute": "#a9c9c6", "accent": "#ff7a59", "accentText": "#ffffff", "line": "rgba(233,255,251,.14)"}, "near": ".tabs .tab", "cls": "tab"}, { rewards: (function(){var r={"mins": {"ko": "플랑크톤", "en": "plankton", "ja": "プランクトン", "icon": "🫧"}};r.mins.fmt=function(n){var l=(navigator.language||'').toLowerCase();return l.indexOf('ko')===0?n+'분치':l.indexOf('ja')===0?n+'分ぶん':n+' min';};return r;})(), grant: function(k,n){return k==="mins"&&window.kkGift?kkGift(n):false;}, home: function(){var o=document.querySelector('.overlay');return !o||o.hidden;} }));</script>
+<!-- /kk-inbox -->
+<!-- kk-attend -->
+<script src="src/attend.js?v=1"></script>
+<script>window.kkAttend && kkAttend.setup(Object.assign({"game": "tidekeeper", "unit": {"ko": "플랑크톤", "en": "plankton", "ja": "プランクトン"}, "icon": "🫧", "theme": {"bg": "rgba(4,24,30,.62)", "panel": "#12404d", "text": "#e9fffb", "mute": "#a9c9c6", "accent": "#ff7a59", "accentText": "#ffffff", "line": "rgba(233,255,251,.14)"}, "rewards": [10, 10, 15, 15, 20, 20, 60]}, { grant: function(d,n){return window.kkGift?kkGift(n):false;}, label: function(d,n){var l=(navigator.language||'').toLowerCase();return l.indexOf('ko')===0?n+'분치':l.indexOf('ja')===0?n+'分ぶん':n+' min';}, home: function(){var o=document.querySelector('.overlay');return !o||o.hidden;} }));</script>
+<!-- /kk-attend -->
+<script src="src/leaderboard.js"></script>
+<script>window.Rank && Rank.setup(Object.assign({"game": "tidekeeper", "title": {"ko": "조수 웅덩이 · 모은 플랑크톤", "en": "Tidepool Keeper · Plankton gathered", "ja": "タイドプール・キーパー · 集めたプランクトン"}, "unit": "", "max": 300000, "theme": {"bg": "rgba(4,24,30,.62)", "panel": "#12404d", "text": "#e9fffb", "mute": "#a9c9c6", "accent": "#ff7a59", "accentText": "#ffffff", "line": "rgba(233,255,251,.14)"}}, { read: function () { return (function(s){var t=+s.totalEarned||0,v=t>=10?Math.min(300000,Math.round(Math.log(t)/Math.LN10*1000)):0,k='tidekeeper-rank',r={};try{r=JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(e){}var now=Date.now();if(v>(+r.v||0)&&(!r.t||now-r.t>=600000||now<r.t)){r={v:v,t:now};try{localStorage.setItem(k,JSON.stringify(r));}catch(e){}}return +r.v||0;})(JSON.parse(localStorage.getItem('tidekeeper-v1')||'{}')); }, format: function (n) { return (function(v){var ko=Rank.lang==='ko',u=ko?[[1e16,'경'],[1e12,'조'],[1e8,'억'],[1e4,'만']]:[[1e15,'Q'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']];if(v<1e4)return String(Math.round(v));if(v>=u[0][0]*1e4)return v.toExponential(2).replace('+','');for(var i=0;i<u.length;i++){if(v>=u[i][0]){var x=v/u[i][0];return (x>=100?Math.floor(x):x.toFixed(x>=10?1:2).replace(/\.?0+$/,''))+u[i][1];}}return String(Math.round(v));})(Math.pow(10,n/1000)); } }));</script>
 </body>
 </html>
