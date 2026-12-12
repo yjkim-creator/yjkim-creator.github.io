@@ -119,6 +119,8 @@
     starter: { id: 'starter', amount: 100 },
     grant(n) { if (demo) throw new Error('demo'); save = { ...save, stage: { ...save.stage, purse: (save.stage.purse | 0) + n } }; localStorage.setItem(SAVE_KEY, JSON.stringify(save)); if (shopOpen) openShop(); },
   });
+  // 12-12 우편함 선물: 단계 별 지갑(purse)에 넣는다.
+  window.kkGift = (n) => { if (demo) return false; save = { ...save, stage: { ...save.stage, purse: (save.stage.purse | 0) + n } }; localStorage.setItem(SAVE_KEY, JSON.stringify(save)); if (shopOpen) openShop(); return n; };
 
   // ---------- 무대 ----------
   const app = document.getElementById('app');
