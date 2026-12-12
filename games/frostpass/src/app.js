@@ -347,6 +347,7 @@
         addFx('bite', v.c, v.r, '');
       } else if (v.type === 'clear') {
         sfx.clear();
+        try { if (window.KKX && KKX.ev) { KKX.ev('wave'); } } catch (e) { /* 재방문 묶음 */ }
         if (!SHOT) window.Haptics && Haptics.buzz('good');
       }
     }
@@ -557,6 +558,7 @@
       run.recorded = true;
       run.prevBest = L.bestToBeat(meta, run.mode, run.date || today());
       meta = L.record(meta, run, run.date || today());
+      try { if (window.KKX && KKX.ev) { if (KKX.once('fp' + run.seed + ':' + run.wave + ':' + run.phase + ':' + run.score)) { KKX.ev('play'); KKX.best('score', run.score); if (run.phase === 'won') { KKX.ev('clear'); if (run.hearts === L.START_HEARTS) KKX.ev('perfect'); } } } } catch (e) { /* 재방문 묶음 */ }
       meta[meta.active] = run;
       (run.phase === 'won' ? sfx.win : sfx.lose)();
       if (run.phase === 'won' && !SHOT) window.Haptics && Haptics.buzz('big');
