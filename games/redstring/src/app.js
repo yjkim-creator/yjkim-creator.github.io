@@ -480,6 +480,7 @@
     const foundBefore = Logic.foundCount(state, LANG);
     state = Logic.finish(state, run); // 시연 중에는 따로 만든 상태라 저장되지 않는다.
     state.run = { ...run, recorded: true, newFound: Math.max(0, Logic.foundCount(state, LANG) - foundBefore) };
+    try { if (window.KKX && KKX.ev) { if (!demo) { KKX.ev('play'); if (run.done === 'win') { KKX.ev('clear'); if (run.mistakes === 0 && run.hints === 0) KKX.ev('flawless'); if (run.kind === 'daily') KKX.ev('daily'); } } } } catch (e) { /* 재방문 묶음 */ }
     save();
     setTimeout(() => {
       Sfx.play(run.done === 'win' ? 'win' : 'lose');
