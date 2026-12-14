@@ -729,13 +729,15 @@
     return r;
   }
   const native = () => X.native.available;
+  // 광고 SDK 가 없는 앱(조수 웅덩이 등 광고 없는 앱)은 '광고 보고 돌리기'를 아예 내지 않는다
+  const adSdk = () => { try { const A = window.AndroidAds; return !!(A && typeof A.showRewarded === 'function'); } catch (e) { return false; } };
   // 지금 돌릴 수 있는 방법: 'free' | 'extra' | 'ad' | ''
   function mode() {
     const r = today();
     if (U.rewound() || !U.usable()) return '';
     if (r.free < 1) return 'free';
     if (native() && X.native.noAds() && r.extra < 1) return 'extra';
-    if (native() && !X.native.noAds() && r.ad < c.ads) return 'ad';
+    if (native() && !X.native.noAds() && adSdk() && r.ad < c.ads) return 'ad';
     return '';
   }
   const ready = () => mode() === 'free' || mode() === 'extra';
