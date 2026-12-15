@@ -139,8 +139,11 @@
   hud.className = 'hud';
   hud.innerHTML = `
     <div class="ticket" id="ticket"><span class="who"></span><span class="bar"><i></i></span><span class="goal"></span></div>
-    <div class="count"><b id="count">0</b><em id="preTag"></em><small id="streak"></small></div>
-    <div class="tools"><button class="round" id="bookBtn" aria-label="${T.book}">${icon.book}</button><button class="round" id="muteBtn" aria-label="${T.sound}"></button></div>`;
+    <div class="count"><b id="count">0</b><em id="preTag"></em><small id="streak"></small></div>`;
+  // 12-15 아이콘 줄(우편함·도감·소리·진동·광고 제거)은 게임 중엔 숨기고 첫 화면·결과 화면에서만 보인다
+  const tools = document.createElement('div');
+  tools.className = 'tools topbar';
+  tools.innerHTML = `<button class="round" id="bookBtn" aria-label="${T.book}">${icon.book}</button><button class="round" id="muteBtn" aria-label="${T.sound}"></button>`;
   const hint = document.createElement('div');
   hint.className = 'hint';
   hint.textContent = T.tapHint;
@@ -152,7 +155,7 @@
   book.className = 'book';
   const ad = document.createElement('section');
   ad.className = 'ad';
-  app.append(hud, hint, pops, sheet, book, ad);
+  app.append(hud, tools, hint, pops, sheet, book, ad);
   const $ = (sel) => app.querySelector(sel);
   const muteBtn = $('#muteBtn');
   const paintMute = () => { muteBtn.innerHTML = Sfx.muted ? icon.mute : icon.sound; muteBtn.classList.toggle('off', Sfx.muted); };
@@ -219,6 +222,7 @@
     const s = r ? r.streak : 0;
     $('#streak').innerHTML = s ? Array.from({ length: Math.min(s, 9) }, () => '<i></i>').join('') : '';
     hud.classList.toggle('show', mode === 'play');
+    tools.classList.toggle('show', mode !== 'play' && !demo);
   }
 
   function pop(text, kind = '', y = 38) {

@@ -302,3 +302,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .next { margin: 6px 0 0; font-size: 13px; font-weight: 700; color: #1d6f7a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.shot *, body.shot *::before { animation: none !important; transition: none !important; }
+
+/* 12-15 우편함이 붙어 둥근 문이 4개: 좁은 폭에서 숫자 줄과 겹치지 않게, 모음(과녁) 단추는 아래 판 오른쪽 위에 */
+.purse > div { min-width: 0; }
+@media (max-width: 400px) { .top { padding-left: 10px; padding-right: 10px; } .tabs { gap: 4px; } .tab { width: 44px; height: 48px; } .purse { gap: 6px; } .purse .plk { width: 28px; height: 28px; } .purse b { font-size: 26px; } }
+@media (max-width: 350px) { .tab { width: 40px; } .purse b { font-size: 22px; } }
+@media (max-height: 640px) { .kkx-corner { bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important; } }
