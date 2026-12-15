@@ -9,6 +9,7 @@
 //     starter: { id: 'starter', amount: 800 },          // 없으면 생략. 광고 제거가 함께 들어 있다.
 //     grant(amount, id) { 재화 += amount; 저장 },        // 반드시 저장까지 끝낸 뒤 돌아온다
 //   });
+//   items 의 한 줄에 name/desc {ko,en,ja}·icon·hide() 를 주면 '바로 받는 상품'(차·영구 효과 등)으로 보인다(amount 는 1 이상, grant(amount, id) 에서 id 로 나눈다).
 //   kkPacks.open()  → 사기 창.  kkPacks.available() → 살 수 있는지(단추를 보일지).
 // 결제 → 네이티브가 _grant(id, 거래번호) → grant() 로 재화를 주고 거래번호를 기록 → packAck 로 스토어에 '줬음' 알림.
 // 같은 거래번호가 다시 와도(앱이 꺼졌다 켜짐) 한 번만 준다.
@@ -27,21 +28,21 @@
   const TEXT = {
     ko: {
       title: (u) => u + ' 상점', starter: '첫 구매 꾸러미', starterDesc: (n, u) => `광고 제거 + ${u} ${n}개. 한 번만 살 수 있어요.`,
-      bonus: '덤', close: '닫기', have: (f, b, u) => `오늘 무료 ${f}개 · 산 ${u} ${b}개 남음 (무료는 매일 다시 채워져요)`, ok: (n, u) => `${u} ${n}개를 받았어요. 고마워요!`, pending: '결제를 확인하고 있어요. 끝나면 바로 들어와요.',
+      bonus: '덤', close: '닫기', have: (f, b, u) => `오늘 무료 ${f}개 · 산 ${u} ${b}개 남음 (무료는 매일 다시 채워져요)`, ok: (n, u) => `${u} ${n}개를 받았어요. 고마워요!`, okItem: (n) => `${n} 완료! 고마워요!`, perm: '바로 받기·2배 같은 영구 상품은 같은 계정으로 다시 설치하면 자동으로 돌아와요.', pending: '결제를 확인하고 있어요. 끝나면 바로 들어와요.',
       fail: '결제를 마치지 못했어요. 잠시 후 다시 해 주세요.', busy: '…',
       ad: (u) => `광고 보고 ${u} 1개 받기`, adDesc: (n) => `오늘 ${n}번 더 받을 수 있어요`, adBtn: '광고 보기', adOk: (u) => `${u} 1개를 받았어요!`, adFail: '광고를 끝까지 봐야 받을 수 있어요.',
       keep: (u) => `${u}${eun(u)} 이 기기에만 저장돼요. 앱을 지우거나 기기를 바꾸면 남은 ${u}${eun(u)} 되찾을 수 없어요. 광고 제거(꾸러미 포함)는 “구매 복원”으로 되찾을 수 있어요.`,
     },
     en: {
       title: (u) => u.charAt(0).toUpperCase() + u.slice(1) + ' shop', starter: 'Starter pack', starterDesc: (n, u) => `Remove ads + ${n} ${u}. One time only.`,
-      bonus: 'bonus', close: 'Close', have: (f, b, u) => `Free today: ${f} · Bought ${u}: ${b} (free ones refill every day)`, ok: (n, u) => `You got ${n} ${u}. Thank you!`, pending: 'Payment is being confirmed. It will arrive once it completes.',
+      bonus: 'bonus', close: 'Close', have: (f, b, u) => `Free today: ${f} · Bought ${u}: ${b} (free ones refill every day)`, ok: (n, u) => `You got ${n} ${u}. Thank you!`, okItem: (n) => `${n}: done. Thank you!`, perm: 'Permanent items (cars, 2x coins) come back automatically when you reinstall with the same account.', pending: 'Payment is being confirmed. It will arrive once it completes.',
       fail: 'The purchase did not go through. Please try again later.', busy: '…',
       ad: (u) => `Watch an ad for 1 more`, adDesc: (n) => `${n} more today`, adBtn: 'Watch', adOk: (u) => `You got 1 more!`, adFail: 'Watch the whole ad to get it.',
       keep: (u) => `${u.charAt(0).toUpperCase() + u.slice(1)} are saved on this device only. If you delete the app or change devices, remaining ${u} cannot be recovered. Remove ads (including the starter pack) can be recovered with Restore purchase.`,
     },
     ja: {
       title: (u) => u + 'ショップ', starter: 'はじめてパック', starterDesc: (n, u) => `広告なし＋​${u}${n}個。​1回だけ​購入できます。`,
-      bonus: 'おまけ', close: '閉じる', have: (f, b, u) => `今日の無料 ${f}個・​購入した${u} ${b}個​（無料分は​毎日補充）`, ok: (n, u) => `${u}を​${n}個​受け取りました。​ありがとうございます！`, pending: '決済を​確認しています。​完了すると​すぐ届きます。',
+      bonus: 'おまけ', close: '閉じる', have: (f, b, u) => `今日の無料 ${f}個・​購入した${u} ${b}個​（無料分は​毎日補充）`, ok: (n, u) => `${u}を​${n}個​受け取りました。​ありがとうございます！`, okItem: (n) => `${n}​完了！​ありがとうございます！`, perm: '車や​コイン2倍などの​永久アイテムは、​同じアカウントで​再インストールすると​自動で​戻ります。', pending: '決済を​確認しています。​完了すると​すぐ届きます。',
       fail: '購入できませんでした。​しばらくしてから​もう一度​お試しください。', busy: '…',
       ad: (u) => `広告を見て${u}を1個もらう`, adDesc: (n) => `今日はあと${n}回`, adBtn: '広告を見る', adOk: (u) => `${u}を1個​受け取りました！`, adFail: '広告を最後まで見ると​もらえます。',
       keep: (u) => `${u}は​この端末にだけ​保存されます。​アプリを​削除したり​端末を​替えたりすると、​残りの${u}は​戻せません。​広告なし​（パックを含む）は​「購入を復元」で​戻せます。`,
@@ -171,13 +172,13 @@
       const d = load();
       d.done = d.done || [];
       if (d.done.indexOf(token) < 0 && conf) {
-        let amount = 0;
+        let amount = 0, named = '';
         if (conf.starter && id === (conf.starter.id || 'starter')) amount = conf.starter.amount || 0;
-        else { const it = conf.items.find((i) => i.id === id); amount = it ? it.amount : 0; }
+        else { const it = conf.items.find((i) => i.id === id); amount = it ? it.amount : 0; if (it && it.name) named = it.name[LANG] || it.name.en || ''; }
         if (amount > 0) {
           if (conf.kind === 'hint' && !conf.grant) { d.bought = (d.bought | 0) + amount; }
           else { try { conf.grant(amount, id); } catch (e) { return; } } // 저장을 못 했으면 끝내지 않는다(다음에 다시 온다)
-          msg = T.ok(fmt(amount), unit());
+          msg = named ? T.okItem(named) : T.ok(fmt(amount), unit());
         }
         d.done.push(token);
         if (d.done.length > 200) d.done = d.done.slice(-200);
@@ -243,12 +244,15 @@
       h += row(conf.starter.id || 'starter', '🎁', T.starter, T.starterDesc(fmt(conf.starter.amount), u), '', 'kkps-starter');
     }
     for (const it of conf.items) {
+      if (typeof it.hide === 'function') { let hid = false; try { hid = !!it.hide(); } catch (e) { /* 무시 */ } if (hid) continue; }
+      if (it.name) { h += row(it.id, esc(it.icon || icon), it.name[LANG] || it.name.en || '', it.desc ? (it.desc[LANG] || it.desc.en || '') : '', it.tag || '', ''); continue; }
       const k = fmt(it.amount);
       const name = LANG === 'en' ? `${k} ${u}` : LANG === 'ja' ? `${u}${k}個` : `${u} ${k}개`;
       h += row(it.id, icon, name, '', it.tag || '', '');
     }
     if (msg) h += `<p class="kkps-msg">${esc(msg)}</p>`;
-    h += `<p class="kkps-keep">${esc(T.keep(u))}</p><button class="kkps-close" type="button">${esc(T.close)}</button>`;
+    const permNote = conf.items.some((i) => /^perm_/.test(i.id)) ? ' ' + T.perm : '';
+    h += `<p class="kkps-keep">${esc(T.keep(u) + permNote)}</p><button class="kkps-close" type="button">${esc(T.close)}</button>`;
     wrap.querySelector('.kkps-card').innerHTML = h;
   }
 

@@ -164,6 +164,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #shopList .buy.use{background:linear-gradient(90deg,var(--cyan),#8af7ff);color:#04202a}
 #shopList .buy.on{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff}
 #shopList .buy[disabled]{opacity:.4}
+#shopList li.leg{border-color:#ffc23d;background:linear-gradient(100deg,rgba(255,194,61,.14),rgba(255,43,214,.08))}
+#shopList .lg{font-size:10px;font-weight:900;color:#2a1400;background:linear-gradient(90deg,#ffe066,#ffb000);border-radius:6px;padding:2px 5px;vertical-align:2px}
+#shopList li.hd{background:none;border:0;padding:8px 4px 0;font:900 13px/1 system-ui,sans-serif;letter-spacing:1px;color:#ffd24a;opacity:.9}
 #shopList .btns{display:flex;flex-direction:column;gap:5px;flex:none}
 #shopList .buy.star{background:linear-gradient(90deg,#ff9df0,#c77dff);color:#2a0630;padding:7px 8px;font-size:12px}
 #shopList .stars{margin-top:4px;font-size:13px;color:#ffd24a;letter-spacing:1px;line-height:1.2}
@@ -175,6 +178,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #title{gap:12px}
 #title .row .btn.ghost,#missionBtn{font-size:16px;padding:11px 18px}
 @media (max-height:760px){#title.vet .howto{display:none}}
+@media (max-height:700px){#title .howto{display:none}}
 .boost{display:flex;align-items:center;gap:8px;font:800 13px/1.2 system-ui,sans-serif;border:1px solid rgba(255,224,102,.5);border-radius:12px;padding:8px 12px;background:rgba(255,224,102,.08);color:#ffe9a8}
 .boost[hidden]{display:none}
 .boost input{width:20px;height:20px;accent-color:#ffb000}
@@ -182,6 +186,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 .attT{font:800 13px/1.3 system-ui,sans-serif;color:#b9ffcf;background:rgba(60,255,140,.1);border:1px solid rgba(60,255,140,.35);border-radius:12px;padding:7px 12px}
 #missionDone{display:flex;flex-direction:column;gap:4px}
 #missionDone div{font:800 13px/1.3 system-ui,sans-serif;color:#b9ffcf}
+#garage{justify-content:flex-start;gap:10px;padding-top:max(18px,env(safe-area-inset-top));background:rgba(5,1,13,.95);overflow-y:auto}
+.wash{position:relative;width:min(320px,86vw);aspect-ratio:320/190;border-radius:18px;background:radial-gradient(ellipse at 50% 80%,rgba(0,229,255,.25),#0b0420 70%);border:1px solid rgba(255,255,255,.15);touch-action:none;flex:none}
+.wash img,.wash canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.wash img{padding:14px 18px;box-sizing:border-box}
+.washMsg{position:absolute;left:0;right:0;bottom:8px;font:900 15px/1.2 system-ui,sans-serif;color:#ffe066;text-shadow:0 0 10px #000;pointer-events:none}
+.colBar{width:min(420px,100%);height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;flex:none}
+.colBar i{display:block;height:100%;background:linear-gradient(90deg,#ffe066,#ff2bd6)}
+#gList{list-style:none;margin:0;padding:0;width:min(420px,100%);display:flex;flex-direction:column;gap:7px}
+#gList li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:9px 12px;text-align:left}
+#gList li.ok{border-color:#3cff8c}
+#gList li.lock{opacity:.55}
+#gList .tx{flex:1;min-width:0}#gList .tx b{display:block;font:800 14px/1.25 system-ui,sans-serif}#gList .tx small{font-size:12px;opacity:.75}
+#gList button{border:0;border-radius:10px;padding:9px 12px;font:900 13px/1 system-ui,sans-serif;background:linear-gradient(90deg,#ffe066,#ffb000);color:#2a1400}
+.ttlBadge{font:900 12px/1.2 system-ui,sans-serif;color:#2a1400;background:linear-gradient(90deg,#ffe066,#ffb000);border-radius:10px;padding:5px 10px}
+.ttlBadge[hidden]{display:none}
 #missions{justify-content:flex-start;gap:12px;padding-top:max(18px,env(safe-area-inset-top));background:rgba(5,1,13,.95)}
 #mList{list-style:none;margin:0;padding:0;width:min(420px,100%);display:flex;flex-direction:column;gap:8px}
 #mList li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;text-align:left}
@@ -316,7 +335,7 @@ if (document.readyState === "complete") setTimeout(startOnestore, 800);
 else window.addEventListener("load", () => setTimeout(startOnestore, 800));
   </script>
   <script src="src/noads.js?v=10" data-game="nitrosurge" data-langs="ko,en,ja" data-rewards="1"></script>
-  <script src="src/packs.js?v=5" data-game="nitrosurge" data-langs="ko,en,ja"></script>
+  <script src="src/packs.js?v=6" data-game="nitrosurge" data-langs="ko,en,ja"></script>
 <!-- 12-02 줄바꿈: 한국어는 낱말 단위, 일본어는 구 단위로 끊고 한 글자만 다음 줄로 넘기지 않는다 -->
 <script>(function(){try{var e=document.documentElement,n=navigator.language||'';if(!e.getAttribute('data-kk-lang')){e.lang=/^ko/i.test(n)?'ko':/^ja/i.test(n)?'ja':'en';e.setAttribute('data-kk-lang','1');}}catch(x){}})();</script>
 <style>body{text-wrap:pretty}html:lang(ko) body{word-break:keep-all}html:lang(ja) body{word-break:auto-phrase}</style>
@@ -354,7 +373,8 @@ else window.addEventListener("load", () => setTimeout(startOnestore, 800));
   <div id="attT" class="attT" hidden></div>
   <label class="boost"><input type="checkbox" class="boostChk"><span class="boostT"></span></label>
   <div class="row"><button class="btn ghost" data-rank-open>🏆 RANKING</button><button class="btn ghost" id="shopBtn">🛒 SHOP</button></div>
-  <button class="btn ghost" id="missionBtn"></button>
+  <div class="row"><button class="btn ghost" id="missionBtn"></button><button class="btn ghost" id="garageBtn"></button></div>
+  <div id="ttlBadge" class="ttlBadge" hidden></div>
   <div class="howto">
     <span>◀ ▶ 화면 왼쪽 · 오른쪽을 눌러 핸들 조작</span>
     <span>⚡ 니트로 버튼을 누르고 있으면 부스트</span>
@@ -397,9 +417,21 @@ else window.addEventListener("load", () => setTimeout(startOnestore, 800));
   <button id="mClose" class="btn ghost">✕ CLOSE</button>
 </div>
 
+<div id="garage" class="screen" hidden>
+  <div class="shopHead"><h2 id="gTitle"></h2><div class="coins">🪙 <b id="gCoins">0</b></div></div>
+  <div class="mH" id="gWashH"></div>
+  <div class="wash"><img id="gCar" alt=""><canvas id="gDirt" width="320" height="190"></canvas><div id="gWashMsg" class="washMsg"></div></div>
+  <div class="mSub" id="gWashNote"></div>
+  <div class="mH" id="gColH"></div>
+  <div class="mSub" id="gColSub"></div>
+  <div class="colBar"><i id="gColBar"></i></div>
+  <ul id="gList"></ul>
+  <button id="gClose" class="btn ghost">✕ CLOSE</button>
+</div>
+
 <div id="shop" class="screen" hidden>
   <div class="shopHead"><h2>SHOP</h2><div class="coins">🪙 <b id="shopCoins">0</b></div></div>
-  <div class="tabs"><button data-tab="up"></button><button data-tab="car"></button><button data-tab="wing"></button></div>
+  <div class="tabs"><button data-tab="up"></button><button data-tab="car"></button><button data-tab="wing"></button><button data-tab="part"></button></div>
   <ul id="shopList"></ul>
   <div class="kkna" id="noadsBox" hidden></div>
   <button id="shopClose" class="btn ghost">✕ CLOSE</button>
@@ -438,9 +470,25 @@ const save = () => { try { localStorage.setItem('nitrosurge', JSON.stringify(sto
 // 12-02 코인 묶음·첫 구매 꾸러미(인앱, 앱 안에서만)
 if (window.kkPacks) kkPacks.setup({
   unit: { ko: '코인', en: 'coins', ja: 'コイン' }, icon: '🪙', near: '#coinT|#mCoins|#shopCoins',
-  items: [{ id: 'pack_s', amount: 3000 }, { id: 'pack_m', amount: 16500, tag: '+10%' }, { id: 'pack_l', amount: 37500, tag: '+25%' }],
-  starter: { id: 'starter', amount: 20000 },
-  grant(n) { store.coins = (store.coins | 0) + n; localStorage.setItem('nitrosurge', JSON.stringify(store)); try { document.querySelectorAll('#coinT,#mCoins,#shopCoins').forEach((e) => { e.textContent = store.coins.toLocaleString(); }); } catch (e) { /* 무시 */ } },
+  items: [
+    // 12-15 영구 상품(perm_ = 비소모성, 재설치 때 되찾음). 이미 가졌으면 숨김
+    { id: 'perm_nova', amount: 1, icon: '🏎️', hide: () => Array.isArray(store.cars) && store.cars.includes('nova'), name: { ko: '노바 프리즘 바로 받기', en: 'Get Nova Prism now', ja: 'ノヴァプリズムをすぐ入手' }, desc: { ko: '가장 좋은 전설 차(방패 2회)', en: 'The best legendary car (2 shields)', ja: '最高の伝説の車(シールド2回)' } },
+    { id: 'perm_phantom', amount: 1, icon: '🚘', hide: () => Array.isArray(store.cars) && store.cars.includes('phantom'), name: { ko: '팬텀 크롬 바로 받기', en: 'Get Phantom Chrome now', ja: 'ファントムクロームをすぐ入手' }, desc: { ko: '전설 차(방패 1회)', en: 'Legendary car (1 shield)', ja: '伝説の車(シールド1回)' } },
+    { id: 'perm_c2x', amount: 1, icon: '💰', hide: () => !!store.c2x, name: { ko: '영원한 코인 2배', en: 'Double coins forever', ja: 'ずっとコイン2倍' }, desc: { ko: '모든 판의 코인이 2배(광고 2배와 겹쳐요)', en: 'Every run pays 2x coins (stacks with ad x2)', ja: '毎回コイン2倍(広告2倍と重ねがけ)' } },
+    { id: 'pack_s', amount: 30000 }, { id: 'pack_m', amount: 165000, tag: '+10%' }, { id: 'pack_l', amount: 375000, tag: '+25%' }, { id: 'pack_xl', amount: 1500000, tag: '+80%' }],   // 12-15 영재님 '너무 비싸요' → 10배
+  starter: { id: 'starter', amount: 200000 },
+  grant(n, id) {
+    if (id === 'perm_nova' || id === 'perm_phantom') {   // 같은 구매가 다시 와도(복원) 결과가 같다
+      const cid = id.slice(5); if (!Array.isArray(store.cars)) store.cars = ['ntr'];
+      if (!store.cars.includes(cid)) {
+        store.cars.push(cid);
+        let racing = false; try { racing = state !== 'title' && state !== 'over'; } catch (e) { /* 시작 전 */ }
+        if (!racing) store.car = cid;   // 달리는 중이면 다음 판에 장착
+      }
+      localStorage.setItem('nitrosurge', JSON.stringify(store)); try { applyCar(); } catch (e) { /* 아직 그림 전 */ } try { renderShop(); } catch (e) { /* 무시 */ } return;
+    }
+    if (id === 'perm_c2x') { store.c2x = 1; localStorage.setItem('nitrosurge', JSON.stringify(store)); return; }
+    store.coins = (store.coins | 0) + n; localStorage.setItem('nitrosurge', JSON.stringify(store)); try { document.querySelectorAll('#coinT,#mCoins,#shopCoins').forEach((e) => { e.textContent = store.coins.toLocaleString(); }); } catch (e) { /* 무시 */ } },
 });
 // 12-12 우편함 선물: 코인
 window.kkGift = (n) => { store.coins = (store.coins | 0) + n; save(); try { document.querySelectorAll('#coinT,#mCoins,#shopCoins').forEach((e) => { e.textContent = store.coins.toLocaleString(); }); } catch (e) { /* 무시 */ } return n; };
@@ -461,6 +509,14 @@ store.sh = Math.max(0, Math.min(2, Math.floor(+store.sh || 0)));
 if (!Array.isArray(store.cars)) store.cars = ['ntr'];
 if (!store.cstar || typeof store.cstar !== 'object' || Array.isArray(store.cstar)) store.cstar = {};
 if (!store.wstar || typeof store.wstar !== 'object' || Array.isArray(store.wstar)) store.wstar = {};
+// 2026-12-15 부품: 타이어·배기·하부 네온(각 종류마다 하나 장착)
+if (!store.parts || typeof store.parts !== 'object' || Array.isArray(store.parts)) store.parts = {};
+if (!store.peq || typeof store.peq !== 'object' || Array.isArray(store.peq)) store.peq = {};
+for (const [k, d] of [['tire', 't0'], ['ex', 'e0'], ['neon', 'n0']]) {
+  if (!Array.isArray(store.parts[k])) store.parts[k] = [d];
+  if (!store.parts[k].includes(d)) store.parts[k].unshift(d);
+  if (!store.parts[k].includes(store.peq[k])) store.peq[k] = d;
+}
 if (!Array.isArray(store.wings)) store.wings = ['gold'];
 if (!store.cars.includes(store.car)) store.car = 'ntr';
 if (!store.wings.includes(store.wing)) store.wing = 'gold';
@@ -469,11 +525,11 @@ if (!store.wings.includes(store.wing)) store.wing = 'gold';
 // 기기 언어: ko 면 한국어, ja 면 일본어, 그 밖은 영어.
 const LANG = (() => { const n = navigator.language || ''; return /^ko/i.test(n) ? 'ko' : /^ja/i.test(n) ? 'ja' : 'en'; })();
 const TXT = {
-  ko: { up: '강화', car: '자동차', wing: '날개', fly: '비행 시간', flyD: (s) => `노란 날개로 ${s}초 비행`, max: 'MAX', use: '장착', on: '장착됨',
+  ko: { up: '강화', car: '자동차', wing: '날개', part: '부품', fly: '비행 시간', flyD: (s) => `노란 날개로 ${s}초 비행`, max: 'MAX', use: '장착', on: '장착됨',
         earn: (n) => `+${n} 🪙`, dbl: (n) => `▶ 광고 보고 2배 (+${n})`, dblOk: (n) => `+${n} 🪙 x2!`, dblFail: '광고를 불러오지 못했어요', dblFree: (n) => `▶ 2배 받기 (+${n})` },
-  en: { up: 'Upgrade', car: 'Cars', wing: 'Wings', fly: 'Flight time', flyD: (s) => `Fly for ${s}s with yellow wings`, max: 'MAX', use: 'Equip', on: 'Equipped',
+  en: { up: 'Upgrade', car: 'Cars', wing: 'Wings', part: 'Parts', fly: 'Flight time', flyD: (s) => `Fly for ${s}s with yellow wings`, max: 'MAX', use: 'Equip', on: 'Equipped',
         earn: (n) => `+${n} 🪙`, dbl: (n) => `▶ Watch ad: x2 (+${n})`, dblOk: (n) => `+${n} 🪙 x2!`, dblFail: 'No ad available right now', dblFree: (n) => `▶ Get x2 (+${n})` },
-  ja: { up: '強化', car: 'クルマ', wing: '翼', fly: '飛行時間', flyD: (s) => `黄色い翼で${s}秒飛行`, max: 'MAX', use: '装備', on: '装備中',
+  ja: { up: '強化', car: 'クルマ', wing: '翼', part: 'パーツ', fly: '飛行時間', flyD: (s) => `黄色い翼で${s}秒飛行`, max: 'MAX', use: '装備', on: '装備中',
         earn: (n) => `+${n} 🪙`, dbl: (n) => `▶ 広告を見て2倍 (+${n})`, dblOk: (n) => `+${n} 🪙 x2!`, dblFail: '今は広告を読み込めません', dblFree: (n) => `▶ 2倍もらう (+${n})` },
 }[LANG];
 const FLY_COST = [1500, 3000, 5000, 8000, 12000, 18000];   // 비행 강화 1~6단계 값
@@ -538,6 +594,7 @@ const carStar = (id) => Math.max(0, Math.min(STAR_MAX, (store.cstar && store.cst
 const starCost = (car, s) => Math.round(Math.max(20000, car.price * 0.3) * (s + 1) / 1000) * 1000;
 const STAR_TXT = { ko: (n) => `점수 +${n * 3}% · 코인 +${n * 5}% · 능력 +${n * 15}%`, en: (n) => `Score +${n * 3}% · coins +${n * 5}% · perks +${n * 15}%`, ja: (n) => `スコア +${n * 3}%・コイン +${n * 5}%・能力 +${n * 15}%` }[LANG];
 const WSTAR_TXT = { ko: (n) => `점수 +${n * 2}% · 능력 +${n * 15}%`, en: (n) => `Score +${n * 2}% · perks +${n * 15}%`, ja: (n) => `スコア +${n * 2}%・能力 +${n * 15}%` }[LANG];
+const DODGE_POP = { ko: '회피', en: 'DODGE', ja: '回避' }[LANG];
 const STAR_POP = { ko: '방패', en: 'SHIELD', ja: 'シールド' }[LANG];
 // 날개: 그라데이션 세 색(뿌리→끝), 앞전 빛, 바닥 고리 색
 const WINGS = [
@@ -547,6 +604,34 @@ const WINGS = [
   { id: 'angel', price: 15000, ab: { skyN: 0.08 }, d: { ko: '비행 중 니트로 충전', en: 'Recharge nitro while flying', ja: '飛行中にニトロ回復' }, c: ['255,255,255', '225,235,255', '170,190,255'], edge: '240,245,255', ring: '#ffffff', name: { ko: '엔젤 윙', en: 'Angel Wings', ja: 'エンジェルウイング' } },
   { id: 'venom', price: 25000, ab: { land: 0.5 }, d: { ko: '착지하면 니트로 +50%', en: 'Landing gives +50% nitro', ja: '着地でニトロ +50%' }, c: ['230,140,255', '160,50,255', '255,43,214'], edge: '210,100,255', ring: '#e07aff', name: { ko: '베놈 윙', en: 'Venom Wings', ja: 'ヴェノムウイング' } },
 ];
+// 부품: ab 값은 장착한 것만 더한다. fl = 부스트 불꽃 [안쪽, 바깥쪽] rgb, glow = 하부 네온 rgb('rainbow' 면 색이 돈다)
+const PARTS = {
+  tire: [
+    { id: 't0', price: 0, ab: {}, name: { ko: '기본 타이어', en: 'Stock tires', ja: '標準タイヤ' }, d: { ko: '기본', en: 'Standard', ja: '標準' } },
+    { id: 't1', price: 15000, ab: { grip: 0.15 }, name: { ko: '스포츠 타이어', en: 'Sport tires', ja: 'スポーツタイヤ' }, d: { ko: '핸들 반응 +15%', en: 'Steering +15%', ja: 'ハンドル反応 +15%' } },
+    { id: 't2', price: 60000, ab: { grip: 0.25, sh: 0.5 }, name: { ko: '드리프트 타이어', en: 'Drift tires', ja: 'ドリフトタイヤ' }, d: { ko: '핸들 +25% · 갓길 버티기 +0.5초', en: 'Steering +25% · shoulder +0.5s', ja: 'ハンドル +25%・路肩耐久 +0.5秒' } },
+    { id: 't3', price: 250000, ab: { grip: 0.35, sh: 1 }, name: { ko: '하이퍼 슬릭', en: 'Hyper slicks', ja: 'ハイパースリック' }, d: { ko: '핸들 +35% · 갓길 버티기 +1초', en: 'Steering +35% · shoulder +1s', ja: 'ハンドル +35%・路肩耐久 +1秒' } },
+    { id: 't4', price: 800000, leg: 1, ab: { grip: 0.45, sh: 1.5, dodge: 0.08 }, name: { ko: '팬텀 그립', en: 'Phantom grip', ja: 'ファントムグリップ' }, d: { ko: '충돌 8% 확률로 무시 · 핸들 +45% · 갓길 버티기 +1.5초', en: '8% chance to ignore a crash · steering +45% · shoulder +1.5s', ja: '8%の確率で衝突を無視・ハンドル +45%・路肩耐久 +1.5秒' } },
+  ],
+  ex: [
+    { id: 'e0', price: 0, ab: {}, fl: ['0,229,255', '255,43,214'], name: { ko: '기본 배기', en: 'Stock exhaust', ja: '標準マフラー' }, d: { ko: '기본', en: 'Standard', ja: '標準' } },
+    { id: 'e1', price: 20000, ab: { bst: 0.05 }, fl: ['90,160,255', '30,60,255'], name: { ko: '블루 터보', en: 'Blue turbo', ja: 'ブルーターボ' }, d: { ko: '부스트 속도 +5% · 파란 불꽃', en: 'Boost speed +5% · blue flame', ja: 'ブースト速度 +5%・青い炎' } },
+    { id: 'e2', price: 80000, ab: { bst: 0.1, bsc: 0.1 }, fl: ['200,120,255', '130,0,255'], name: { ko: '플라스마 배기', en: 'Plasma exhaust', ja: 'プラズママフラー' }, d: { ko: '부스트 속도 +10% · 부스트 점수 +10% · 보라 불꽃', en: 'Boost speed +10% · boost score +10% · purple flame', ja: 'ブースト速度 +10%・ブーストスコア +10%・紫の炎' } },
+    { id: 'e3', price: 300000, ab: { bst: 0.15, bsc: 0.2 }, fl: ['255,230,120', '255,120,0'], name: { ko: '솔라 플레어', en: 'Solar flare', ja: 'ソーラーフレア' }, d: { ko: '부스트 속도 +15% · 부스트 점수 +20% · 황금 불꽃', en: 'Boost speed +15% · boost score +20% · golden flame', ja: 'ブースト速度 +15%・ブーストスコア +20%・金の炎' } },
+    { id: 'e4', price: 1200000, leg: 1, ab: { bst: 0.2, bsc: 0.3, bdodge: 0.25 }, fl: ['255,255,255', '0,255,210'], name: { ko: '퀀텀 부스터', en: 'Quantum booster', ja: 'クォンタムブースター' }, d: { ko: '부스트 중 충돌 25% 확률로 무시 · 부스트 속도 +20% · 부스트 점수 +30%', en: '25% chance to ignore crashes while boosting · boost speed +20% · boost score +30%', ja: 'ブースト中25%の確率で衝突を無視・ブースト速度 +20%・ブーストスコア +30%' } },
+  ],
+  neon: [
+    { id: 'n0', price: 0, ab: {}, glow: '0,229,255', name: { ko: '시안 네온', en: 'Cyan neon', ja: 'シアンネオン' }, d: { ko: '기본', en: 'Standard', ja: '標準' } },
+    { id: 'n1', price: 10000, ab: { cmb: 1 }, glow: '255,60,200', name: { ko: '핑크 네온', en: 'Pink neon', ja: 'ピンクネオン' }, d: { ko: '콤보 유지 +1초', en: 'Combo lasts +1s', ja: 'コンボ持続 +1秒' } },
+    { id: 'n2', price: 50000, ab: { cmb: 1.5, nw: 0.1 }, glow: '120,255,80', name: { ko: '라임 네온', en: 'Lime neon', ja: 'ライムネオン' }, d: { ko: '콤보 +1.5초 · 니어미스 판정 +10%', en: 'Combo +1.5s · near-miss range +10%', ja: 'コンボ +1.5秒・ニアミス判定 +10%' } },
+    { id: 'n3', price: 200000, ab: { cmb: 2, nw: 0.2 }, glow: 'rainbow', name: { ko: '레인보우 네온', en: 'Rainbow neon', ja: 'レインボーネオン' }, d: { ko: '콤보 +2초 · 니어미스 판정 +20% · 무지개빛', en: 'Combo +2s · near-miss range +20% · rainbow', ja: 'コンボ +2秒・ニアミス判定 +20%・虹色' } },
+    { id: 'n4', price: 1000000, leg: 1, ab: { cmb: 2.5, nw: 0.25, dodge: 0.1 }, glow: '255,215,90', name: { ko: '오로라 실드 네온', en: 'Aurora shield neon', ja: 'オーロラシールドネオン' }, d: { ko: '충돌 10% 확률로 무시 · 콤보 +2.5초 · 니어미스 판정 +25%', en: '10% chance to ignore a crash · combo +2.5s · near-miss range +25%', ja: '10%の確率で衝突を無視・コンボ +2.5秒・ニアミス判定 +25%' } },
+  ],
+};
+const PART_TXT = { tire: { ko: '타이어', en: 'Tires', ja: 'タイヤ' }, ex: { ko: '배기', en: 'Exhaust', ja: 'マフラー' }, neon: { ko: '하부 네온', en: 'Underglow', ja: 'アンダーネオン' } };
+const PART_ICON = { tire: '🛞', ex: '🔥', neon: '💡' };
+const curPart = (k) => PARTS[k].find((x) => x.id === store.peq[k]) || PARTS[k][0];
+const partAb = (a) => (curPart('tire').ab[a] || 0) + (curPart('ex').ab[a] || 0) + (curPart('neon').ab[a] || 0);
 const curWing = () => WINGS.find((w) => w.id === store.wing) || WINGS[0];
 const curCar = () => CARS.find((c) => c.id === store.car) || CARS[0];
 // 장착한 차와 날개의 능력 값(없으면 0)
@@ -1436,7 +1521,9 @@ let wingVis = 0, glint = 0, rings = [];  // 날개 펼침, 이륙 섬광, 바닥
 let particles = [], popups = [];
 const stars = Array.from({ length: 130 }, () => ({ x: Math.random(), y: Math.random() * 0.92, s: 0.6 + Math.random() * 1.6, p: Math.random() * 6 }));
 
+let shineRun = false;
 function resetRun() {
+  shineRun = false;
   position = 0; speed = 0; playerX = 0; steer = 0; hearts = heartCap(); nitro = 0.5 + 0.1 * store.st; boosting = false; boostVis = 0;
   score = 0; meters = 0; combo = 0; comboT = 0; maxCombo = 0; nearCount = 0; topSpeed = 0; invuln = 0;
   lap = 0; zoneIdx = 0; maxSpeed = MAXS; particles = []; popups = []; flash = 0; shake = 0; safeT = 0; shoulderT = 0; shoulderWarned = false;
@@ -1552,11 +1639,111 @@ function syncBoost() {
   document.querySelectorAll('.boostChk').forEach((c) => { c.checked = boostNext; c.disabled = store.coins < BOOST_COST && !boostNext; c.closest('.boost').hidden = c.disabled; }); // 살 수 있을 때만 보인다
   document.querySelectorAll('.boostT').forEach((t) => { t.textContent = store.coins < BOOST_COST && !boostNext ? M_TXT.boostLow(BOOST_COST) : M_TXT.boost(BOOST_COST); });
   $('missionBtn').textContent = M_TXT.btn(mState().got.filter(Boolean).length);
+  syncTitleBadge();
   $('title').classList.toggle('vet', store.best > 0); // 한 판이라도 해 봤으면 작은 화면에서 조작 안내를 접는다
   const at = $('attT');
   if (attendGot) { at.hidden = false; at.textContent = M_TXT.attGot(attendGot.day, attendGot.pay); } else at.hidden = true;
 }
 document.querySelectorAll('.boostChk').forEach((c) => c.addEventListener('change', () => { boostNext = c.checked && store.coins >= BOOST_COST; syncBoost(); }));
+// ── 차고: 세차(하루 한 번)와 수집 도감 ── 2026-12-15
+const G_TXT = {
+  ko: { btn: '🧽 차고', title: 'GARAGE', wash: '세차하기', washNote: (n) => `화면을 문질러 차를 닦아요. 하루 한 번 🪙${n} + 오늘 첫 판 코인 +20%`, washed: '반짝반짝! 내일 다시 더러워져요', washOk: (n) => `반짝! 🪙 +${n}`, shine: '✨ 광택 보너스: 다음 판 코인 +20%',
+    col: '수집 도감', colSub: (a, b) => `차·날개·부품 ${a} / ${b}개 모음`, need: (n) => `${n}개 모으기`, claim: '받기', got: '받음', ttl: (t) => `🏅 ${t}` },
+  en: { btn: '🧽 Garage', title: 'GARAGE', wash: 'Car wash', washNote: (n) => `Rub the screen to clean your car. Once a day: 🪙${n} + 20% more coins on your first run`, washed: 'Sparkling! It gets dirty again tomorrow', washOk: (n) => `Shiny! 🪙 +${n}`, shine: '✨ Shine bonus: +20% coins next run',
+    col: 'Collection', colSub: (a, b) => `Cars, wings, parts: ${a} / ${b}`, need: (n) => `Collect ${n}`, claim: 'Claim', got: 'Claimed', ttl: (t) => `🏅 ${t}` },
+  ja: { btn: '🧽 ガレージ', title: 'GARAGE', wash: '洗車', washNote: (n) => `画面をこすって車を磨こう。1日1回 🪙${n}＋今日の最初の1回はコイン+20%`, washed: 'ピカピカ！明日また汚れます', washOk: (n) => `ピカッ！🪙 +${n}`, shine: '✨ ツヤボーナス: 次の1回コイン+20%',
+    col: 'コレクション', colSub: (a, b) => `車・翼・パーツ ${a} / ${b}`, need: (n) => `${n}個集める`, claim: '受け取る', got: '受取済み', ttl: (t) => `🏅 ${t}` },
+}[LANG];
+const COL_GOALS = [
+  { n: 5, pay: 5000, t: { ko: '루키 수집가', en: 'Rookie collector', ja: 'ルーキーコレクター' } },
+  { n: 10, pay: 15000, t: { ko: '차고 매니아', en: 'Garage fan', ja: 'ガレージマニア' } },
+  { n: 15, pay: 40000, t: { ko: '튜닝 장인', en: 'Tuning master', ja: 'チューニング職人' } },
+  { n: 20, pay: 100000, t: { ko: '네온 컬렉터', en: 'Neon collector', ja: 'ネオンコレクター' } },
+  { n: 25, pay: 250000, t: { ko: '하이웨이 전설', en: 'Highway legend', ja: 'ハイウェイの伝説' } },
+  { n: 0, pay: 600000, t: { ko: '완전 수집', en: 'Completionist', ja: 'コンプリート' } },   // n 0 = 전부
+];
+const colTotal = () => CARS.length + WINGS.length + PARTS.tire.length + PARTS.ex.length + PARTS.neon.length;
+const colHave = () => store.cars.length + store.wings.length + store.parts.tire.length + store.parts.ex.length + store.parts.neon.length;
+const goalN = (g) => g.n || colTotal();
+const washPay = () => 2000 + 500 * Math.min(10, colHave());
+if (!Array.isArray(store.colGot)) store.colGot = [];
+function syncTitleBadge() {
+  const b = $('ttlBadge'); let best = null;
+  for (let i = 0; i < COL_GOALS.length; i++) if (store.colGot.includes(i)) best = COL_GOALS[i];
+  b.hidden = !best; if (best) b.textContent = G_TXT.ttl(best.t[LANG]);
+  const dirty = store.wash !== dayKey();
+  $('garageBtn').textContent = G_TXT.btn + (dirty || COL_GOALS.some((g, i) => !store.colGot.includes(i) && colHave() >= goalN(g)) ? ' •' : '');
+}
+let dirtLeft = 1;
+function paintDirt() {
+  const c = $('gDirt'), g = c.getContext('2d');
+  g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height);
+  if (store.wash === dayKey()) { dirtLeft = 0; return; }
+  let r = 9; const rnd = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
+  for (let i = 0; i < 70; i++) {
+    const x = 30 + rnd() * 260, y = 40 + rnd() * 120, rr = 10 + rnd() * 26;
+    g.fillStyle = `rgba(${90 + rnd() * 40 | 0},${62 + rnd() * 25 | 0},${35 + rnd() * 20 | 0},${0.55 + rnd() * 0.35})`;
+    g.beginPath(); g.ellipse(x, y, rr, rr * (0.5 + rnd() * 0.5), rnd() * 3, 0, Math.PI * 2); g.fill();
+  }
+  dirtLeft = 1;
+}
+function dirtRatio() {
+  const c = $('gDirt'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  let n = 0, t = 0; for (let i = 3; i < d.length; i += 64) { t++; if (d[i] > 30) n++; } return n / Math.max(1, t);
+}
+let dirt0 = 0;
+function washDone() {
+  if (store.wash === dayKey()) return;
+  const pay = washPay();
+  store.wash = dayKey(); store.shine = dayKey(); store.coins += pay; save(); updateCoins();
+  $('gCoins').textContent = store.coins.toLocaleString();
+  $('gDirt').getContext('2d').clearRect(0, 0, 320, 190);
+  $('gWashMsg').textContent = G_TXT.washOk(pay.toLocaleString());
+  try { Snd.init(); Snd.sfx('orb'); } catch (e) { /* 소리 없음 */ } buzz(40); syncTitleBadge();
+}
+(() => {
+  const c = $('gDirt'); let down = false;
+  const rub = (e) => {
+    if (!down || store.wash === dayKey()) return;
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) * c.width / r.width, y = (e.clientY - r.top) * c.height / r.height;
+    const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-out';
+    g.beginPath(); g.arc(x, y, 22, 0, Math.PI * 2); g.fill();
+    if (Math.random() < 0.25) { const left = dirtRatio(); if (dirt0 > 0 && left < dirt0 * 0.25) washDone(); }
+  };
+  c.addEventListener('pointerdown', (e) => { down = true; try { c.setPointerCapture(e.pointerId); } catch (er) { /* 무시 */ } rub(e); });
+  c.addEventListener('pointermove', rub);
+  c.addEventListener('pointerup', () => { down = false; });
+  c.addEventListener('pointercancel', () => { down = false; });
+})();
+function renderGarage() {
+  $('gTitle').textContent = G_TXT.title; $('gCoins').textContent = store.coins.toLocaleString();
+  const have = colHave(), tot = colTotal();
+  $('gColH').textContent = G_TXT.col; $('gColSub').textContent = G_TXT.colSub(have, tot);
+  $('gColBar').style.width = (have / tot * 100) + '%';
+  $('gList').innerHTML = COL_GOALS.map((g, i) => {
+    const n = goalN(g), got = store.colGot.includes(i), can = !got && have >= n;
+    return `<li class="${got ? 'ok' : can ? '' : 'lock'}"><div class="tx"><b>${G_TXT.ttl(g.t[LANG])}</b><small>${G_TXT.need(n)} · 🪙${g.pay.toLocaleString()}</small></div>${got ? `<em>✓</em>` : can ? `<button data-g="${i}">${G_TXT.claim}</button>` : `<em>${have}/${n}</em>`}</li>`;
+  }).join('');
+}
+function openGarage() {
+  $('gWashH').textContent = G_TXT.wash; $('gWashNote').textContent = G_TXT.washNote(washPay().toLocaleString());
+  $('gCar').src = previewOf(curCar());
+  paintDirt(); dirt0 = store.wash === dayKey() ? 0 : dirtRatio();
+  $('gWashMsg').textContent = store.wash === dayKey() ? (store.shine === dayKey() ? G_TXT.shine : G_TXT.washed) : '';
+  renderGarage();
+  show('title', false); show('garage', true);
+}
+$('gList').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-g]'); if (!b) return;
+  const i = +b.dataset.g, g = COL_GOALS[i];
+  if (!g || store.colGot.includes(i) || colHave() < goalN(g)) return;
+  store.colGot.push(i); store.coins += g.pay; save(); updateCoins(); buzz(30);
+  try { Snd.sfx('orb'); } catch (er) { /* 무시 */ }
+  renderGarage(); syncTitleBadge();
+});
+$('garageBtn').onclick = openGarage;
+$('gClose').onclick = () => { show('garage', false); toMenu(); };
+
 function openMissions() {
   const list = dailyMissions(dayKey()), q = mState();
   $('mTitle').textContent = M_TXT.title;
@@ -1578,6 +1765,7 @@ const show = (id, on) => { $(id).hidden = !on; };
 function startGame() {
   Snd.init();
   resetRun();
+  shineRun = store.shine === dayKey(); if (shineRun) { store.shine = ''; save(); }   // 세차 광택: 다음 한 판만
   if (boostNext && store.coins >= BOOST_COST) { store.coins -= BOOST_COST; nitro = 1; save(); updateCoins(); }
   boostNext = false;
   show('title', false); show('over', false); show('pause', false);
@@ -1639,7 +1827,7 @@ function updateCoins() {
 function gameOver() {
   state = 'over';
   show('hud', false); show('touch', false); show('over', true);
-  earned = Math.max(0, Math.floor((Math.floor(meters / 25) + nearCount) * (coinMult(store.cb) + perk('coin'))));
+  earned = Math.max(0, Math.floor((Math.floor(meters / 25) + nearCount) * (coinMult(store.cb) + perk('coin')) * (store.c2x ? 2 : 1) * (shineRun ? 1.2 : 1)));
   if (/shot=/.test(location.hash)) earned = 0;
   store.coins += earned;
   const mDone = /shot=/.test(location.hash) ? [] : trackMissions({ dist: meters / 1000, near: nearCount, combo: 1 + maxCombo, runs: 1, coin: earned });
@@ -1707,6 +1895,19 @@ function renderShop() {
       L.push(`<li>${pv}<div class="tx"><b>${name} ${u.key === 'eng' ? '' : '<span class="lv">Lv ' + lv + '</span> '}${u.now(lv)}</b><small>${desc(u.next(Math.min(top, lv + 1)))}</small>${bar ? `<div class="lvbar">${bar}</div>` : ''}</div>`
         + (lv >= top ? `<button class="buy on" disabled>${TXT.max}</button>` : `<button class="buy" data-act="up" data-id="${u.key}" ${store.coins < cost ? 'disabled' : ''}>🪙 ${cost.toLocaleString()}</button>`) + '</li>');
     }
+  } else if (shopTab === 'part') {
+    for (const k of ['tire', 'ex', 'neon']) {
+      L.push(`<li class="hd">${PART_ICON[k]} ${PART_TXT[k][LANG]}</li>`);
+      for (const it of PARTS[k]) {
+        const has = store.parts[k].includes(it.id), eq = store.peq[k] === it.id;
+        const sw = k === 'ex' ? `background:linear-gradient(90deg,rgb(${it.fl[0]}),rgb(${it.fl[1]}))` : k === 'neon' ? (it.glow === 'rainbow' ? 'background:linear-gradient(90deg,#f33,#fd3,#3f6,#3cf,#a3f)' : `background:radial-gradient(ellipse at 50% 60%,rgb(${it.glow}),#0b0420 70%)`) : '';
+        const pv = k === 'tire' ? `<div class="pv ic">${PART_ICON.tire}</div>` : `<div class="pv" style="${sw}"></div>`;
+        const btn = eq ? `<button class="buy on" disabled>${TXT.on}</button>`
+          : has ? `<button class="buy use" data-act="puse" data-t="${k}" data-id="${it.id}">${TXT.use}</button>`
+            : `<button class="buy" data-act="pbuy" data-t="${k}" data-id="${it.id}" ${store.coins < it.price ? 'disabled' : ''}>🪙 ${it.price.toLocaleString()}</button>`;
+        L.push(`<li class="${eq ? 'eq' : ''}${it.leg ? ' leg' : ''}">${pv}<div class="tx"><b>${it.leg ? '<span class="lg">LEGEND</span> ' : ''}${it.name[LANG]}</b><small>${it.d[LANG]}</small></div>${btn}</li>`);
+      }
+    }
   } else {
     const list = shopTab === 'car' ? CARS : WINGS, own = shopTab === 'car' ? store.cars : store.wings, cur = shopTab === 'car' ? store.car : store.wing;
     for (const it of list) {
@@ -1749,6 +1950,14 @@ $('shopList').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-act]');
   if (!b || b.disabled) return;
   const act = b.dataset.act, id = b.dataset.id;
+  if (act === 'pbuy' || act === 'puse') {
+    const k = b.dataset.t, it = PARTS[k] && PARTS[k].find((x) => x.id === id);
+    if (!it) return;
+    if (act === 'pbuy') { if (store.parts[k].includes(id) || store.coins < it.price) return; store.coins -= it.price; store.parts[k].push(id); }
+    if (!store.parts[k].includes(id)) return;
+    store.peq[k] = id;
+    save(); buzz(20); renderShop(); return;
+  }
   if (act === 'up') {
     const u = UPGRADES.find((x) => x.key === id);
     if (!u) return;
@@ -1799,6 +2008,7 @@ window.NS = {
   back() {
     if (!$('shop').hidden) { closeShop(); return true; }
     if (!$('missions').hidden) { show('missions', false); toMenu(); return true; }
+    if (!$('garage').hidden) { show('garage', false); toMenu(); return true; }
     if (state === 'play' || state === 'countdown') { pauseGame(); return true; }
     if (state === 'paused') { resumeGame(); return true; }
     if (state === 'over') { breakDue = false; toMenu(); return true; }
@@ -1848,7 +2058,16 @@ function autopilot() {
   autoX = best;
   return clamp((autoX - playerX) * 3, -1, 1);
 }
+// 전설 부품: 일정 확률로 충돌을 그냥 통과(최대 35%)
+const dodgeChance = () => Math.min(0.35, partAb('dodge') + (boosting ? partAb('bdodge') : 0));
 function crash(car) {
+  if (dodgeChance() > 0 && Math.random() < dodgeChance()) {
+    invuln = 0.6; car.hit = true;
+    popup('👻 ' + DODGE_POP, '', '#ffe066', HW, carBaseY - halfRoadPx * 0.5, false);
+    burst(HW, carBaseY - halfRoadPx * 0.2, 22, ['#ffffff', '#ffe066', '#9ff6ff'], 320, 3, 0.6);
+    Snd.sfx('near');
+    return;
+  }
   if (shieldLeft > 0) {   // 방패(전설 차·방패 충전 강화): 하트·콤보를 지키고 잠깐 무적
     shieldLeft--; invuln = 1.2; shake = 0.5; flash = 0.4;
     speed = Math.min(speed, car.base * 0.8);
@@ -1914,7 +2133,7 @@ const popY = (k, lift = airLiftPx()) => Math.max(H * 0.2, carBaseY - lift - half
 // 도로 위로 퍼지는 납작한 충격파
 function ring(y, r, col, life, lw) { rings.push({ y, r, col, life, max: life, lw }); }
 function nearMiss(dx) {
-  combo++; maxCombo = Math.max(maxCombo, combo); comboT = 4; nearCount++;
+  combo++; maxCombo = Math.max(maxCombo, combo); comboT = 4 + partAb('cmb'); nearCount++;
   const mult = 1 + Math.min(combo, 9);
   const close = dx < 0.55;
   const pts = Math.round((close ? 250 : 100) * mult * engMult() * (1 + 0.1 * store.nm));
@@ -1957,7 +2176,7 @@ function update(dt, realDt) {
 
   const offroad = Math.abs(playerX) > 1.05;
   let target = 0;
-  if (playing) target = maxSpeed * (boosting ? BOOST : 1);
+  if (playing) target = maxSpeed * (boosting ? BOOST + partAb('bst') : 1);
   else if (auto) target = MAXS * 0.85;
   if (offroad && !airborne && target > maxSpeed * 0.42) target = maxSpeed * 0.42;
   else if (offroad && airborne && target > maxSpeed * 0.85) target = maxSpeed * 0.85;
@@ -1972,7 +2191,7 @@ function update(dt, realDt) {
 
   const dir = auto || (testAuto && playing) ? autopilot() : (playing ? inputDir() : 0);
   steer = approach(steer, dir, dt * (auto ? 3 : 7));
-  playerX += steer * dt * 2.5 * Math.min(1, pct * 1.5 + 0.1);
+  playerX += steer * dt * 2.5 * (1 + partAb('grip')) * Math.min(1, pct * 1.5 + 0.1);
   if (!auto) playerX -= dt * pct * pct * pSeg.curve * (airborne ? 0.06 : 0.21);
   playerX = clamp(playerX, -2.1, 2.1);
   skyOffset += pSeg.curve * pct * dt * 0.12;
@@ -1986,7 +2205,7 @@ function update(dt, realDt) {
       popup('SHOULDER!', { ko: '도로로 돌아오세요', en: 'Back on the road', ja: '道路に戻って' }[LANG], '#ff4d6d', HW, popY(0.5), true);
       Snd.sfx('beep');
     }
-    if (shoulderT >= SHOULDER_HIT && invuln <= 0 && safeT <= 0) { shoulderT = 0; shoulderHit(); }
+    if (shoulderT >= SHOULDER_HIT + partAb('sh') && invuln <= 0 && safeT <= 0) { shoulderT = 0; shoulderHit(); }
   } else if (!offroad) { shoulderT = 0; shoulderWarned = false; }
 
   // 차량
@@ -2024,7 +2243,7 @@ function update(dt, realDt) {
     const dz = wrapHalf(c.z - pz), dx = Math.abs(c.x - playerX);
     if (playing) {
       if (!airborne && invuln <= 0 && safeT <= 0 && !c.hit && Math.abs(dz) < 230 && dx < (c.w + 0.44) * 0.43) crash(c);
-      else if (c.prev > 0 && dz <= 0 && c.prev < 1500 && dx < 0.86 && !c.hit && invuln <= 0) nearMiss(dx);
+      else if (c.prev > 0 && dz <= 0 && c.prev < 1500 && dx < 0.86 * (1 + partAb('nw')) && !c.hit && invuln <= 0) nearMiss(dx);
     }
     c.prev = dz;
   }
@@ -2057,7 +2276,7 @@ function update(dt, realDt) {
   if (playing || state === 'dying') {
     const dm = speed * dt * M_PER_U;
     meters += dm;
-    if (playing && !(offroad && !airborne)) score += dm * (1 + Math.min(combo, 9)) * (boosting ? 1.5 : 1) * (airKind === 2 && airT > 0 ? 1.8 : 1) * engMult();
+    if (playing && !(offroad && !airborne)) score += dm * (1 + Math.min(combo, 9)) * (boosting ? 1.5 + partAb('bsc') : 1) * (airKind === 2 && airT > 0 ? 1.8 : 1) * engMult();
     topSpeed = Math.max(topSpeed, speed * M_PER_U * 3.6);
     const zi = Math.floor(meters / ZONE_M);
     if (zi !== zoneIdx) { zoneIdx = zi; showBanner(zi); }
@@ -2069,7 +2288,7 @@ function update(dt, realDt) {
   const liftPx = airLiftPx();
   if (boostVis > 0.1 && Math.random() < 0.9) {
     const pw = halfRoadPx * 0.52, ph = pw * SPR.player.height / SPR.player.width;
-    for (const sx of [-1, 1]) particles.push({ x: HW + steer * pw * 0.05 + sx * SPR.exhaust.dx * pw, y: carBaseY - liftPx - SPR.exhaust.dy * ph, vx: (Math.random() - 0.5) * 60 + sx * 20, vy: 160 + Math.random() * 120, life: 0.35, max: 0.35, s: pw * 0.035, c: Math.random() < 0.5 ? '#00e5ff' : '#ff7ae6', g: 0 });
+    for (const sx of [-1, 1]) particles.push({ x: HW + steer * pw * 0.05 + sx * SPR.exhaust.dx * pw, y: carBaseY - liftPx - SPR.exhaust.dy * ph, vx: (Math.random() - 0.5) * 60 + sx * 20, vy: 160 + Math.random() * 120, life: 0.35, max: 0.35, s: pw * 0.035, c: 'rgb(' + curPart('ex').fl[Math.random() < 0.5 ? 0 : 1] + ')', g: 0 });
   }
   // 날개 끝에서 흘러내리는 빛
   if (wingVis > 0.5) {
@@ -2276,6 +2495,10 @@ function drawWings(pw, ph) {
     ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = Math.max(1.5, pw * 0.01); lead(); ctx.stroke();
   }
 }
+function hslRgb(h) {   // 채도 1·밝기 0.55 무지개 색 → 'r,g,b'
+  const f = (n) => { const k = (n + h * 12) % 12; return Math.round(255 * (0.55 - 0.45 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+  return f(0) + ',' + f(8) + ',' + f(4);
+}
 function drawPlayer() {
   const img = SPR.player, pw = halfRoadPx * 0.52, ph = pw * img.height / img.width;
   const pct = speed / maxSpeed;
@@ -2316,7 +2539,7 @@ function drawPlayer() {
   // 언더글로
   ctx.globalCompositeOperation = 'lighter';
   const ug = ctx.createRadialGradient(0, 0, 2, 0, 0, pw * 0.6);
-  const glow = airVis > 0.2 ? '255,224,102' : '0,229,255';
+  const ng = curPart('neon').glow, glow = airVis > 0.2 ? '255,224,102' : ng === 'rainbow' ? hslRgb((T * 0.25) % 1) : ng;
   ug.addColorStop(0, `rgba(${glow},${0.35 + 0.25 * boostVis + airVis * 0.25})`); ug.addColorStop(1, `rgba(${glow},0)`);
   ctx.fillStyle = ug; ctx.save(); ctx.scale(1, 0.22); ctx.beginPath(); ctx.arc(0, 0, pw * 0.6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   if (wingVis > 0.02) drawWings(pw, ph);
@@ -2337,7 +2560,7 @@ function drawPlayer() {
     for (const sx of [-1, 1]) {
       const ex = sx * SPR.exhaust.dx * pw, ey = -SPR.exhaust.dy * ph, len = ph * 0.45 * boostVis * (0.75 + Math.random() * 0.5);
       const fg = ctx.createRadialGradient(ex, ey, 0, ex, ey, len);
-      fg.addColorStop(0, 'rgba(255,255,255,.95)'); fg.addColorStop(0.25, 'rgba(0,229,255,.8)'); fg.addColorStop(0.6, 'rgba(255,43,214,.35)'); fg.addColorStop(1, 'rgba(255,43,214,0)');
+      fg.addColorStop(0, 'rgba(255,255,255,.95)'); const fl = curPart('ex').fl; fg.addColorStop(0.25, `rgba(${fl[0]},.8)`); fg.addColorStop(0.6, `rgba(${fl[1]},.35)`); fg.addColorStop(1, `rgba(${fl[1]},0)`);
       ctx.fillStyle = fg; ctx.save(); ctx.translate(ex, ey); ctx.scale(0.45, 1); ctx.beginPath(); ctx.arc(0, len * 0.35, len * 0.8, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
     ctx.globalCompositeOperation = 'source-over';
