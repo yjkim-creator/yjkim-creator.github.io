@@ -177,6 +177,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #missionBtn{font-size:15px;padding:11px 18px}
 #title{gap:12px}
 #title .row .btn.ghost,#missionBtn{font-size:16px;padding:11px 18px}
+#garageBtn,#licBtn{font-size:15px!important;padding:10px 14px!important}
 @media (max-height:760px){#title.vet .howto{display:none}}
 @media (max-height:700px){#title .howto{display:none}}
 .boost{display:flex;align-items:center;gap:8px;font:800 13px/1.2 system-ui,sans-serif;border:1px solid rgba(255,224,102,.5);border-radius:12px;padding:8px 12px;background:rgba(255,224,102,.08);color:#ffe9a8}
@@ -186,11 +187,31 @@ button{font:inherit;color:inherit;cursor:pointer}
 .attT{font:800 13px/1.3 system-ui,sans-serif;color:#b9ffcf;background:rgba(60,255,140,.1);border:1px solid rgba(60,255,140,.35);border-radius:12px;padding:7px 12px}
 #missionDone{display:flex;flex-direction:column;gap:4px}
 #missionDone div{font:800 13px/1.3 system-ui,sans-serif;color:#b9ffcf}
+#license{justify-content:flex-start;gap:10px;padding-top:max(18px,env(safe-area-inset-top));background:rgba(5,1,13,.95);overflow-y:auto}
+#lList{list-style:none;margin:0;padding:0;width:min(420px,100%);display:flex;flex-direction:column;gap:7px}
+#lList li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:9px 12px;text-align:left}
+#lList li.hd{background:none;border:0;padding:10px 4px 0;font:900 italic 17px/1.2 system-ui,sans-serif;color:#ffd24a;justify-content:space-between}
+#lList li.hd small{font:800 12px/1.2 system-ui,sans-serif;font-style:normal;color:#b9ffcf}
+#lList li.lock{opacity:.45}
+#lList .tx{flex:1;min-width:0}#lList .tx b{display:block;font:800 14px/1.25 system-ui,sans-serif}#lList .tx small{font-size:12px;opacity:.75}
+#lList .st{font-size:15px;letter-spacing:1px;color:#ffe066;white-space:nowrap}
+#lList button{border:0;border-radius:10px;padding:9px 12px;font:900 13px/1 system-ui,sans-serif;background:linear-gradient(90deg,#ff2bd6,#a64dff);color:#fff}
+#goalT{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 118px);transform:translateX(-50%);z-index:4;pointer-events:none;font:900 13px/1.2 system-ui,sans-serif;color:#ffe066;background:rgba(8,0,20,.6);border:1px solid rgba(255,224,102,.45);border-radius:10px;padding:5px 10px;white-space:nowrap}
+#goalT[hidden]{display:none}
 #garage{justify-content:flex-start;gap:10px;padding-top:max(18px,env(safe-area-inset-top));background:rgba(5,1,13,.95);overflow-y:auto}
 .wash{position:relative;width:min(320px,86vw);aspect-ratio:320/190;border-radius:18px;background:radial-gradient(ellipse at 50% 80%,rgba(0,229,255,.25),#0b0420 70%);border:1px solid rgba(255,255,255,.15);touch-action:none;flex:none}
 .wash img,.wash canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .wash img{padding:14px 18px;box-sizing:border-box}
 .washMsg{position:absolute;left:0;right:0;bottom:8px;font:900 15px/1.2 system-ui,sans-serif;color:#ffe066;text-shadow:0 0 10px #000;pointer-events:none}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(420px,100%)}
+.chips button{display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);border-radius:12px;padding:7px 2px;color:#fff;font:800 11px/1.15 system-ui,sans-serif;min-width:0}
+.chips button i{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px;background:#0b0420;border:1px solid rgba(255,255,255,.25)}
+.chips button small{font-size:10px;color:var(--yellow)}
+.chips button.on{border-color:var(--cyan);box-shadow:0 0 10px rgba(0,229,255,.4)}
+.chips button:disabled{opacity:.4}
+.plateRow{display:flex;gap:6px;align-items:center;width:min(420px,100%);font:800 13px/1 system-ui,sans-serif}
+.plateRow input{flex:1;min-width:0;background:#0d0a1c;border:1px solid rgba(124,243,255,.5);border-radius:10px;color:#7cf3ff;font:900 italic 16px/1 system-ui,sans-serif;padding:9px 10px;text-transform:uppercase;letter-spacing:1px}
+.plateRow button{border:0;border-radius:10px;padding:10px 12px;font:900 13px/1 system-ui,sans-serif;background:linear-gradient(90deg,#00e5ff,#7cf3ff);color:#04121a}
 .colBar{width:min(420px,100%);height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;flex:none}
 .colBar i{display:block;height:100%;background:linear-gradient(90deg,#ffe066,#ff2bd6)}
 #gList{list-style:none;margin:0;padding:0;width:min(420px,100%);display:flex;flex-direction:column;gap:7px}
@@ -373,7 +394,8 @@ else window.addEventListener("load", () => setTimeout(startOnestore, 800));
   <div id="attT" class="attT" hidden></div>
   <label class="boost"><input type="checkbox" class="boostChk"><span class="boostT"></span></label>
   <div class="row"><button class="btn ghost" data-rank-open>🏆 RANKING</button><button class="btn ghost" id="shopBtn">🛒 SHOP</button></div>
-  <div class="row"><button class="btn ghost" id="missionBtn"></button><button class="btn ghost" id="garageBtn"></button></div>
+  <button class="btn ghost" id="missionBtn"></button>
+  <div class="row"><button class="btn ghost" id="garageBtn"></button><button class="btn ghost" id="licBtn"></button></div>
   <div id="ttlBadge" class="ttlBadge" hidden></div>
   <div class="howto">
     <span>◀ ▶ 화면 왼쪽 · 오른쪽을 눌러 핸들 조작</span>
@@ -417,11 +439,23 @@ else window.addEventListener("load", () => setTimeout(startOnestore, 800));
   <button id="mClose" class="btn ghost">✕ CLOSE</button>
 </div>
 
+<div id="license" class="screen" hidden>
+  <div class="shopHead"><h2>LICENSE</h2><div class="coins">🪙 <b id="lCoins">0</b></div></div>
+  <div class="mSub" id="lSub"></div>
+  <ul id="lList"></ul>
+  <button id="lClose" class="btn ghost">✕ CLOSE</button>
+</div>
+<div id="goalT" hidden></div>
+
 <div id="garage" class="screen" hidden>
   <div class="shopHead"><h2 id="gTitle"></h2><div class="coins">🪙 <b id="gCoins">0</b></div></div>
   <div class="mH" id="gWashH"></div>
   <div class="wash"><img id="gCar" alt=""><canvas id="gDirt" width="320" height="190"></canvas><div id="gWashMsg" class="washMsg"></div></div>
   <div class="mSub" id="gWashNote"></div>
+  <div class="mH" id="gDecoH"></div>
+  <div class="mSub" id="gPaintH"></div><div class="chips" id="gPaints"></div>
+  <div class="mSub" id="gDecalH"></div><div class="chips" id="gDecals"></div>
+  <div class="plateRow"><span id="gPlateH"></span><input id="gPlate" maxlength="7" autocomplete="off" spellcheck="false" placeholder="NTR·01"><button id="gPlateOk"></button></div>
   <div class="mH" id="gColH"></div>
   <div class="mSub" id="gColSub"></div>
   <div class="colBar"><i id="gColBar"></i></div>
@@ -509,6 +543,13 @@ store.sh = Math.max(0, Math.min(2, Math.floor(+store.sh || 0)));
 if (!Array.isArray(store.cars)) store.cars = ['ntr'];
 if (!store.cstar || typeof store.cstar !== 'object' || Array.isArray(store.cstar)) store.cstar = {};
 if (!store.wstar || typeof store.wstar !== 'object' || Array.isArray(store.wstar)) store.wstar = {};
+// 2026-12-16 꾸미기: 도색(store.paints)·스티커(store.decals)·번호판 글자, 장착은 store.deco
+if (!Array.isArray(store.paints)) store.paints = ['p0'];
+if (!Array.isArray(store.decals)) store.decals = ['d0'];
+if (!store.deco || typeof store.deco !== 'object' || Array.isArray(store.deco)) store.deco = {};
+if (!store.paints.includes(store.deco.p)) store.deco.p = 'p0';
+if (!store.decals.includes(store.deco.d)) store.deco.d = 'd0';
+store.deco.plate = String(store.deco.plate || '').toUpperCase().replace(/[^A-Z0-9·-]/g, '').slice(0, 7);
 // 2026-12-15 부품: 타이어·배기·하부 네온(각 종류마다 하나 장착)
 if (!store.parts || typeof store.parts !== 'object' || Array.isArray(store.parts)) store.parts = {};
 if (!store.peq || typeof store.peq !== 'object' || Array.isArray(store.peq)) store.peq = {};
@@ -1110,7 +1151,80 @@ function skinCar(src, car) {
   g.putImageData(d, 0, 0);
   return c;
 }
-function applyCar() { SPR.player = skinCar(SPR.playerBase, CARS.find((c) => c.id === store.car)); }
+// 도색: skin 은 skinCar 값(기본 몸체 보라색 기준 색상 이동). p0 은 차 원래 색.
+const PAINTS = [
+  { id: 'p0', price: 0, sw: '', name: { ko: '차 원래 색', en: 'Factory color', ja: '純正カラー' } },
+  { id: 'p1', price: 5000, sw: '#e8304a', skin: { hue: 0.28, sat: 1.1, lit: 1.15 }, name: { ko: '레이싱 레드', en: 'Racing red', ja: 'レーシングレッド' } },
+  { id: 'p2', price: 5000, sw: '#ff8a1c', skin: { hue: 0.36, sat: 1.2, lit: 1.3 }, name: { ko: '선셋 오렌지', en: 'Sunset orange', ja: 'サンセットオレンジ' } },
+  { id: 'p3', price: 8000, sw: '#2ee86a', skin: { hue: 0.61, sat: 1.1, lit: 1.15 }, name: { ko: '네온 그린', en: 'Neon green', ja: 'ネオングリーン' } },
+  { id: 'p4', price: 8000, sw: '#19c8ff', skin: { hue: 0.78, sat: 1.1, lit: 1.2 }, name: { ko: '아이스 블루', en: 'Ice blue', ja: 'アイスブルー' } },
+  { id: 'p5', price: 15000, sw: '#2a2a33', skin: { hue: 0, sat: 0.12, lit: 0.6 }, name: { ko: '매트 블랙', en: 'Matte black', ja: 'マットブラック' } },
+  { id: 'p6', price: 20000, sw: '#f4f1ff', skin: { hue: 0, sat: 0.1, lit: 1.9 }, name: { ko: '펄 화이트', en: 'Pearl white', ja: 'パールホワイト' } },
+  { id: 'p7', price: 50000, sw: 'linear-gradient(135deg,#fff3b0,#ffb000,#a86b00)', skin: { hue: 0.41, sat: 1.25, lit: 1.45 }, name: { ko: '황금 도색', en: 'Gold', ja: 'ゴールド' } },
+];
+const DECALS = [
+  { id: 'd0', price: 0, ic: '∅', name: { ko: '없음', en: 'None', ja: 'なし' } },
+  { id: 'd1', price: 3000, ic: '▮▮', name: { ko: '레이싱 줄무늬', en: 'Racing stripes', ja: 'レーシングストライプ' } },
+  { id: 'd2', price: 6000, ic: '⚡', name: { ko: '번개', en: 'Lightning', ja: 'イナズマ' } },
+  { id: 'd3', price: 8000, ic: '⭐', name: { ko: '별 스티커', en: 'Stars', ja: '星ステッカー' } },
+  { id: 'd4', price: 12000, ic: '🏁', name: { ko: '체커 띠', en: 'Checker band', ja: 'チェッカー帯' } },
+  { id: 'd5', price: 20000, ic: '7', name: { ko: '레이스 넘버', en: 'Race number', ja: 'レースナンバー' } },
+  { id: 'd6', price: 30000, ic: '🔥', name: { ko: '불꽃 무늬', en: 'Flames', ja: 'ファイヤーパターン' } },
+];
+const curPaint = () => PAINTS.find((x) => x.id === store.deco.p) || PAINTS[0];
+const curDecal = () => DECALS.find((x) => x.id === store.deco.d) || DECALS[0];
+// 기본 차 그림(520×300) 위 좌표에 스티커·번호판을 그린다
+function decorate(src) {
+  const dk = curDecal().id, plate = store.deco.plate;
+  if (dk === 'd0' && !plate) return src;
+  const [c, g] = cnv(src.width, src.height); g.drawImage(src, 0, 0);
+  const W0 = 520, by = 292, cx = W0 / 2, deck = by - 178, ly = by - 150;
+  const star = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } g.closePath(); g.fill(); };
+  g.save();
+  if (dk === 'd1') {
+    g.globalAlpha = 0.92; g.fillStyle = '#ffffff';
+    for (const sx of [-1, 1]) { g.fillRect(cx + sx * 24 - 7, 22, 14, ly - 24); }
+    g.fillStyle = '#ff2b4f'; for (const sx of [-1, 1]) g.fillRect(cx + sx * 24 - 2, 22, 4, ly - 24);
+  } else if (dk === 'd2') {
+    g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#14082c';
+    for (const sx of [-1, 1]) {   // 양쪽 윗면을 가로지르는 번개
+      g.save(); g.translate(sx < 0 ? 0 : W0, 0); g.scale(sx < 0 ? 1 : -1, 1);
+      g.beginPath(); g.moveTo(40, deck + 30); g.lineTo(100, deck + 2); g.lineTo(96, deck + 14); g.lineTo(150, deck - 4); g.lineTo(120, deck + 22); g.lineTo(126, deck + 12); g.closePath();
+      g.stroke(); g.shadowColor = '#ffe066'; g.shadowBlur = 12; g.fillStyle = '#ffe94d'; g.fill(); g.restore();
+    }
+  } else if (dk === 'd3') {
+    g.lineJoin = 'round';
+    for (const [x, y, r, col] of [[62, deck + 20, 17, '#ffe066'], [112, deck + 4, 11, '#ffffff'], [36, deck + 50, 10, '#ff7ae6'], [W0 - 62, deck + 20, 17, '#ffe066'], [W0 - 112, deck + 4, 11, '#ffffff'], [W0 - 36, deck + 50, 10, '#ff7ae6']]) {
+      g.save(); g.lineWidth = 4; g.strokeStyle = '#14082c'; star(x, y, r, col); g.stroke(); g.shadowColor = col; g.shadowBlur = 8; g.fill(); g.restore();
+    }
+  } else if (dk === 'd4') {
+    const y0 = deck - 6, h = 14, sq = 7;
+    for (let x = 150, i = 0; x < W0 - 150; x += sq, i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#111' : '#f4f4f4'; g.fillRect(x, y0 + j * sq, sq, sq); }
+    g.globalAlpha = 0.35; g.fillStyle = '#000'; g.fillRect(150, y0 + h, W0 - 300, 2);
+  } else if (dk === 'd5') {
+    for (const sx of [-1, 1]) {
+      const x0 = sx < 0 ? 72 : W0 - 72, y0 = deck + 32;
+      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x0, y0, 24, 0, Math.PI * 2); g.fill();
+      g.lineWidth = 4; g.strokeStyle = '#ff2bd6'; g.stroke();
+      g.fillStyle = '#14082c'; g.font = '900 italic 30px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('7', x0, y0 + 2);
+    }
+  } else if (dk === 'd6') {
+    for (const sx of [-1, 1]) {
+      g.save(); g.translate(sx < 0 ? 0 : W0, 0); g.scale(sx < 0 ? 1 : -1, 1);
+      const fg = g.createLinearGradient(14, 0, 150, 0); fg.addColorStop(0, '#ffe066'); fg.addColorStop(0.5, '#ff7a1a'); fg.addColorStop(1, 'rgba(255,43,80,0)');
+      g.fillStyle = fg; g.shadowColor = '#ff7a1a'; g.shadowBlur = 8; g.beginPath(); g.moveTo(14, deck + 70);
+      for (let i = 0; i < 4; i++) { const yy = deck + 64 - i * 14; g.quadraticCurveTo(70 + i * 18, yy - 10, 120 + i * 8, yy - 18); g.quadraticCurveTo(80 + i * 14, yy - 2, 30 + i * 6, yy - 6); }
+      g.lineTo(14, deck + 10); g.closePath(); g.fill(); g.restore();
+    }
+  }
+  g.restore();
+  if (plate) {
+    g.save(); g.fillStyle = '#0d0a1c'; rr(g, cx - 56, ly + 26, 112, 28, 4);
+    g.shadowColor = '#00e5ff'; g.shadowBlur = 8; g.fillStyle = '#7cf3ff'; g.font = '900 italic 20px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText(plate, cx, ly + 47, 104); g.restore();
+  }
+  return c;
+}
+function applyCar() { const pt = curPaint(); SPR.player = decorate(skinCar(SPR.playerBase, pt.skin || CARS.find((c) => c.id === store.car))); }
 function buildSprites() {
   SPR.playerBase = makePlayer();
   applyCar();
@@ -1512,6 +1626,7 @@ const buzz = (ms) => {
 // ── 게임 상태 ──
 let state = 'title';
 let T = 0, position = 0, speed = 0, playerX = 0, playerY = 0, steer = 0, maxSpeed = MAXS;
+let cleanM = -1;   // 처음 하트를 잃은 거리(m), -1 = 아직 안 잃음
 let hearts = 3, nitro = 0.5, boosting = false, boostVis = 0, score = 0, meters = 0;
 let combo = 0, comboT = 0, maxCombo = 0, nearCount = 0, topSpeed = 0, invuln = 0, lap = 0, shieldLeft = 0;
 let testAuto = false;
@@ -1525,7 +1640,7 @@ let shineRun = false;
 function resetRun() {
   shineRun = false;
   position = 0; speed = 0; playerX = 0; steer = 0; hearts = heartCap(); nitro = 0.5 + 0.1 * store.st; boosting = false; boostVis = 0;
-  score = 0; meters = 0; combo = 0; comboT = 0; maxCombo = 0; nearCount = 0; topSpeed = 0; invuln = 0;
+  score = 0; meters = 0; combo = 0; comboT = 0; maxCombo = 0; nearCount = 0; topSpeed = 0; invuln = 0; cleanM = -1;
   lap = 0; zoneIdx = 0; maxSpeed = MAXS; particles = []; popups = []; flash = 0; shake = 0; safeT = 0; shoulderT = 0; shoulderWarned = false;
   airT = 0; airKind = 0; airVis = 0; wingVis = 0; glint = 0; rings = [];
   FLY_T = flyTime(store.fly) + perk('fly');
@@ -1562,6 +1677,8 @@ const nitroHeld = () => { if (keys.n) return true; for (const v of ptr.values())
 const KEYMAP = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', Space: 'n', ShiftLeft: 'n', ShiftRight: 'n', ArrowUp: 'n', KeyW: 'n' };
 window.addEventListener('keydown', (e) => {
   Snd.init();
+  if (e.target && e.target.id === 'gPlate') { if (e.code === 'Enter') { e.preventDefault(); $('gPlateOk').click(); } return; }   // 번호판 입력 중에는 게임 키를 쓰지 않는다
+  if (!$('garage').hidden || !$('license').hidden) return;
   if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = true; e.preventDefault(); }
   if (e.code === 'Escape' || e.code === 'KeyP') { if (state === 'play' || state === 'countdown') pauseGame(); else if (state === 'paused') resumeGame(); }
   if (e.code === 'Enter') { if (state === 'title' || state === 'over') { if (state === 'over') takeBreak(); startGame(); } else if (state === 'paused') resumeGame(); }
@@ -1640,6 +1757,7 @@ function syncBoost() {
   document.querySelectorAll('.boostT').forEach((t) => { t.textContent = store.coins < BOOST_COST && !boostNext ? M_TXT.boostLow(BOOST_COST) : M_TXT.boost(BOOST_COST); });
   $('missionBtn').textContent = M_TXT.btn(mState().got.filter(Boolean).length);
   syncTitleBadge();
+  $('licBtn').textContent = L_TXT.btn + ' ' + store.licOk.length + '/' + LIC.length;
   $('title').classList.toggle('vet', store.best > 0); // 한 판이라도 해 봤으면 작은 화면에서 조작 안내를 접는다
   const at = $('attT');
   if (attendGot) { at.hidden = false; at.textContent = M_TXT.attGot(attendGot.day, attendGot.pay); } else at.hidden = true;
@@ -1648,12 +1766,71 @@ document.querySelectorAll('.boostChk').forEach((c) => c.addEventListener('change
 // ── 차고: 세차(하루 한 번)와 수집 도감 ── 2026-12-15
 const G_TXT = {
   ko: { btn: '🧽 차고', title: 'GARAGE', wash: '세차하기', washNote: (n) => `화면을 문질러 차를 닦아요. 하루 한 번 🪙${n} + 오늘 첫 판 코인 +20%`, washed: '반짝반짝! 내일 다시 더러워져요', washOk: (n) => `반짝! 🪙 +${n}`, shine: '✨ 광택 보너스: 다음 판 코인 +20%',
+    deco: '꾸미기', paint: '도색 (달릴 때도 보여요)', decal: '스티커', plate: '번호판', plateOk: '바꾸기', free: '무료', own: '보유',
     col: '수집 도감', colSub: (a, b) => `차·날개·부품 ${a} / ${b}개 모음`, need: (n) => `${n}개 모으기`, claim: '받기', got: '받음', ttl: (t) => `🏅 ${t}` },
   en: { btn: '🧽 Garage', title: 'GARAGE', wash: 'Car wash', washNote: (n) => `Rub the screen to clean your car. Once a day: 🪙${n} + 20% more coins on your first run`, washed: 'Sparkling! It gets dirty again tomorrow', washOk: (n) => `Shiny! 🪙 +${n}`, shine: '✨ Shine bonus: +20% coins next run',
+    deco: 'Customize', paint: 'Paint (shows while racing)', decal: 'Stickers', plate: 'Plate', plateOk: 'Set', free: 'Free', own: 'Owned',
     col: 'Collection', colSub: (a, b) => `Cars, wings, parts: ${a} / ${b}`, need: (n) => `Collect ${n}`, claim: 'Claim', got: 'Claimed', ttl: (t) => `🏅 ${t}` },
   ja: { btn: '🧽 ガレージ', title: 'GARAGE', wash: '洗車', washNote: (n) => `画面をこすって車を磨こう。1日1回 🪙${n}＋今日の最初の1回はコイン+20%`, washed: 'ピカピカ！明日また汚れます', washOk: (n) => `ピカッ！🪙 +${n}`, shine: '✨ ツヤボーナス: 次の1回コイン+20%',
+    deco: 'カスタム', paint: '塗装(走行中も表示)', decal: 'ステッカー', plate: 'ナンバー', plateOk: '変更', free: '無料', own: '所持',
     col: 'コレクション', colSub: (a, b) => `車・翼・パーツ ${a} / ${b}`, need: (n) => `${n}個集める`, claim: '受け取る', got: '受取済み', ttl: (t) => `🏅 ${t}` },
 }[LANG];
+// ── 라이선스 시험: 한 판 안에서 목표를 채우면 별(목표·1.5배·2배, 속도는 +8%·+15%) ── 2026-12-16
+const LIC = [
+  { id: 'C', pay: 1000, clear: 10000, tests: [['dist', 1], ['near', 10], ['combo', 4], ['speed', 300]] },
+  { id: 'B', pay: 3000, clear: 30000, tests: [['dist', 3], ['near', 30], ['clean', 1], ['combo', 6]] },
+  { id: 'A', pay: 8000, clear: 80000, tests: [['dist', 6], ['near', 60], ['speed', 420], ['clean', 3]] },
+  { id: 'S', pay: 20000, clear: 200000, tests: [['dist', 12], ['near', 120], ['combo', 10], ['clean', 6]] },
+];
+const L_TXT = {
+  ko: { btn: '🪪 라이선스', sub: '한 판 안에 목표를 채우면 별을 받아요. 클래스의 시험을 모두 통과하면 다음 클래스가 열려요.', cls: (c) => `${c} 클래스`, clear: (n) => `통과 보상 🪙${n}`, cleared: '✓ 라이선스 획득', go: '도전', lock: '🔒',
+    dist: (n) => `${n}km 달리기`, near: (n) => `니어미스 ${n}번`, combo: (n) => `콤보 x${n} 만들기`, speed: (n) => `최고 속도 ${n}km/h`, clean: (n) => `안 부딪히고 ${n}km`,
+    star: (n) => `별 ${n}개 · 🪙${n}`, goal: (t) => `🪪 ${t}`, res: (t, st, pay) => `🪪 ${t}: ${'★'.repeat(st)}${'☆'.repeat(3 - st)}${pay ? ` +${pay.toLocaleString()} 🪙` : ''}`, fail: (t) => `🪪 ${t}: 실패, 다시 도전!`, pass: (c, n) => `🎉 ${c} 라이선스 획득! +${n.toLocaleString()} 🪙` },
+  en: { btn: '🪪 License', sub: 'Hit the goal in a single run to earn stars. Pass every test in a class to unlock the next.', cls: (c) => `Class ${c}`, clear: (n) => `Pass reward 🪙${n}`, cleared: '✓ Licensed', go: 'Go', lock: '🔒',
+    dist: (n) => `Drive ${n} km`, near: (n) => `${n} near misses`, combo: (n) => `Reach combo x${n}`, speed: (n) => `Top speed ${n} km/h`, clean: (n) => `${n} km without a hit`,
+    star: (n) => `${n} stars`, goal: (t) => `🪪 ${t}`, res: (t, st, pay) => `🪪 ${t}: ${'★'.repeat(st)}${'☆'.repeat(3 - st)}${pay ? ` +${pay.toLocaleString()} 🪙` : ''}`, fail: (t) => `🪪 ${t}: failed, try again!`, pass: (c, n) => `🎉 Class ${c} license! +${n.toLocaleString()} 🪙` },
+  ja: { btn: '🪪 ライセンス', sub: '1回の走行で目標を達成すると星がもらえます。クラスの試験をすべて合格すると次のクラスが開きます。', cls: (c) => `${c}クラス`, clear: (n) => `合格報酬 🪙${n}`, cleared: '✓ ライセンス取得', go: '挑戦', lock: '🔒',
+    dist: (n) => `${n}km走る`, near: (n) => `ニアミス${n}回`, combo: (n) => `コンボx${n}`, speed: (n) => `最高速度${n}km/h`, clean: (n) => `ノーミスで${n}km`,
+    star: (n) => `星${n}個`, goal: (t) => `🪪 ${t}`, res: (t, st, pay) => `🪪 ${t}: ${'★'.repeat(st)}${'☆'.repeat(3 - st)}${pay ? ` +${pay.toLocaleString()} 🪙` : ''}`, fail: (t) => `🪪 ${t}: 失敗、もう一度！`, pass: (c, n) => `🎉 ${c}ライセンス取得！+${n.toLocaleString()} 🪙` },
+}[LANG];
+if (!store.lic || typeof store.lic !== 'object' || Array.isArray(store.lic)) store.lic = {};
+if (!Array.isArray(store.licOk)) store.licOk = [];
+let curTest = null;   // { cls, i, k, n }
+const licStars = (k, n, v) => { const m = k === 'speed' ? [1, 1.08, 1.15] : [1, 1.5, 2]; let st = 0; for (let j = 0; j < 3; j++) if (v >= n * m[j] - 1e-9) st = j + 1; return st; };
+const licOpen = (ci) => ci === 0 || store.licOk.includes(LIC[ci - 1].id);
+function licResult(run) {
+  if (!curTest) return [];
+  const c = LIC[curTest.cls], key = c.id + curTest.i, t = L_TXT[curTest.k](curTest.n);
+  const st = licStars(curTest.k, curTest.n, run[curTest.k]), had = store.lic[key] | 0, lines = [];
+  if (!st) return [L_TXT.fail(t)];
+  const pay = st > had ? (st - had) * c.pay : 0;
+  if (st > had) store.lic[key] = st;
+  store.coins += pay; lines.push(L_TXT.res(t, st, pay));
+  if (!store.licOk.includes(c.id) && c.tests.every((_, j) => (store.lic[c.id + j] | 0) > 0)) { store.licOk.push(c.id); store.coins += c.clear; lines.push(L_TXT.pass(c.id, c.clear)); }
+  return lines;
+}
+function openLicense() {
+  $('lCoins').textContent = store.coins.toLocaleString(); $('lSub').textContent = L_TXT.sub;
+  const L = [];
+  LIC.forEach((c, ci) => {
+    const open = licOpen(ci);
+    L.push(`<li class="hd">${L_TXT.cls(c.id)}<small>${store.licOk.includes(c.id) ? L_TXT.cleared : L_TXT.clear(c.clear.toLocaleString())}</small></li>`);
+    c.tests.forEach(([k, n], i) => {
+      const st = store.lic[c.id + i] | 0;
+      L.push(`<li class="${open ? '' : 'lock'}"><div class="tx"><b>${L_TXT[k](n)}</b><small>★ = 🪙${c.pay.toLocaleString()}</small></div><span class="st">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span>${open ? `<button data-c="${ci}" data-i="${i}">${L_TXT.go}</button>` : `<em>${L_TXT.lock}</em>`}</li>`);
+    });
+  });
+  $('lList').innerHTML = L.join('');
+  show('title', false); show('license', true);
+}
+$('lList').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-c]'); if (!b) return;
+  const ci = +b.dataset.c, i = +b.dataset.i; if (!licOpen(ci)) return;
+  const [k, n] = LIC[ci].tests[i]; curTest = { cls: ci, i, k, n };
+  show('license', false); startGame();
+});
+$('licBtn').onclick = openLicense;
+$('lClose').onclick = () => { show('license', false); toMenu(); };
 const COL_GOALS = [
   { n: 5, pay: 5000, t: { ko: '루키 수집가', en: 'Rookie collector', ja: 'ルーキーコレクター' } },
   { n: 10, pay: 15000, t: { ko: '차고 매니아', en: 'Garage fan', ja: 'ガレージマニア' } },
@@ -1725,9 +1902,34 @@ function renderGarage() {
     return `<li class="${got ? 'ok' : can ? '' : 'lock'}"><div class="tx"><b>${G_TXT.ttl(g.t[LANG])}</b><small>${G_TXT.need(n)} · 🪙${g.pay.toLocaleString()}</small></div>${got ? `<em>✓</em>` : can ? `<button data-g="${i}">${G_TXT.claim}</button>` : `<em>${have}/${n}</em>`}</li>`;
   }).join('');
 }
+function renderDeco() {
+  $('gDecoH').textContent = G_TXT.deco; $('gPaintH').textContent = G_TXT.paint; $('gDecalH').textContent = G_TXT.decal;
+  $('gPlateH').textContent = G_TXT.plate; $('gPlateOk').textContent = G_TXT.plateOk;
+  const chip = (kind, it, own, on, sw) => `<button data-k="${kind}" data-id="${it.id}" class="${on ? 'on' : ''}" ${!own && store.coins < it.price ? 'disabled' : ''}>${sw}<span>${it.name[LANG]}</span><small>${on ? '✓' : own ? G_TXT.own : it.price ? '🪙' + it.price.toLocaleString() : G_TXT.free}</small></button>`;
+  $('gPaints').innerHTML = PAINTS.map((it) => chip('p', it, store.paints.includes(it.id), store.deco.p === it.id, `<i style="background:${it.sw || 'conic-gradient(#a77bff,#ff2bd6,#00e5ff,#a77bff)'}"></i>`)).join('');
+  $('gDecals').innerHTML = DECALS.map((it) => chip('d', it, store.decals.includes(it.id), store.deco.d === it.id, `<i>${it.ic}</i>`)).join('');
+  if (document.activeElement !== $('gPlate')) $('gPlate').value = store.deco.plate;
+}
+function decoPreview() {
+  const src = SPR.player, [c, g] = cnv(296, 176), k = Math.min(296 / src.width, 176 / src.height);
+  g.drawImage(src, (296 - src.width * k) / 2, (176 - src.height * k) / 2, src.width * k, src.height * k);
+  return c.toDataURL();
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('#gPaints button, #gDecals button'); if (!b) return;
+  const isP = b.dataset.k === 'p', list = isP ? PAINTS : DECALS, own = isP ? store.paints : store.decals, it = list.find((x) => x.id === b.dataset.id);
+  if (!it) return;
+  if (!own.includes(it.id)) { if (store.coins < it.price) return; store.coins -= it.price; own.push(it.id); updateCoins(); $('gCoins').textContent = store.coins.toLocaleString(); }
+  if (isP) store.deco.p = it.id; else store.deco.d = it.id;
+  save(); applyCar(); $('gCar').src = decoPreview(); renderDeco(); buzz(20);
+});
+$('gPlateOk').onclick = () => {
+  store.deco.plate = String($('gPlate').value || '').toUpperCase().replace(/[^A-Z0-9·-]/g, '').slice(0, 7);
+  save(); applyCar(); $('gCar').src = decoPreview(); $('gPlate').blur(); renderDeco(); buzz(20);
+};
 function openGarage() {
   $('gWashH').textContent = G_TXT.wash; $('gWashNote').textContent = G_TXT.washNote(washPay().toLocaleString());
-  $('gCar').src = previewOf(curCar());
+  $('gCar').src = decoPreview(); renderDeco();
   paintDirt(); dirt0 = store.wash === dayKey() ? 0 : dirtRatio();
   $('gWashMsg').textContent = store.wash === dayKey() ? (store.shine === dayKey() ? G_TXT.shine : G_TXT.washed) : '';
   renderGarage();
@@ -1766,6 +1968,7 @@ function startGame() {
   Snd.init();
   resetRun();
   shineRun = store.shine === dayKey(); if (shineRun) { store.shine = ''; save(); }   // 세차 광택: 다음 한 판만
+  if (curTest) { $('goalT').textContent = L_TXT.goal(L_TXT[curTest.k](curTest.n)); show('goalT', true); } else show('goalT', false);
   if (boostNext && store.coins >= BOOST_COST) { store.coins -= BOOST_COST; nitro = 1; save(); updateCoins(); }
   boostNext = false;
   show('title', false); show('over', false); show('pause', false);
@@ -1776,18 +1979,18 @@ function startGame() {
 function pauseGame() {
   if (state !== 'play' && state !== 'countdown') return;
   pausedFrom = state; state = 'paused'; ptr.clear();
-  show('pause', true);
+  show('pause', true); show('goalT', false);
   if (Snd.ac) Snd.ac.suspend();
 }
 let pausedFrom = 'play';
 function resumeGame() {
   if (state !== 'paused') return;
-  state = pausedFrom; show('pause', false);
+  state = pausedFrom; show('pause', false); if (curTest) show('goalT', true);
   if (Snd.ac) Snd.ac.resume();
   last = performance.now();
 }
 function toMenu() {
-  state = 'title'; ptr.clear();
+  state = 'title'; ptr.clear(); curTest = null; show('goalT', false);
   show('pause', false); show('over', false); show('shop', false); show('hud', false); show('touch', false); show('title', true);
   updateCoins();
   $('bestT').textContent = store.best.toLocaleString();
@@ -1831,6 +2034,8 @@ function gameOver() {
   if (/shot=/.test(location.hash)) earned = 0;
   store.coins += earned;
   const mDone = /shot=/.test(location.hash) ? [] : trackMissions({ dist: meters / 1000, near: nearCount, combo: 1 + maxCombo, runs: 1, coin: earned });
+  if (!/shot=/.test(location.hash)) mDone.push(...licResult({ dist: meters / 1000, near: nearCount, combo: 1 + maxCombo, speed: topSpeed, clean: (cleanM < 0 ? meters : cleanM) / 1000 }));
+  show('goalT', false);
   save(); updateCoins();
   $('missionDone').innerHTML = mDone.map((t) => `<div>${t}</div>`).join('');
   syncBoost();
@@ -2009,6 +2214,7 @@ window.NS = {
     if (!$('shop').hidden) { closeShop(); return true; }
     if (!$('missions').hidden) { show('missions', false); toMenu(); return true; }
     if (!$('garage').hidden) { show('garage', false); toMenu(); return true; }
+    if (!$('license').hidden) { show('license', false); toMenu(); return true; }
     if (state === 'play' || state === 'countdown') { pauseGame(); return true; }
     if (state === 'paused') { resumeGame(); return true; }
     if (state === 'over') { breakDue = false; toMenu(); return true; }
@@ -2278,6 +2484,7 @@ function update(dt, realDt) {
     meters += dm;
     if (playing && !(offroad && !airborne)) score += dm * (1 + Math.min(combo, 9)) * (boosting ? 1.5 + partAb('bsc') : 1) * (airKind === 2 && airT > 0 ? 1.8 : 1) * engMult();
     topSpeed = Math.max(topSpeed, speed * M_PER_U * 3.6);
+    if (cleanM < 0 && hearts < heartCap()) cleanM = meters;
     const zi = Math.floor(meters / ZONE_M);
     if (zi !== zoneIdx) { zoneIdx = zi; showBanner(zi); }
   } else if (auto) {
