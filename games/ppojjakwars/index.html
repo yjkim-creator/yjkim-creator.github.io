@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a1440">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.webp">
+<link rel="apple-touch-icon" href="icons/icon-192.webp">
+<title>뽀짝 대작전</title>
+<meta name="claude:search" content="A cute original real-time strategy game for phones: the Hamster Alliance versus the Penguin Expedition. Workers gather star candy, you build houses, barracks, workshops, towers and expansions, train shield fighters, slingshot shooters and cannon carts, with ranked and free online matches, friend rooms, a leaderboard, profiles, daily missions, achievements, a tutorial and a bot at three difficulty levels when no opponent is found. Korean title Ppojjak Wars.">
+<style>
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #1a1440; overflow: hidden;
+    touch-action: none; -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  }
+  canvas { display: block; touch-action: none; position: fixed; left: 0; top: 0; }
+  #safe { position: fixed; top: 0; left: 0; width: 0; height: 0; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); visibility: hidden; }
+</style>
+  <script>
+// 원스토어 글로벌: 앱이 정해 준 게임 언어(userLanguage)가 저장돼 있으면 기기 언어 대신 그것을 쓴다.
+(function () {
+  try {
+    window.__deviceLang = navigator.language || "";
+    var l = localStorage.getItem("onestore-userLanguage");
+    if (!l) return;
+    Object.defineProperty(Navigator.prototype, "language", { configurable: true, get: function () { return l; } });
+    Object.defineProperty(Navigator.prototype, "languages", { configurable: true, get: function () { return [l]; } });
+  } catch (e) {}
+})();
+</script>
+  <script type="module" src="https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js"></script>
+  <script type="module">
+// 원스토어 앱 안에서 실행될 때 SDK와 연결한다. 일반 브라우저에서는 아무 일도 하지 않는다.
+import { createSDK } from "https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js";
+const AD_ID = "";
+const AD_GAP = 150000;
+window.onestoreAd = { atBreak() {} };
+let adOpen = false;
+let adBusy = false;
+let adQuietUntil = 0;
+function setupAds(sdk) {
+  if (!AD_ID) return;
+  try { if (!sdk.ads || !sdk.ads.isSupported("interstitial")) return; } catch (e) { return; }
+  let last = Date.now();
+  let busy = false;
+  try { sdk.ads.loadInterstitial({ placementId: AD_ID }); } catch (e) {}
+  window.onestoreAd.atBreak = () => {
+    if (busy || Date.now() - last < AD_GAP) return;
+    busy = true;
+    adBusy = true;
+    sdk.ads.showInterstitialAsync({ placementId: AD_ID }).catch(() => {}).then(() => {
+      busy = false;
+      adBusy = false;
+      adQuietUntil = Date.now() + 800;
+      last = Date.now();
+      try { sdk.ads.loadInterstitial({ placementId: AD_ID }); } catch (e) {}
+    });
+  };
+}
+// 원스토어 글로벌(SDK v1.2.0): userLanguage = 게임 화면 언어, userCountry = 판매 국가. 국내 앱·브라우저에서는 둘 다 없다.
+function applyUserLanguage(info) {
+  window.onestoreInfo = { language: info.userLanguage, country: info.userCountry, locale: info.locale };
+  try {
+    const key = "onestore-userLanguage";
+    const want = info.userLanguage || "";
+    const had = localStorage.getItem(key) || "";
+    if (want === had) return false;
+    if (want) localStorage.setItem(key, want); else localStorage.removeItem(key);
+    const prim = (s) => String(s || "").split("-")[0].toLowerCase();
+    const before = had || window.__deviceLang || "";
+    const after = want || window.__deviceLang || "";
+    if (prim(before) === prim(after) || sessionStorage.getItem("onestore-lang-reloaded")) return false;
+    sessionStorage.setItem("onestore-lang-reloaded", "1");
+    location.reload();
+    return true;
+  } catch (e) { return false; }
+}
+function startOnestore() {
+  const sdk = createSDK();
+  // 뒤로가기: 원스토어 앱은 게임이 '처리함(true)'이라고 답하지 않으면 게임을 끝낸다.
+  // 광고가 떠 있거나 막 닫힌 때는 처리한 것으로 답해 광고만 닫히게 하고, 그 밖에는 게임의 appBack(열린 창 닫기)에 맡긴다.
+  sdk.on("pause", (e) => { if (e && e.reason === "ad") adOpen = true; });
+  sdk.on("resume", () => { if (adOpen) adQuietUntil = Date.now() + 800; adOpen = false; });
+  if (typeof sdk.onBackPressed === "function") sdk.onBackPressed(() => {
+    if (adOpen || adBusy || Date.now() < adQuietUntil) return true;
+    try { return window.appBack ? window.appBack() === true : false; } catch (e) { return false; }
+  });
+  sdk.initializeAsync()
+    .then((info) => {
+      if (info && info.err) return;
+      if (applyUserLanguage(info)) return; // 언어가 바뀌면 새로고침 후 다시 시작
+      sdk.setLoadingProgress(100);
+      return sdk.startGameAsync().then(() => setupAds(sdk));
+    })
+    .catch((e) => console.warn("onestore sdk", e && (e.reason || e.message)));
+}
+// 검사 팝업에서는 load 가 늦을 수 있어 기다리지 않고 바로 연결한다.
+startOnestore();
+  </script>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="safe"></div>
+<script src="live.js" data-game="ppojjakwars"></script>
+<script src="js/config.js"></script>
+<script>if (window.PPOJJAK_CONFIG) window.PPOJJAK_CONFIG.ADS = Object.assign({}, window.PPOJJAK_CONFIG.ADS || {}, { WEB_PREVIEW: false });</script>
+
+<script src="js/i18n.js"></script>
+<script src="js/i18n2.js"></script>
+<script src="js/profanity.js"></script>
+<script src="js/rank.js"></script>
+<script src="js/meta.js"></script>
+<script src="js/sounds.js"></script>
+<script src="js/kk-sfx.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ads.js"></script>
+<script>(function () {
+  function brk() { try { if (window.onestoreAd) window.onestoreAd.atBreak(); } catch (e) {} }
+  var A = window.Ads; if (!A) return;
+  ['onRetry', 'onAgain'].forEach(function (m) {
+    var f = A[m]; if (typeof f !== 'function' || f.__os) return;
+    var g = function () { brk(); return f.apply(this, arguments); }; g.__os = 1; A[m] = g;
+  });
+})();</script>
+
+<script src="js/billing.js"></script>
+<script src="js/legal.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/art.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

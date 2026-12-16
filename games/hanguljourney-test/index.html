@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <script>
+    // 아이패드처럼 큰 화면에서는 폰 화면을 그대로 크게 키워 꽉 차게 보이게 한다(글자·버튼이 함께 커진다).
+    (function () {
+      var side = Math.min(screen.width, screen.height);
+      if (side >= 700) {
+        document.querySelector('meta[name="viewport"]').setAttribute("content", "width=520, user-scalable=no, viewport-fit=cover");
+      }
+    })();
+  </script>
+  <title>꼬마 한글 여행</title>
+  <meta name="theme-color" content="#fff8ec">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="한글 여행">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script>
+// 원스토어 글로벌: 앱이 정해 준 게임 언어(userLanguage)가 저장돼 있으면 기기 언어 대신 그것을 쓴다.
+(function () {
+  try {
+    window.__deviceLang = navigator.language || "";
+    var l = localStorage.getItem("onestore-userLanguage");
+    if (!l) return;
+    Object.defineProperty(Navigator.prototype, "language", { configurable: true, get: function () { return l; } });
+    Object.defineProperty(Navigator.prototype, "languages", { configurable: true, get: function () { return [l]; } });
+  } catch (e) {}
+})();
+</script>
+  <script type="module" src="https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js"></script>
+  <script type="module">
+// 원스토어 앱 안에서 실행될 때 SDK와 연결한다. 일반 브라우저에서는 아무 일도 하지 않는다.
+import { createSDK } from "https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js";
+const AD_ID = "";
+const AD_GAP = 150000;
+window.onestoreAd = { atBreak() {} };
+let adOpen = false;
+let adBusy = false;
+let adQuietUntil = 0;
+function setupAds(sdk) {
+  if (!AD_ID) return;
+  try { if (!sdk.ads || !sdk.ads.isSupported("interstitial")) return; } catch (e) { return; }
+  let last = Date.now();
+  let busy = false;
+  try { sdk.ads.loadInterstitial({ placementId: AD_ID }); } catch (e) {}
+  window.onestoreAd.atBreak = () => {
+    if (busy || Date.now() - last < AD_GAP) return;
+    busy = true;
+    adBusy = true;
+    sdk.ads.showInterstitialAsync({ placementId: AD_ID }).catch(() => {}).then(() => {
+      busy = false;
+      adBusy = false;
+      adQuietUntil = Date.now() + 800;
+      last = Date.now();
+      try { sdk.ads.loadInterstitial({ placementId: AD_ID }); } catch (e) {}
+    });
+  };
+}
+// 원스토어 글로벌(SDK v1.2.0): userLanguage = 게임 화면 언어, userCountry = 판매 국가. 국내 앱·브라우저에서는 둘 다 없다.
+function applyUserLanguage(info) {
+  window.onestoreInfo = { language: info.userLanguage, country: info.userCountry, locale: info.locale };
+  try {
+    const key = "onestore-userLanguage";
+    const want = info.userLanguage || "";
+    const had = localStorage.getItem(key) || "";
+    if (want === had) return false;
+    if (want) localStorage.setItem(key, want); else localStorage.removeItem(key);
+    const prim = (s) => String(s || "").split("-")[0].toLowerCase();
+    const before = had || window.__deviceLang || "";
+    const after = want || window.__deviceLang || "";
+    if (prim(before) === prim(after) || sessionStorage.getItem("onestore-lang-reloaded")) return false;
+    sessionStorage.setItem("onestore-lang-reloaded", "1");
+    location.reload();
+    return true;
+  } catch (e) { return false; }
+}
+function startOnestore() {
+  const sdk = createSDK();
+  // 뒤로가기: 원스토어 앱은 게임이 '처리함(true)'이라고 답하지 않으면 게임을 끝낸다.
+  // 광고가 떠 있거나 막 닫힌 때는 처리한 것으로 답해 광고만 닫히게 하고, 그 밖에는 게임의 appBack(열린 창 닫기)에 맡긴다.
+  sdk.on("pause", (e) => { if (e && e.reason === "ad") adOpen = true; });
+  sdk.on("resume", () => { if (adOpen) adQuietUntil = Date.now() + 800; adOpen = false; });
+  if (typeof sdk.onBackPressed === "function") sdk.onBackPressed(() => {
+    if (adOpen || adBusy || Date.now() < adQuietUntil) return true;
+    try { return window.appBack ? window.appBack() === true : false; } catch (e) { return false; }
+  });
+  sdk.initializeAsync()
+    .then((info) => {
+      if (info && info.err) return;
+      if (applyUserLanguage(info)) return; // 언어가 바뀌면 새로고침 후 다시 시작
+      sdk.setLoadingProgress(100);
+      return sdk.startGameAsync().then(() => setupAds(sdk));
+    })
+    .catch((e) => console.warn("onestore sdk", e && (e.reason || e.message)));
+}
+// 검사 팝업에서는 load 가 늦을 수 있어 기다리지 않고 바로 연결한다.
+startOnestore();
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="audio/voices/index.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

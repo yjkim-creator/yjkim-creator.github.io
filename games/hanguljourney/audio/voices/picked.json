@@ -1,0 +1,167 @@
+{
+ "키읔": {
+  "model": "eleven_turbo_v2_5",
+  "text": "키읔",
+  "points": 4,
+  "heard": [
+   "키읔.",
+   "키읔",
+   "키읔. 키읔. 키읔.",
+   "키읔, 키읔, 키읔"
+  ]
+ },
+ "피읖": {
+  "model": "eleven_multilingual_v2",
+  "text": "피읖,",
+  "points": 2,
+  "heard": [
+   "비읍.",
+   "피업",
+   "피읖. 피읖. 피읖.",
+   "피읖, 피읖, 피읖"
+  ]
+ },
+ "쌍지읒": {
+  "model": "eleven_multilingual_v2",
+  "text": "쌍지읒",
+  "points": 3,
+  "heard": [
+   "쌍지읏.",
+   "쌍지읒 따",
+   "쌍지읏. 쌍지읏. 쌍지읏.",
+   "쌍지읒, 쌍지읒, 쌍지읒"
+  ]
+ },
+ "사": {
+  "model": "eleven_multilingual_v2",
+  "text": "사.",
+  "points": 4,
+  "heard": [
+   "4.",
+   "4",
+   "4. 4. 4.",
+   "사. 사. 사."
+  ]
+ },
+ "으": {
+  "model": "eleven_turbo_v2_5",
+  "text": "으,",
+  "points": 2,
+  "heard": [
+   "으.",
+   "우?",
+   "으, 으, 으.",
+   "우 우 우"
+  ]
+ },
+ "우": {
+  "model": "eleven_multilingual_v2",
+  "text": "우",
+  "points": 3,
+  "heard": [
+   "우.",
+   "우",
+   "우, 우, 우.",
+   "[효과음]"
+  ]
+ },
+ "스": {
+  "model": "eleven_turbo_v2_5",
+  "text": "스…",
+  "points": 3,
+  "heard": [
+   "스으.",
+   "스",
+   "스. 스. 스.",
+   "스 스 스"
+  ]
+ },
+ "쪼": {
+  "model": "eleven_turbo_v2_5",
+  "text": "쪼…",
+  "points": 2,
+  "heard": [
+   "쭈.",
+   "쪼옥",
+   "쪼, 쪼, 쪼.",
+   "쪼, 쪼, 쪼"
+  ]
+ },
+ "러": {
+  "model": "eleven_turbo_v2_5",
+  "text": "러…",
+  "points": 3,
+  "heard": [
+   "러?",
+   "로",
+   "러? 러? 러?",
+   "러. 러. 러."
+  ]
+ },
+ "미음": {
+  "model": "eleven_multilingual_v2",
+  "text": "미음",
+  "points": 4,
+  "heard": [
+   "미음?",
+   "미음",
+   "미음. 미음. 미음.",
+   "미음, 미음, 미음"
+  ]
+ },
+ "쭈": {
+  "model": "eleven_flash_v2_5",
+  "text": "쭈",
+  "points": 3,
+  "heard": [
+   "쭈.",
+   "쭈",
+   "쭈, 쭈, 쭈.",
+   "츄. 츄. 츄."
+  ]
+ },
+ "치읓": {
+  "model": "eleven_turbo_v2_5",
+  "text": "치읓,",
+  "points": 3,
+  "heard": [
+   "치읓.",
+   "치유",
+   "치읓. 치읓. 치읓.",
+   "치읓 치읓 치읓"
+  ]
+ },
+ "꼬": {
+  "model": "eleven_turbo_v2_5",
+  "text": "꼬,",
+  "points": 3,
+  "heard": [
+   "꼬?",
+   "꾸",
+   "꼬, 꼬, 꼬.",
+   "꼬, 꼬, 꼬"
+  ]
+ },
+ "지읒": {
+  "model": "eleven_v3",
+  "text": "지읒,",
+  "points": 3,
+  "heard": [
+   "지우.",
+   "지읒",
+   "지읏. 지읏. 지읏.",
+   "지읒, 지읒, 지읒"
+  ]
+ },
+ "히읗": {
+  "model": "eleven_multilingual_v2",
+  "text": "히읕…",
+  "points": 4,
+  "heard": [
+   "히읗.",
+   "히읗",
+   "히읗. 히읗. 히읗.",
+   "히읗 히읗 히읗"
+  ]
+ }
+}

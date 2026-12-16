@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>구름결 비행</title>
+<meta name="claude:search" content="가로 화면 3D 비행 게임. 휴대폰을 기울여 비행기를 조종하며 산과 바다, 구름 위를 날고 금빛 링을 통과해 시간을 늘리고 점수를 모읍니다. 실사풍 하늘과 지형, 터치 조이스틱과 키보드 조종도 지원합니다. 플라이트 게임, 틸트 컨트롤 아케이드 비행 게임.">
+<meta name="theme-color" content="#7fb3dc">
+<style>
+:root{color-scheme:dark;--ink:#fff;--soft:rgba(255,255,255,.78);--acc:#ff6b35;--acc2:#ffc94a;--glass:rgba(8,22,40,.58);--line:rgba(255,255,255,.18);
+--sl:var(--safe-area-inset-left,env(safe-area-inset-left,0px));--sr:var(--safe-area-inset-right,env(safe-area-inset-right,0px));--st:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sb:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#7fb3dc;color:var(--ink);font:16px/1.45 "Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+#stage{position:fixed;inset:0;background:linear-gradient(#3f7fc4,#a9cde6 60%,#d8e8f0)}
+#stage canvas{display:block;width:100%!important;height:100%!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.hide{display:none!important}
+.app .kbd{display:none}
+
+/* ---------- overlays ---------- */
+.ov{position:fixed;inset:0;display:flex;z-index:20;padding:calc(12px + var(--st)) calc(16px + var(--sr)) calc(12px + var(--sb)) calc(16px + var(--sl))}
+#title{background:linear-gradient(90deg,rgba(6,20,38,.82) 0%,rgba(6,20,38,.55) 38%,rgba(6,20,38,0) 66%);align-items:center}
+.tp{width:min(460px,56vw);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:clamp(6px,2.2vh,14px);padding-left:clamp(0px,3vw,40px);scrollbar-width:none}
+.tp::-webkit-scrollbar{display:none}
+h1{font:400 clamp(34px,13vh,72px)/1 "Black Han Sans","Noto Sans KR",sans-serif;margin:0;letter-spacing:.01em;text-shadow:0 4px 24px rgba(0,0,0,.35)}
+h1 span{color:var(--acc2)}
+.sub{margin:0;color:var(--soft);font-size:clamp(13px,3.6vh,17px);max-width:34em}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:0 20px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid var(--line);font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .2s}
+.btn:active{transform:scale(.96)}
+.btn.pri{background:linear-gradient(180deg,#ff8a4c,#ff5a24);border-color:transparent;font-size:clamp(17px,5vh,21px);min-height:clamp(48px,13vh,60px);padding:0 32px;box-shadow:0 8px 28px rgba(255,90,36,.45)}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--soft);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.dot{width:8px;height:8px;border-radius:50%;background:#7bd88f;flex:none}
+.dot.warn{background:var(--acc2)}
+.best{font-size:13px;color:var(--soft)}
+.best b{color:#fff;font-size:15px}
+
+.card{margin:auto;width:min(560px,100%);max-height:100%;overflow:auto;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:clamp(14px,4vh,26px) clamp(16px,3vw,28px);display:flex;flex-direction:column;gap:clamp(8px,2.4vh,14px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.card h2{margin:0;font:400 clamp(24px,8vh,36px)/1.05 "Black Han Sans","Noto Sans KR",sans-serif}
+.card p{margin:0;color:var(--soft);font-size:15px}
+.dim{background:rgba(4,14,28,.45)}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ctl div{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;color:var(--soft)}
+.ctl b{display:block;color:#fff;font-size:15px;margin-bottom:2px}
+.set{display:flex;flex-direction:column;gap:10px}
+.set label{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:15px;min-height:44px}
+.set input[type=range]{width:min(220px,40vw);accent-color:var(--acc)}
+.set select{font:inherit;font-size:16px;background:rgba(255,255,255,.12);color:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px}
+.set select option{color:#000}
+.tog{width:52px;height:30px;border-radius:999px;background:rgba(255,255,255,.2);position:relative;flex:none;transition:background .2s}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.tog[aria-pressed=true]{background:var(--acc)}
+.tog[aria-pressed=true]::after{transform:translateX(22px)}
+
+/* calibrate */
+.level{position:relative;width:clamp(110px,34vh,170px);aspect-ratio:1;border-radius:50%;margin:0 auto;border:2px solid var(--line);background:radial-gradient(circle,rgba(255,255,255,.12),rgba(255,255,255,.02) 70%)}
+.level::before,.level::after{content:"";position:absolute;background:var(--line)}
+.level::before{left:50%;top:8%;bottom:8%;width:1px}
+.level::after{top:50%;left:8%;right:8%;height:1px}
+#bubble{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--acc2);box-shadow:0 0 18px var(--acc2)}
+
+/* game over */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{background:rgba(255,255,255,.07);border-radius:14px;padding:8px 10px;text-align:center;color:var(--soft);font-size:13px}
+.stats b{display:block;color:#fff;font-size:clamp(20px,6.5vh,30px);line-height:1.15;font-weight:900}
+#newbest{color:var(--acc2);font-weight:700}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;padding:calc(10px + var(--st)) calc(14px + var(--sr)) calc(10px + var(--sb)) calc(14px + var(--sl))}
+.hp{position:absolute;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+#hScore{left:calc(14px + var(--sl));top:calc(10px + var(--st))}
+#hScore b{display:block;font-size:clamp(22px,7vh,34px);font-weight:900;line-height:1}
+#hScore span{font-size:13px;color:var(--soft)}
+#hCombo{color:var(--acc2);font-weight:900;font-size:15px}
+#hTime{left:50%;top:calc(8px + var(--st));transform:translateX(-50%);text-align:center}
+#hTime b{display:block;font-size:clamp(28px,10vh,48px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#hTime span{font-size:12px;color:var(--soft)}
+#hTime.low b{color:#ff5a4a;animation:pulse .6s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+#hTop{right:calc(14px + var(--sr));top:calc(10px + var(--st));display:flex;gap:8px;pointer-events:auto}
+.ib{width:44px;height:44px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--line);display:grid;place-items:center}
+.ib svg{width:22px;height:22px;fill:#fff}
+#hGauge{left:calc(14px + var(--sl));bottom:calc(10px + var(--sb));display:flex;gap:16px;font-size:12px;color:var(--soft)}
+#hGauge b{display:block;font-size:clamp(16px,5vh,22px);color:#fff;font-variant-numeric:tabular-nums;font-weight:700}
+#hBoost{right:calc(14px + var(--sr));bottom:calc(10px + var(--sb));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:auto}
+#boostBtn{width:clamp(64px,22vh,92px);aspect-ratio:1;border-radius:50%;background:rgba(255,107,53,.28);border:2px solid rgba(255,140,90,.8);font-weight:900;font-size:14px;display:grid;place-items:center;touch-action:none}
+#boostBtn.on{background:rgba(255,107,53,.65)}
+#rollBtn{width:clamp(48px,15vh,64px);aspect-ratio:1;border-radius:50%;background:rgba(255,95,200,.22);border:2px solid rgba(255,150,225,.8);font-weight:900;font-size:13px;display:grid;place-items:center;touch-action:none;margin-bottom:2px}
+#rollBtn.on{background:rgba(255,95,200,.6)}
+#rollBtn.cd{opacity:.45}
+.bar{width:clamp(64px,22vh,92px);height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));transform-origin:left}
+#hMsg{left:50%;top:30%;transform:translate(-50%,-50%);font:400 clamp(26px,9vh,44px)/1.1 "Black Han Sans","Noto Sans KR",sans-serif;white-space:nowrap;opacity:0;transition:opacity .25s}
+#hMsg.show{opacity:1}
+#hWarn{left:50%;top:44%;transform:translateX(-50%);font-weight:900;color:#ff5a4a;font-size:clamp(15px,5vh,22px);letter-spacing:.02em;opacity:0}
+#hWarn.show{opacity:1;animation:pulse .35s infinite alternate}
+#marker{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+#marker .ring{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:3px solid var(--acc2);border-radius:50%;box-shadow:0 0 12px rgba(255,201,74,.8)}
+#marker .arr{position:absolute;width:0;height:0;margin:-14px 0 0 -10px;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:28px solid var(--acc2);filter:drop-shadow(0 0 6px rgba(255,201,74,.9))}
+#marker .d{position:absolute;transform:translate(-50%,26px);font-size:12px;font-weight:700;white-space:nowrap}
+#joy{position:fixed;z-index:11;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);pointer-events:none}
+#joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.55)}
+#touchHint{left:22%;bottom:30%;transform:translateX(-50%);font-size:14px;color:var(--soft);text-align:center;transition:opacity .6s}
+#rotate{position:fixed;inset:0;z-index:50;background:#0b2340;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}
+#rotate svg{width:84px;height:84px;fill:none;stroke:#fff;stroke-width:3;animation:rot 2s ease-in-out infinite}
+@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait){#rotate{display:flex}}
+@media (max-height:420px){.ctl div{padding:6px 10px;font-size:13px}.card p{font-size:14px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- v2: modes, hangar, achievements, juice ---------- */
+.stars{color:var(--acc2);font-weight:900}
+.cur{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.cur i{font-style:normal;color:var(--acc2)}
+.wide{width:min(760px,100%)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{text-align:left;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px;min-height:clamp(96px,30vh,150px)}
+.tile b{font-size:clamp(16px,4.6vh,20px)}
+.tile span{font-size:13px;color:var(--soft)}
+.tile em{font-style:normal;margin-top:auto;font-size:13px;color:var(--acc2);font-weight:700}
+.tile:active{transform:scale(.97)}
+.regs{display:flex;gap:6px;flex-wrap:wrap}
+.reg{font-size:13px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--line);min-height:34px}
+.reg[aria-pressed=true]{background:var(--acc);border-color:transparent}
+.reg:disabled{opacity:.4}
+.sgrid{display:grid;grid-template-columns:minmax(0,7em) repeat(3,minmax(0,1fr));gap:8px;align-items:center}
+.sgrid .rn{font-size:13px;color:var(--soft);font-weight:700}
+.sbtn{min-height:52px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:14px;line-height:1.2}
+.sbtn small{font-size:12px;color:var(--acc2);letter-spacing:.08em}
+.sbtn:disabled{opacity:.35}
+.sbtn.next{border-color:var(--acc2);box-shadow:0 0 0 1px var(--acc2) inset}
+#hangar{background:linear-gradient(90deg,rgba(6,20,38,.88) 0%,rgba(6,20,38,.6) 45%,rgba(6,20,38,0) 70%);align-items:center}
+.hp2{width:min(440px,58vw);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.pl.sel{border-color:var(--acc2);background:rgba(255,201,74,.12)}
+.pl b{font-size:16px}
+.pl p{grid-column:1/-1;margin:0;font-size:12px;color:var(--soft)}
+.pl .btn{min-height:38px;padding:0 14px;font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{min-height:36px;padding:0 12px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:#fff;font-size:13px;font-weight:700}
+.tabs button[aria-pressed=true]{background:var(--acc2);color:#1a1408;border-color:var(--acc2)}
+.sw{display:inline-block;width:22px;height:22px;border-radius:6px;vertical-align:middle;margin-right:8px;border:1px solid rgba(255,255,255,.4)}
+.lv{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
+.lv i{width:10px;height:6px;border-radius:2px;background:rgba(255,255,255,.2)}
+.lv i.on{background:var(--acc2)}
+.deal{border:1px solid rgba(255,201,74,.7);background:linear-gradient(90deg,rgba(255,201,74,.18),rgba(255,107,53,.12));border-radius:14px;padding:8px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px}
+.deal p{grid-column:1/-1;margin:0;font-size:12px;color:var(--soft)}
+.deal s{color:var(--soft)}
+.pl .tog{flex:none}
+.st{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:11px;color:var(--soft)}
+.st i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.18);margin-top:2px;overflow:hidden}
+.st i u{display:block;height:100%;background:var(--acc2)}
+.achs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ach{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--soft);display:flex;flex-direction:column;gap:2px}
+.ach b{color:#fff;font-size:14px}
+.ach.done{border-color:rgba(255,201,74,.6);background:rgba(255,201,74,.1)}
+.ach.done b::before{content:"✓ ";color:var(--acc2)}
+.ach i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:3px}
+.ach i u{display:block;height:100%;background:var(--acc2)}
+#oStars{font-size:clamp(30px,10vh,46px);letter-spacing:.12em;text-align:center;line-height:1}
+#oStars s{text-decoration:none;color:rgba(255,255,255,.22)}
+#oGain{color:var(--acc2);font-weight:700}
+#hStars{left:calc(14px + var(--sl));top:calc(66px + var(--st));font-weight:700;font-size:14px;color:var(--acc2)}
+#hProg{left:50%;top:calc(8px + var(--st));transform:translate(-50%,clamp(52px,15vh,66px));font-size:12px;color:var(--soft)}
+#hSkim{left:50%;bottom:calc(18px + var(--sb));transform:translateX(-50%);font-weight:900;font-size:clamp(14px,4.6vh,19px);color:#9fffc8;opacity:0;transition:opacity .2s;white-space:nowrap}
+#hSkim.show{opacity:1}
+#hFever{left:50%;top:22%;transform:translateX(-50%);font:400 clamp(20px,7vh,32px)/1 "Black Han Sans","Noto Sans KR",sans-serif;color:var(--acc2);opacity:0}
+#hFever.show{opacity:1;animation:pulse .3s infinite alternate}
+#hPow{left:calc(14px + var(--sl));top:calc(92px + var(--st));display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700}
+#hPow i{font-style:normal;padding:3px 9px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid currentColor;white-space:nowrap}
+#hBird{left:50%;top:calc(8px + var(--st));transform:translate(-50%,clamp(70px,21vh,90px));font-size:13px;font-weight:900;color:#ffd34a;white-space:nowrap;opacity:0;transition:opacity .2s}
+#hBird.show{opacity:1}
+#bmark{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;display:none}
+#bmark .dot{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#ffd34a;box-shadow:0 0 14px #ffd34a}
+#bmark .arr{position:absolute;width:0;height:0;margin:-11px 0 0 -8px;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:22px solid #ffd34a;filter:drop-shadow(0 0 6px #ffd34a)}
+#hPop{right:calc(24% + var(--sr));top:40%;font:400 clamp(22px,8vh,38px)/1 "Black Han Sans","Noto Sans KR",sans-serif;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.5);opacity:0}
+#hPop.go{animation:pop .7s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1.25)}35%{transform:scale(1)}100%{opacity:0;transform:translateY(-24px)}}
+#toast{position:fixed;z-index:30;left:50%;top:calc(10px + var(--st));transform:translate(-50%,-140%);transition:transform .35s,opacity .35s;opacity:0;background:rgba(20,30,50,.9);border:1px solid rgba(255,201,74,.7);border-radius:14px;padding:8px 16px;font-size:14px;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#toast.show{transform:translate(-50%,0);opacity:1}
+#toast b{color:var(--acc2)}
+#fx{position:fixed;inset:0;z-index:5;pointer-events:none}
+#speed{position:absolute;inset:-20%;opacity:0;background:repeating-conic-gradient(from 3deg at 50% 50%,rgba(255,255,255,0) 0deg 4deg,rgba(255,255,255,.55) 4.3deg 4.6deg,rgba(255,255,255,0) 4.9deg 9deg);
+-webkit-mask:radial-gradient(circle at 50% 50%,transparent 0 30%,#000 62%);mask:radial-gradient(circle at 50% 50%,transparent 0 30%,#000 62%);animation:spin 0.45s steps(6) infinite}
+@keyframes spin{to{transform:rotate(9deg)}}
+#vig{position:absolute;inset:0;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 18vh rgba(255,190,40,.75)}
+#storm{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 45%,rgba(30,36,52,.15),rgba(18,22,34,.75));transition:opacity .4s}
+#bolt{position:absolute;inset:0;background:#eef3ff;opacity:0}
+#hit{position:absolute;inset:0;opacity:0;box-shadow:inset 0 0 14vh rgba(255,255,255,.9)}
+@media (max-height:420px){.tile{min-height:88px;padding:9px}.sbtn{min-height:44px}.achs{gap:6px}.ach{padding:6px 8px}}
+</style>
+<link rel="stylesheet" href="fonts/fonts.css">
+  <script>
+// 원스토어 글로벌: 앱이 정해 준 게임 언어(userLanguage)가 저장돼 있으면 기기 언어 대신 그것을 쓴다.
+(function () {
+  try {
+    window.__deviceLang = navigator.language || "";
+    var l = localStorage.getItem("onestore-userLanguage");
+    if (!l) return;
+    Object.defineProperty(Navigator.prototype, "language", { configurable: true, get: function () { return l; } });
+    Object.defineProperty(Navigator.prototype, "languages", { configurable: true, get: function () { return [l]; } });
+  } catch (e) {}
+})();
+</script>
+  <script type="module" src="https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js"></script>
+  <script type="module">
+// 원스토어 앱 안에서 실행될 때 SDK와 연결한다. 일반 브라우저에서는 아무 일도 하지 않는다.
+import { createSDK } from "https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js";
+const AD_ID = "";
+const AD_GAP = 150000;
+window.onestoreAd = { atBreak() {} };
+let adOpen = false;
+let adBusy = false;
+let adQuietUntil = 0;
+function setupAds(sdk) {
+  if (!AD_ID) return;
+  try { if (!sdk.ads || !sdk.ads.isSupported("interstitial")) return; } catch (e) { return; }
+  let last = Date.now();
+  let busy = false;
+  try { sdk.ads.loadInterstitial({ placementId: AD_ID }); } catch (e) {}
+  window.onestoreAd.atBreak = () => {
+    if (busy || Date.now() - last < AD_GAP) return;
+    busy = true;
+    adBusy = true;
+    sdk.ads.showInterstitialAsync({ placementId: AD_ID }).catch(() => {}).then(() => {
+      busy = false;
+      adBusy = false;
+      adQuietUntil = Date.now() + 800;
+      last = Date.now();
+      try { sdk.ads.loadInterstitial({ placementId: AD_ID }); } catch (e) {}
+    });
+  };
+}
+// 원스토어 글로벌(SDK v1.2.0): userLanguage = 게임 화면 언어, userCountry = 판매 국가. 국내 앱·브라우저에서는 둘 다 없다.
+function applyUserLanguage(info) {
+  window.onestoreInfo = { language: info.userLanguage, country: info.userCountry, locale: info.locale };
+  try {
+    const key = "onestore-userLanguage";
+    const want = info.userLanguage || "";
+    const had = localStorage.getItem(key) || "";
+    if (want === had) return false;
+    if (want) localStorage.setItem(key, want); else localStorage.removeItem(key);
+    const prim = (s) => String(s || "").split("-")[0].toLowerCase();
+    const before = had || window.__deviceLang || "";
+    const after = want || window.__deviceLang || "";
+    if (prim(before) === prim(after) || sessionStorage.getItem("onestore-lang-reloaded")) return false;
+    sessionStorage.setItem("onestore-lang-reloaded", "1");
+    location.reload();
+    return true;
+  } catch (e) { return false; }
+}
+function startOnestore() {
+  const sdk = createSDK();
+  // 뒤로가기: 원스토어 앱은 게임이 '처리함(true)'이라고 답하지 않으면 게임을 끝낸다.
+  // 광고가 떠 있거나 막 닫힌 때는 처리한 것으로 답해 광고만 닫히게 하고, 그 밖에는 게임의 appBack(열린 창 닫기)에 맡긴다.
+  sdk.on("pause", (e) => { if (e && e.reason === "ad") adOpen = true; });
+  sdk.on("resume", () => { if (adOpen) adQuietUntil = Date.now() + 800; adOpen = false; });
+  if (typeof sdk.onBackPressed === "function") sdk.onBackPressed(() => {
+    if (adOpen || adBusy || Date.now() < adQuietUntil) return true;
+    try { return window.appBack ? window.appBack() === true : false; } catch (e) { return false; }
+  });
+  sdk.initializeAsync()
+    .then((info) => {
+      if (info && info.err) return;
+      if (applyUserLanguage(info)) return; // 언어가 바뀌면 새로고침 후 다시 시작
+      sdk.setLoadingProgress(100);
+      return sdk.startGameAsync().then(() => setupAds(sdk));
+    })
+    .catch((e) => console.warn("onestore sdk", e && (e.reason || e.message)));
+}
+// 검사 팝업에서는 load 가 늦을 수 있어 기다리지 않고 바로 연결한다.
+startOnestore();
+  </script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="fx"><div id="speed"></div><div id="storm"></div><div id="vig"></div><div id="hit"></div><div id="bolt"></div></div>
+<div id="toast"></div>
+
+<div id="hud" class="hide">
+  <div class="hp" id="hScore"><b id="score">0</b><span>점</span> <span id="hCombo"></span></div>
+  <div class="hp" id="hTime"><b id="time">45</b><span id="lvl">레벨 1</span></div>
+  <div class="hp" id="hProg"></div>
+  <div class="hp" id="hStars">★ <span id="runStars">0</span></div>
+  <div class="hp" id="hSkim"></div>
+  <div class="hp" id="hFever">피버 타임!</div>
+  <div class="hp" id="hPow"></div>
+  <div class="hp" id="hBird"></div>
+  <div class="hp" id="hPop"></div>
+  <div class="hp" id="hTop">
+    <button class="ib" id="pauseBtn" aria-label="일시정지"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+  </div>
+  <div class="hp" id="hGauge"><div><b id="spd">0</b>km/h</div><div><b id="alt">0</b>고도 m</div><div><b id="rings">0</b>링</div></div>
+  <div class="hp" id="hBoost"><button id="rollBtn" aria-label="롤">롤</button><button id="boostBtn" aria-label="부스터">부스터</button><div class="bar"><i id="boostBar"></i></div></div>
+  <div class="hp" id="hMsg"></div>
+  <div class="hp" id="hWarn">지면 주의</div>
+  <div class="hp" id="touchHint">왼쪽 화면을 누른 채 끌어서 조종</div>
+  <div id="marker"><div class="ring"></div><div class="arr hide"></div><div class="d"></div></div>
+  <div id="bmark"><div class="dot"></div><div class="arr hide"></div></div>
+</div>
+<div id="joy" class="hide"><i></i></div>
+
+<div class="ov" id="title">
+  <div class="tp">
+    <h1>구름결 <span>비행</span></h1>
+    <p class="sub">폰을 핸들처럼 기울여 하늘을 나세요. 링을 꿰고, 별 조각을 줍고, 산 사이를 아슬아슬하게 스쳐 지나가세요.</p>
+    <div class="row"><button class="btn pri" id="startBtn">비행 시작</button><span class="cur">별 조각 <i>★</i><b id="curTitle">0</b></span></div>
+    <div class="row"><button class="btn" id="hangarBtn">상점</button><button class="btn" id="achBtn">업적 <span id="achCount"></span></button><button class="btn" id="howBtn">조종 방법</button><button class="btn" id="setBtn">설정</button></div>
+    <div class="row"><span class="chip"><i class="dot warn" id="ctlDot"></i><span id="ctlText">조종 방식 확인 중…</span></span></div>
+    <div class="best">무한 비행 최고 <b id="bestTitle">0</b>점</div>
+  </div>
+</div>
+
+
+<div class="ov dim hide" id="modes">
+  <div class="card wide">
+    <h2>어디로 날까요?</h2>
+    <div class="tiles">
+      <button class="tile" id="mStage"><b>스테이지</b><span>정해진 코스를 빠르게 완주하고 별 3개를 노려요</span><em id="mStageInfo"></em></button>
+      <button class="tile" id="mEndless"><b>무한 비행</b><span>링으로 시간을 늘리며 최고 점수에 도전해요</span><em id="mEndlessInfo"></em></button>
+      <button class="tile" id="mDaily"><b>오늘의 비행</b><span>하루 한 코스, 모두 같은 코스예요</span><em id="mDailyInfo"></em></button>
+    </div>
+    <div><p style="margin-bottom:6px">무한 비행 지역</p><div class="regs" id="regChips"></div></div>
+    <div class="row"><button class="btn" data-close>뒤로</button></div>
+  </div>
+</div>
+
+<div class="ov dim hide" id="stages">
+  <div class="card wide">
+    <h2>스테이지</h2>
+    <p>목표 시간 안에 완주하면 별 3개. 링을 놓치면 3초가 더해져요. 세 번째 스테이지를 깨면 다음 지역이 열려요.</p>
+    <div class="sgrid" id="sgrid"></div>
+    <div class="row"><button class="btn" id="stBack">뒤로</button></div>
+  </div>
+</div>
+
+<div class="ov hide" id="hangar">
+  <div class="hp2">
+    <h2 style="margin:0;font:400 clamp(24px,8vh,36px)/1.05 'Black Han Sans','Noto Sans KR',sans-serif">상점 <span class="cur" style="font:700 16px 'Noto Sans KR',sans-serif">★ <b id="curHangar">0</b></span></h2>
+    <div id="deal" class="deal"></div>
+    <div class="tabs" id="shopTabs"><button data-tab="planes" aria-pressed="true">비행기</button><button data-tab="paint" aria-pressed="false">도색</button><button data-tab="trail" aria-pressed="false">비행운</button><button data-tab="up" aria-pressed="false">업그레이드</button><button data-tab="items" aria-pressed="false">아이템</button><button data-tab="stars" aria-pressed="false">별 조각</button></div>
+    <div id="plList" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div id="shopList" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="row"><button class="btn pri" data-close>완료</button></div>
+  </div>
+</div>
+
+<div class="ov dim hide" id="achv">
+  <div class="card wide">
+    <h2>업적 <span class="stars" id="achSum" style="font-size:.6em"></span></h2>
+    <div class="achs" id="achList"></div>
+    <div class="row"><button class="btn pri" data-close>닫기</button></div>
+  </div>
+</div>
+
+<div class="ov dim hide" id="how">
+  <div class="card">
+    <h2>조종 방법</h2>
+    <div class="ctl">
+      <div><b>좌우로 기울이기</b>핸들 돌리듯 기울이면 그쪽으로 선회해요</div>
+      <div><b>앞뒤로 기울이기</b>윗부분을 앞으로 숙이면 하강, 당기면 상승</div>
+      <div><b>터치</b>왼쪽 화면을 누르고 끌면 조이스틱이 돼요</div>
+      <div><b>부스터</b>오른쪽 아래 버튼. 링을 지나면 다시 차요</div>
+      <div><b>롤</b>부스터 위 버튼<span class="kbd">(키보드 Q·E)</span>. 옆으로 휙 돌며 피해요. 롤 하면서 링을 지나면 보너스</div>
+    </div>
+    <p>링 정중앙은 퍼펙트, 파란 링은 순간 가속. 12연속이면 피버 타임(점수 2배·부스터 무한). 땅 가까이 낮게 날거나 열기구를 스치면 아슬아슬 보너스. 열기구에 부딪히면 추락, 먹구름 속은 흔들려요. 분홍 링 묶음(러시)을 다 지나면 큰 보너스. 빛나는 구슬은 방패·자석·점수 2배. 황금 새가 나타나면 쫓아가 잡으세요. <span class="kbd">키보드는 방향키와 스페이스바.</span></p>
+    <div class="row"><button class="btn pri" data-close>알겠어요</button></div>
+  </div>
+</div>
+
+<div class="ov dim hide" id="settings">
+  <div class="card">
+    <h2>설정</h2>
+    <div class="set">
+      <label>기울기 감도 <input type="range" id="sens" min="0.6" max="1.8" step="0.1"></label>
+      <label>상승·하강 반대로 <button class="tog" id="invert" aria-pressed="false" aria-label="상승 하강 반대로"></button></label>
+      <label>소리 <button class="tog" id="sound" aria-pressed="true" aria-label="소리"></button></label>
+      <label id="privRow" class="hide">광고 개인정보 <button class="btn" id="privBtn" style="padding:6px 12px">개인정보 선택</button></label>
+      <label>그래픽 <select id="quality"><option value="auto">자동</option><option value="high">높음</option><option value="low">낮음(빠름)</option></select></label>
+    </div>
+    <div class="row"><button class="btn pri" data-close>저장</button></div>
+  </div>
+</div>
+
+<div class="ov dim hide" id="calib">
+  <div class="card">
+    <h2>영점 맞추기</h2>
+    <p>게임할 때처럼 편하게 폰을 쥐고, 그 자세에서 버튼을 누르세요. 이 자세가 똑바로 나는 기준이 돼요.</p>
+    <div class="level"><div id="bubble"></div></div>
+    <div class="row"><button class="btn pri" id="calibGo">이 자세로 출발</button></div>
+  </div>
+</div>
+
+<div class="ov dim hide" id="paused">
+  <div class="card">
+    <h2>일시정지</h2>
+    <div class="row"><button class="btn pri" id="resumeBtn">계속하기</button><button class="btn" id="recalBtn">영점 다시 맞추기</button><button class="btn" id="quitBtn">처음으로</button></div>
+  </div>
+</div>
+
+<div class="ov dim hide" id="over">
+  <div class="card">
+    <h2 id="overTitle">비행 종료</h2>
+    <div id="oStars" class="hide"></div>
+    <p id="overWhy"></p>
+    <div class="stats"><div><b id="oScore">0</b><span id="oL1">점수</span></div><div><b id="oRings">0</b><span id="oL2">통과한 링</span></div><div><b id="oBest">0</b><span id="oL3">최고 기록</span></div></div>
+    <p id="newbest" class="hide">새 최고 기록이에요!</p>
+    <p id="oGain"></p>
+    <div class="row"><button class="btn pri hide" id="nextBtn">다음 스테이지</button><button class="btn pri" id="againBtn">다시 날기</button><button class="btn hide" id="reviveBtn">광고 보고 이어서 날기</button><button class="btn hide" id="doubleBtn">광고 보고 별 조각 2배</button><button class="btn" id="homeBtn">처음으로</button></div>
+  </div>
+</div>
+
+<div id="rotate"><svg viewBox="0 0 64 64"><rect x="18" y="6" width="28" height="52" rx="5"/><circle cx="32" cy="51" r="2"/></svg><b>폰을 가로로 돌려주세요</b><span style="color:rgba(255,255,255,.7)">가로 화면에서 플레이하는 게임이에요</span></div>
+
+<script src="sounds.js"></script>
+<script src="kk-sfx.js"></script>
+<script src="duet-app.js"></script>
+<script src="live.js" data-game="tiltflight"></script>
+<script>window.DUET_ADS={"testing": false, "ids": {"android": {"interstitial": "ca-app-pub-8019830922029104/1544754483", "rewarded": "ca-app-pub-8019830922029104/5208667324"}, "ios": {"interstitial": "ca-app-pub-8019830922029104/3764237069", "rewarded": "ca-app-pub-8019830922029104/5508709367"}}};</script>
+<script src="duet-ads.js"></script>
+<script src="three.min.js"></script>
+<script>
+{
+'use strict';
+const HEADLESS = !!window.__HEADLESS;          // logic-only test mode (no WebGL)
+const GLCTX = window.__GL_CONTEXT || null;     // render test mode (external WebGL context)
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('cg_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('cg_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const settings = Object.assign({ sens: 1, invert: false, sound: true, quality: 'auto' }, store.get('settings', {}));
+let best = store.get('best', 0) | 0;
+
+/* =================== content tables =================== */
+const REGIONS = [
+  { id: 'isle', name: '푸른 섬', ox: 0, oz: 0, bias: 0, mtn: 1, mesa: 0, kind: 0,
+    zen: 0x2f6fb8, hor: 0xc9dcea, sun: [-0.55, 0.42, -0.72], sunC: 0xfff0d8, sunI: 1.05, hemiS: 0xcfe2ff, hemiG: 0x5b4b36, hemiI: 0.62,
+    sea: 0x1f5f7d, spec: 0x7f98ab, fog: [650, 3100], lit: [1, 0.99, 0.97], shade: [0.66, 0.71, 0.78], glow: [1, 0.86, 0.62], bg: 'linear-gradient(#3f7fc4,#a9cde6 60%,#d8e8f0)' },
+  { id: 'canyon', name: '붉은 협곡', ox: 12000, oz: 7000, bias: 0.13, mtn: 0.55, mesa: 70, kind: 1,
+    zen: 0x3a74b4, hor: 0xe8d4b6, sun: [0.5, 0.55, -0.6], sunC: 0xffe4bc, sunI: 1.15, hemiS: 0xeadcc6, hemiG: 0x6a3a22, hemiI: 0.6,
+    sea: 0x2a6a6a, spec: 0x8a9a90, fog: [700, 3200], lit: [1, 0.97, 0.92], shade: [0.76, 0.68, 0.62], glow: [1, 0.85, 0.6], bg: 'linear-gradient(#4a80bf,#d9c3a2 60%,#eadac0)' },
+  { id: 'snow', name: '설산 고원', ox: -9000, oz: 15000, bias: 0.05, mtn: 1.22, mesa: 0, kind: 2,
+    zen: 0x3a68a6, hor: 0xdbe5ee, sun: [-0.3, 0.33, -0.85], sunC: 0xf3f6ff, sunI: 1.0, hemiS: 0xe2edff, hemiG: 0x4a5560, hemiI: 0.72,
+    sea: 0x1c3f55, spec: 0x9fb4c8, fog: [520, 2800], lit: [1, 1, 1], shade: [0.7, 0.74, 0.8], glow: [0.95, 0.95, 1], bg: 'linear-gradient(#4672ad,#c3d3e2 60%,#e6edf3)' },
+  { id: 'dusk', name: '노을 군도', ox: 23000, oz: -11000, bias: -0.03, mtn: 0.92, mesa: 0, kind: 3,
+    zen: 0x2b3170, hor: 0xf0a46c, sun: [0.12, 0.1, -1], sunC: 0xffb070, sunI: 1.2, hemiS: 0xffc8a0, hemiG: 0x3a2a40, hemiI: 0.55,
+    sea: 0x2a3552, spec: 0xffa868, fog: [600, 3000], lit: [1, 0.8, 0.62], shade: [0.52, 0.44, 0.55], glow: [1, 0.6, 0.3], bg: 'linear-gradient(#2b3170,#c97a62 60%,#f0a46c)' }
+];
+const PLANES = [
+  { id: 'swallow', name: '제비', cost: 0, spd: 1, turn: 1, boost: 1, desc: '균형 잡힌 기본 프로펠러기' },
+  { id: 'gull', name: '갈매기', cost: 40, spd: 0.93, turn: 1.3, boost: 0.9, ringT: 0.5, desc: '날렵하게 돌고, 링마다 비행 시간 0.5초 더' },
+  { id: 'firefly', name: '반딧불', cost: 100, spd: 1.05, turn: 1.1, boost: 1.5, magnet: 2.2, desc: '부스터가 오래가고 별 조각을 끌어당겨요' },
+  { id: 'falcon', name: '매', cost: 200, spd: 1.22, turn: 0.92, boost: 1.2, scoreMul: 1.2, desc: '빠른 제트기, 점수 20% 더' },
+  { id: 'bolt', model: 'falcon', name: '번개', cost: 350, spd: 1.27, turn: 1.0, boost: 1.3, scoreMul: 1.25, paint: [0xf2c21b, 0x1b1d22], desc: '가장 빠른 노란 제트기, 점수 25% 더' },
+  { id: 'phoenix', model: 'gull', name: '불사조', cost: 600, spd: 1.12, turn: 1.25, boost: 1.4, scoreMul: 1.3, ringT: 0.3, startShield: true, paint: [0xd8331f, 0xffc23d],
+    desc: '매 판 방패를 두르고 출발, 점수 30% 더' }
+];
+const PAINTS = [
+  { id: 'base', name: '기본 색', cost: 0 },
+  { id: 'snow', name: '눈꽃', cost: 30, c: [0xf7fbff, 0x6cb8f0] },
+  { id: 'mint', name: '민트', cost: 40, c: [0x9ff0d0, 0xf7f7f2] },
+  { id: 'night', name: '한밤', cost: 40, c: [0x1e2a44, 0xc9d2de] },
+  { id: 'sunset', name: '노을', cost: 60, c: [0xff8a3d, 0x6a3fa8] },
+  { id: 'carbon', name: '카본', cost: 90, c: [0x2b2e33, 0xe8352a] },
+  { id: 'royal', name: '로열', cost: 110, c: [0x5a2ea6, 0xf2c94c] },
+  { id: 'gold', name: '황금', cost: 180, c: [0xf0c23a, 0xfff6dd] }
+];
+const TRAILS = [
+  { id: 'white', name: '흰 구름', cost: 0, c: 0xffffff },
+  { id: 'neon', name: '네온', cost: 60, c: 0x39f3ff },
+  { id: 'fire', name: '불꽃', cost: 60, c: 0xff6a2a },
+  { id: 'sakura', name: '벚꽃', cost: 60, c: 0xff9be0 },
+  { id: 'gold', name: '황금', cost: 120, c: 0xffd25a },
+  { id: 'rainbow', name: '무지개', cost: 200, c: -1 }
+];
+const UP_COST = [25, 50, 90, 150, 240];
+const UPGRADES = [
+  { id: 'engine', name: '엔진', desc: '최고 속도 +2%씩' },
+  { id: 'wing', name: '날개', desc: '선회 +5%씩' },
+  { id: 'tank', name: '부스터 탱크', desc: '부스터가 10%씩 오래가요' },
+  { id: 'magnet', name: '자석', desc: '별 조각을 끌어오는 거리 +20%씩' },
+  { id: 'fuel', name: '연료', desc: '무한·오늘의 비행 시작 시간 +3초씩' }
+];
+const ITEMS = [
+  { id: 'shield', name: '출발 방패', cost: 20, desc: '방패를 두르고 출발 (추락 1번 막기)' },
+  { id: 'magnet', name: '출발 자석', cost: 12, desc: '처음 20초 동안 별 조각 자석' },
+  { id: 'x2', name: '출발 점수 2배', cost: 25, desc: '처음 15초 동안 점수 2배' },
+  { id: 'rocket', name: '로켓 출발', cost: 10, desc: '출발하자마자 3초 순간 가속' }
+];
+// real-money packs: placeholders only. Nothing is charged here; the Android app's AndroidBilling bridge is where Google Play Billing goes.
+const PACKS = [
+  { sku: 'stars_300', name: '별 조각 300', stars: 300 },
+  { sku: 'stars_800', name: '별 조각 800', stars: 800 },
+  { sku: 'stars_2000', name: '별 조각 2,000', stars: 2000 },
+  { sku: 'no_ads', name: '광고 제거', stars: 0 }
+];
+const STAGE_N = [10, 14, 18];
+const prog = (() => {
+  const d = { stars: 0, stage: {}, unlocked: 1, plane: 'swallow', owned: ['swallow'], ach: {}, region: 0, daily: { date: '', best: 0 },
+    paint: 'base', paints: ['base'], trail: 'white', trails: ['white'], up: { engine: 0, wing: 0, tank: 0, magnet: 0, fuel: 0 },
+    items: { shield: 0, magnet: 0, x2: 0, rocket: 0 }, autoUse: { shield: true, magnet: true, x2: true, rocket: true }, adDay: { date: '', n: 0 }, noAds: false, deal: { date: '', bought: false },
+    S: { rings: 0, perfects: 0, picked: 0, near: 0, storms: 0, fevers: 0, bestScore: 0, skimBest: 0, topSpeed: 0, dailies: 0, runs: 0, rolls: 0, rushes: 0, birds: 0, shields: 0, powers: 0 } };
+  const s = store.get('prog', {}) || {};
+  const o = Object.assign({}, d, s);
+  o.S = Object.assign({}, d.S, s.S || {}); o.daily = Object.assign({}, d.daily, s.daily || {});
+  o.stage = Object.assign({}, s.stage || {}); o.ach = Object.assign({}, s.ach || {});
+  for (const k of ['up', 'items', 'autoUse', 'adDay', 'deal']) o[k] = Object.assign({}, d[k], s[k] || {});
+  for (const k in o.up) o.up[k] = clamp(o.up[k] | 0, 0, 5);
+  for (const k in o.items) o.items[k] = Math.max(0, o.items[k] | 0);
+  if (!Array.isArray(o.paints)) o.paints = ['base']; if (o.paints.indexOf('base') < 0) o.paints.unshift('base');
+  if (!Array.isArray(o.trails)) o.trails = ['white']; if (o.trails.indexOf('white') < 0) o.trails.unshift('white');
+  if (o.paints.indexOf(o.paint) < 0) o.paint = 'base';
+  if (o.trails.indexOf(o.trail) < 0) o.trail = 'white';
+  if (!Array.isArray(o.owned)) o.owned = ['swallow'];
+  if (o.owned.indexOf('swallow') < 0) o.owned.unshift('swallow');
+  if (!PLANES.some(p => p.id === o.plane) || o.owned.indexOf(o.plane) < 0) o.plane = 'swallow';
+  o.S.bestScore = Math.max(o.S.bestScore | 0, best);  // carry over the score from the first version
+  o.stars = Math.max(0, o.stars | 0); o.unlocked = clamp(o.unlocked | 0, 1, 12); o.region = clamp(o.region | 0, 0, 3);
+  return o;
+})();
+function saveProg() { store.set('prog', prog); }
+const clearedCount = () => Object.keys(prog.stage).filter(k => prog.stage[k].stars > 0).length;
+const threeStarCount = () => Object.keys(prog.stage).filter(k => prog.stage[k].stars >= 3).length;
+const regionOpen = r => r === 0 || prog.unlocked > r * 3;
+const ACH = [
+  { id: 'ring1', name: '첫 링', desc: '링 1개 통과', goal: 1, val: () => prog.S.rings, rew: 5 },
+  { id: 'ring100', name: '링 수집가', desc: '링 누적 100개', goal: 100, val: () => prog.S.rings, rew: 20 },
+  { id: 'ring500', name: '링 장인', desc: '링 누적 500개', goal: 500, val: () => prog.S.rings, rew: 50 },
+  { id: 'perf20', name: '정중앙', desc: '퍼펙트 누적 20번', goal: 20, val: () => prog.S.perfects, rew: 15 },
+  { id: 'fever', name: '피버!', desc: '12연속 링으로 피버 타임', goal: 1, val: () => prog.S.fevers, rew: 15 },
+  { id: 'score10k', name: '1만 점', desc: '한 판 10,000점', goal: 10000, val: () => prog.S.bestScore, rew: 20 },
+  { id: 'score30k', name: '3만 점', desc: '한 판 30,000점', goal: 30000, val: () => prog.S.bestScore, rew: 40 },
+  { id: 'pick100', name: '별 줍기', desc: '별 조각 누적 100개', goal: 100, val: () => prog.S.picked, rew: 20 },
+  { id: 'near20', name: '간 큰 비행', desc: '열기구 아슬아슬 20번', goal: 20, val: () => prog.S.near, rew: 20 },
+  { id: 'skim', name: '초저공', desc: '쉬지 않고 저공 비행 6초', goal: 6, val: () => prog.S.skimBest, rew: 15 },
+  { id: 'storm', name: '폭풍 돌파', desc: '먹구름 통과 5번', goal: 5, val: () => prog.S.storms, rew: 15 },
+  { id: 'speed', name: '바람보다 빠르게', desc: '시속 750km 넘기기', goal: 750, val: () => prog.S.topSpeed, rew: 15 },
+  { id: 'st3', name: '첫 지역 정복', desc: '스테이지 3개 클리어', goal: 3, val: clearedCount, rew: 20 },
+  { id: 'st12', name: '세계 일주', desc: '스테이지 12개 클리어', goal: 12, val: clearedCount, rew: 80 },
+  { id: 'star3x5', name: '완벽주의', desc: '별 3개 스테이지 5개', goal: 5, val: threeStarCount, rew: 40 },
+  { id: 'daily', name: '오늘도 비행', desc: '오늘의 비행에서 링 10개', goal: 1, val: () => prog.S.dailies, rew: 10 },
+  { id: 'plane', name: '새 날개', desc: '새 비행기 열기', goal: 2, val: () => prog.owned.length, rew: 10 },
+  { id: 'roll10', name: '곡예 비행사', desc: '롤 하면서 링 통과 10번', goal: 10, val: () => prog.S.rolls, rew: 20 },
+  { id: 'rush5', name: '러시 마스터', desc: '러시 링 묶음 완주 5번', goal: 5, val: () => prog.S.rushes, rew: 20 },
+  { id: 'bird', name: '황금 새 사냥꾼', desc: '황금 새 잡기', goal: 1, val: () => prog.S.birds, rew: 25 },
+  { id: 'shield', name: '구사일생', desc: '방패로 추락 막기', goal: 1, val: () => prog.S.shields, rew: 10 },
+  { id: 'style', name: '멋쟁이', desc: '도색이나 비행운 사기', goal: 1, val: () => prog.paints.length + prog.trails.length - 2, rew: 10 },
+  { id: 'upmax', name: '풀 튜닝', desc: '업그레이드 하나를 5단계까지', goal: 5, val: () => Math.max(...Object.values(prog.up)), rew: 30 }
+];
+// plane stats with the shop upgrades applied
+function upgraded(def) {
+  const u = prog.up;
+  return Object.assign({}, def, { spd: def.spd * (1 + 0.02 * u.engine), turn: def.turn * (1 + 0.05 * u.wing), boost: def.boost * (1 + 0.1 * u.tank), magnet: (def.magnet || 1) * (1 + 0.2 * u.magnet) });
+}
+let RG = REGIONS[0], PL = upgraded(PLANES.find(p => p.id === prog.plane));
+
+/* =================== noise & terrain height =================== */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function makeSimplex(seed) {
+  const rnd = mulberry32(seed), p = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) p[i] = i;
+  for (let i = 255; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = p[i]; p[i] = p[j]; p[j] = t; }
+  const perm = new Uint8Array(512); for (let i = 0; i < 512; i++) perm[i] = p[i & 255];
+  const gx = [1, -1, 1, -1, 1, -1, 0, 0], gy = [1, 1, -1, -1, 0, 0, 1, -1];
+  const F2 = 0.5 * (Math.sqrt(3) - 1), G2 = (3 - Math.sqrt(3)) / 6;
+  return function (xin, yin) {
+    const s = (xin + yin) * F2, i = Math.floor(xin + s), j = Math.floor(yin + s);
+    const t = (i + j) * G2, x0 = xin - (i - t), y0 = yin - (j - t);
+    const i1 = x0 > y0 ? 1 : 0, j1 = 1 - i1;
+    const x1 = x0 - i1 + G2, y1 = y0 - j1 + G2, x2 = x0 - 1 + 2 * G2, y2 = y0 - 1 + 2 * G2;
+    const ii = i & 255, jj = j & 255;
+    let n = 0, g;
+    let t0 = 0.5 - x0 * x0 - y0 * y0; if (t0 > 0) { g = perm[ii + perm[jj]] & 7; t0 *= t0; n += t0 * t0 * (gx[g] * x0 + gy[g] * y0); }
+    let t1 = 0.5 - x1 * x1 - y1 * y1; if (t1 > 0) { g = perm[ii + i1 + perm[jj + j1]] & 7; t1 *= t1; n += t1 * t1 * (gx[g] * x1 + gy[g] * y1); }
+    let t2 = 0.5 - x2 * x2 - y2 * y2; if (t2 > 0) { g = perm[ii + 1 + perm[jj + 1]] & 7; t2 *= t2; n += t2 * t2 * (gx[g] * x2 + gy[g] * y2); }
+    return 70 * n;
+  };
+}
+const N1 = makeSimplex(1337), N2 = makeSimplex(7331), N3 = makeSimplex(4242);
+function fbm(x, z, oct) { let a = 1, f = 1, s = 0, n = 0; for (let o = 0; o < oct; o++) { s += a * N1(x * f + o * 17.3, z * f - o * 9.1); n += a; a *= 0.5; f *= 2.03; } return s / n; }
+function heightAt(x, z) {
+  const X = x + RG.ox, Z = z + RG.oz;
+  const land = fbm(X * 0.0003, Z * 0.0003, 4) * 0.5 + 0.5 + RG.bias;   // continents
+  const r1 = 1 - Math.abs(N2(X * 0.00062, Z * 0.00062));            // big ridges
+  const r2 = 1 - Math.abs(N2(X * 0.0016 + 31.7, Z * 0.0016 - 12.4)); // smaller ridges
+  const m = smooth(0.46, 0.78, land);
+  let h = (land - 0.47) * 560 + (r1 * r1 * 0.78 + r2 * r2 * r1 * 0.32) * m * 820 * RG.mtn;
+  if (RG.mesa) {
+    // canyon country: flat-topped mesas with cliffs, cut by wide dry river canyons
+    if (h > 12) { const f = h / RG.mesa, fi = Math.floor(f); h = (fi + smooth(0.62, 0.92, f - fi)) * RG.mesa; }
+    const c = Math.abs(N3(X * 0.0009 + 5.3, Z * 0.0009 - 2.1));
+    h = lerp(Math.min(h, 9), h, smooth(0.05, 0.15, c));
+  }
+  h += N3(X * 0.004, Z * 0.004) * 10 * (0.4 + m);
+  // keep the take-off area open
+  const d2 = (x * x + z * z) / (900 * 900);
+  if (d2 < 1) h = lerp(Math.min(h, -30), h, smooth(0.4, 1, d2));
+  return h;
+}
+
+/* =================== procedural textures (no canvas needed) =================== */
+function dataTex(size, fn, repeat) {
+  const d = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { fn(x, y, d, (y * size + x) * 4); }
+  const t = new THREE.DataTexture(d, size, size, THREE.RGBAFormat);
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
+  t.needsUpdate = true;
+  return t;
+}
+// tileable noise via periodic sampling on a torus-like mapping
+function tileNoise(nf, x, y, size, freq) {
+  const a = x / size * Math.PI * 2, b = y / size * Math.PI * 2, r = freq / (Math.PI * 2);
+  return nf(Math.cos(a) * r + Math.sin(b) * r * 0.37, Math.sin(a) * r + Math.cos(b) * r * 1.13) * 0.5 +
+         nf(Math.cos(b) * r * 2 + 7, Math.sin(b) * r * 2 + Math.cos(a) * r * 0.5) * 0.5;
+}
+
+/* =================== state =================== */
+const W = { w: innerWidth, h: innerHeight };
+let renderer = null, scene, camera, sunDir, sunLight, hemi;
+let terrain, ocean, sky, clouds, plane, ringGroup, decoGroup, puffTex = null;
+const P = { pos: new THREE.Vector3(0, 420, 0), yaw: 0, pitch: 0, roll: 0, speed: 120, dir: new THREE.Vector3(0, 0, -1) };
+const G = { state: 'title', mode: 'endless', region: 0, stage: 0, score: 0, time: 45, rings: 0, combo: 0, level: 1, levelMul: 1, ringR: 18, boost: 1, boosting: false,
+  revived: false, runTime: 0, endReason: '', elapsed: 0, par: 0, total: 0, runStars: 0, burst: 0, fever: 0, inStorm: false, stormT: 0, skimT: 0, skimPts: 0, shield: false, invT: 0, magT: 0, x2T: 0, rollT: 0, rollCd: 0, sinceRoll: 9, rollDir: 1, slowT: 0, fovKick: 0, birdNext: 35, birdDone: false,
+  lastGain: 0, rewardKind: '', doubled: false, banked: false };
+const input = { ix: 0, iy: 0, kx: 0, ky: 0, jx: 0, jy: 0, kboost: false, tboost: false };
+const sensor = { ok: false, roll: 0, pitch: 0, roll0: 0, pitch0: 0.6, have: false };
+const rings = [], pickups = [], balloons = [], storms = [], powers = [];
+let bird = null;
+const course = { rnd: Math.random, queue: [], pending: [], chains: {}, lastPos: new THREE.Vector3(), lastYaw: 0, lastN: new THREE.Vector3(0, 0, -1), made: 0, seq: 0 };
+const T = { size: 7200, seg: 144, cx: 1e9, cz: 1e9 };
+let clock = 0;
+
+/* =================== scene =================== */
+function buildScene() {
+  scene = new THREE.Scene();
+  const horizon = new THREE.Color(RG.hor);
+  scene.fog = new THREE.Fog(horizon, 650, 3100);
+  camera = new THREE.PerspectiveCamera(64, W.w / W.h, 1, 9000);
+  sunDir = new THREE.Vector3(-0.55, 0.42, -0.72).normalize();
+
+  hemi = new THREE.HemisphereLight(0xcfe2ff, 0x5b4b36, 0.62); scene.add(hemi);
+  sunLight = new THREE.DirectionalLight(0xfff0d8, 1.05);
+  sunLight.position.copy(sunDir).multiplyScalar(100);
+  scene.add(sunLight);
+
+  // ---- sky dome ----
+  const skyMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { uSun: { value: sunDir }, uHor: { value: horizon }, uZen: { value: new THREE.Color(0x2f6fb8) }, uGlow: { value: new THREE.Vector3(1, 0.86, 0.62) } },
+    vertexShader: 'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader: 'uniform vec3 uSun,uHor,uZen,uGlow;varying vec3 vD;void main(){vec3 d=normalize(vD);float h=max(d.y,0.0);' +
+      'vec3 c=mix(uHor,uZen,pow(h,0.55));c=mix(c,uHor*0.92,smoothstep(0.0,-0.25,d.y));' +
+      'float s=max(dot(d,normalize(uSun)),0.0);c+=uGlow*pow(s,8.0)*0.26+vec3(1.0,0.95,0.85)*pow(s,120.0)*0.45;' +
+      'c+=vec3(1.0)*smoothstep(0.9993,0.9997,s);gl_FragColor=vec4(c,1.0);}'
+  });
+  sky = new THREE.Mesh(new THREE.SphereGeometry(8000, 32, 16), skyMat);
+  sky.renderOrder = -1; sky.frustumCulled = false;
+  scene.add(sky);
+
+  // ---- terrain ----
+  const detail = dataTex(128, (x, y, d, i) => {
+    const n = tileNoise(N3, x, y, 128, 9) * 0.6 + tileNoise(N2, x, y, 128, 31) * 0.4;
+    const v = 200 + n * 55; d[i] = d[i + 1] = d[i + 2] = clamp(v, 0, 255); d[i + 3] = 255;
+  }, true);
+  const tg = new THREE.PlaneGeometry(T.size, T.size, T.seg, T.seg);
+  tg.rotateX(-Math.PI / 2);
+  const vc = tg.attributes.position.count;
+  tg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(vc * 3), 3));
+  tg.userData.base = Float32Array.from(tg.attributes.position.array);
+  terrain = new THREE.Mesh(tg, new THREE.MeshLambertMaterial({ vertexColors: true, map: detail }));
+  terrain.frustumCulled = false;
+  scene.add(terrain);
+
+  // ---- ocean ----
+  const wn = dataTex(128, (x, y, d, i) => {
+    const e = 1, hh = (a, b) => tileNoise(N1, a, b, 128, 7) + tileNoise(N2, a, b, 128, 19) * 0.45;
+    const dx = hh(x + e, y) - hh(x - e, y), dy = hh(x, y + e) - hh(x, y - e);
+    const nx = -dx * 2.2, ny = -dy * 2.2, l = Math.hypot(nx, ny, 1);
+    d[i] = (nx / l * 0.5 + 0.5) * 255; d[i + 1] = (ny / l * 0.5 + 0.5) * 255; d[i + 2] = (1 / l * 0.5 + 0.5) * 255; d[i + 3] = 255;
+  }, true);
+  wn.repeat.set(280, 280);
+  ocean = new THREE.Mesh(new THREE.PlaneGeometry(14000, 14000, 1, 1),
+    new THREE.MeshPhongMaterial({ color: 0x1f5f7d, specular: 0x7f98ab, shininess: 160, normalMap: wn, normalScale: new THREE.Vector2(0.55, 0.55), transparent: true, opacity: 0.93 }));
+  ocean.rotation.x = -Math.PI / 2; ocean.position.y = 0;
+  scene.add(ocean);
+
+  buildClouds();
+  plane = buildPlane(PL.id); scene.add(plane);
+  ringGroup = new THREE.Group(); scene.add(ringGroup);
+  decoGroup = new THREE.Group(); scene.add(decoGroup);
+  buildFx();
+}
+
+function buildClouds() {
+  const puff = dataTex(64, (x, y, d, i) => {
+    const u = x / 31.5 - 1, v = y / 31.5 - 1, r = Math.hypot(u, v);
+    const n = N3(x * 0.11, y * 0.11) * 0.5 + N2(x * 0.23, y * 0.23) * 0.25;
+    const a = clamp((1 - r) * 1.6 + n * 0.55, 0, 1) * smooth(1, 0.55, r);
+    d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = a * a * 255;
+  });
+  puffTex = puff;
+  const base = new THREE.PlaneGeometry(1, 1);
+  const g = new THREE.InstancedBufferGeometry();
+  g.index = base.index; g.setAttribute('position', base.attributes.position); g.setAttribute('uv', base.attributes.uv);
+  const rnd = mulberry32(99), CL = 60, PER = 12, MAX = CL * PER;
+  const off = [], sc = [], sh = [], ro = [];
+  for (let c = 0; c < CL; c++) {
+    const cx = (rnd() - 0.5) * 6400, cz = (rnd() - 0.5) * 6400, cy = 520 + rnd() * 360;
+    const n = 6 + Math.floor(rnd() * (PER - 5)), spread = 110 + rnd() * 170, stretch = 0.45 + rnd() * 0.4;
+    for (let k = 0; k < PER; k++) {
+      const used = k < n;
+      const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * spread;
+      const dy = (rnd() - 0.35) * 45 * (1 - r / spread * 0.6);
+      off.push(cx + Math.cos(a) * r, used ? cy + dy : -9999, cz + Math.sin(a) * r * stretch);
+      sc.push(140 + rnd() * 150 * (1 - r / spread * 0.4)); sh.push(clamp(0.5 + dy / 70 + rnd() * 0.2, 0.25, 1)); ro.push(rnd() * 6.28);
+    }
+  }
+  g.setAttribute('aOff', new THREE.InstancedBufferAttribute(new Float32Array(off), 3));
+  g.setAttribute('aScale', new THREE.InstancedBufferAttribute(new Float32Array(sc), 1));
+  g.setAttribute('aShade', new THREE.InstancedBufferAttribute(new Float32Array(sh), 1));
+  g.setAttribute('aRot', new THREE.InstancedBufferAttribute(new Float32Array(ro), 1));
+  g.instanceCount = MAX;
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: false,
+    uniforms: { uMap: { value: puff }, uCam: { value: new THREE.Vector3() }, uTime: { value: 0 }, uFog: { value: scene.fog.color }, uNear: { value: 900 }, uFar: { value: 3300 }, uSun: { value: sunDir },
+      uLit: { value: new THREE.Vector3(1, 0.99, 0.97) }, uShade: { value: new THREE.Vector3(0.66, 0.71, 0.78) } },
+    vertexShader: 'attribute vec3 aOff;attribute float aScale,aShade,aRot;uniform vec3 uCam;uniform float uTime;varying vec2 vUv;varying float vS,vDist;' +
+      'void main(){vec3 o=aOff;o.x+=uTime*5.0;vec2 rel=mod(o.xz-uCam.xz+3200.0,6400.0)-3200.0;vec3 c=vec3(uCam.x+rel.x,o.y,uCam.z+rel.y);' +
+      'vec4 mv=viewMatrix*vec4(c,1.0);float cs=cos(aRot),sn=sin(aRot);vec2 p=vec2(position.x*cs-position.y*sn,position.x*sn+position.y*cs);' +
+      'mv.xy+=p*aScale;vUv=uv;vS=clamp(aShade+position.y*0.35,0.0,1.0);vDist=-mv.z;gl_Position=projectionMatrix*mv;}',
+    fragmentShader: 'uniform sampler2D uMap;uniform vec3 uFog,uLit,uShade;uniform float uNear,uFar;varying vec2 vUv;varying float vS,vDist;' +
+      'void main(){float a=texture2D(uMap,vUv).a;if(a<0.01)discard;vec3 col=mix(uShade,uLit,vS);' +
+      'float f=smoothstep(uNear,uFar,vDist);col=mix(col,uFog,f*0.85);a*=(1.0-f)*smoothstep(25.0,160.0,vDist)*0.92;gl_FragColor=vec4(col,a);}'
+  });
+  clouds = new THREE.Mesh(g, mat);
+  clouds.frustumCulled = false; clouds.renderOrder = 5;
+  clouds.userData.max = MAX;
+  scene.add(clouds);
+}
+
+/* ---- the four flyers (all original designs) ---- */
+const phong = (c, sh, sp) => new THREE.MeshPhongMaterial({ color: c, specular: sp || 0x555555, shininess: sh || 60 });
+function wingShape(span, root, tip, sweep) {
+  const s = new THREE.Shape();
+  s.moveTo(0, -root * 0.55); s.lineTo(span, -tip * 0.5 + sweep); s.lineTo(span + 0.12, sweep); s.lineTo(span, tip * 0.5 + sweep);
+  s.lineTo(0, root * 0.45); s.lineTo(-span, tip * 0.5 + sweep); s.lineTo(-span - 0.12, sweep); s.lineTo(-span, -tip * 0.5 + sweep); s.closePath();
+  return s;
+}
+const EXT = { depth: 0.16, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 1 };
+function wingMesh(span, root, tip, sweep, mat, y, z, depth) {
+  const g = new THREE.ExtrudeGeometry(wingShape(span, root, tip, sweep), Object.assign({}, EXT, depth ? { depth } : {}));
+  g.rotateX(Math.PI / 2); g.translate(0, y, z); return new THREE.Mesh(g, mat);
+}
+function lathe(pts, mat, seg) { const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg || 18); g.rotateX(-Math.PI / 2); return new THREE.Mesh(g, mat); }
+function finMesh(pts, mat, x) {
+  const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: false }); g.rotateY(-Math.PI / 2); g.translate((x || 0) + 0.06, 0, 0); return new THREE.Mesh(g, mat);
+}
+function addProp(grp, z, mat, span) {
+  const prop = new THREE.Group(); prop.position.z = z;
+  const spinner = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.6, 14), phong(0x9aa3ad, 100, 0xffffff));
+  spinner.rotation.x = z < 0 ? -Math.PI / 2 : Math.PI / 2; spinner.position.z = z < 0 ? -0.15 : 0.15; prop.add(spinner);
+  const bladeMat = new THREE.MeshBasicMaterial({ color: mat, transparent: true, opacity: 0.35, depthWrite: false });
+  for (let k = 0; k < 2; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.12, span, 0.04), bladeMat); b.rotation.z = k * Math.PI / 2; prop.add(b); }
+  grp.add(prop);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(span * 0.52, 28), new THREE.MeshBasicMaterial({ color: 0x223344, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }));
+  disc.position.z = z - 0.02; grp.add(disc);
+  grp.userData.prop = prop;
+}
+function canopyMesh(sx, sy, sz, y, z) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), new THREE.MeshPhongMaterial({ color: 0x0c1e33, specular: 0xffffff, shininess: 140, transparent: true, opacity: 0.88 }));
+  m.scale.set(sx, sy, sz); m.position.set(0, y, z); return m;
+}
+function buildPlane(kind) {
+  const grp = new THREE.Group();
+  if (kind === 'gull') {          // long-winged sport glider with a small nose prop
+    const white = phong(0xf4f6f8, 80), teal = phong(0x1b9aaa, 60), dark = phong(0x223040, 40);
+    grp.add(lathe([[0.05, -6.2], [0.18, -5.6], [0.34, -4.2], [0.5, -2.2], [0.52, -0.6], [0.36, 1.8], [0.18, 4.4], [0.1, 5.6]], white));
+    grp.add(wingMesh(8.4, 1.25, 0.5, 0.45, white, -0.0, -0.4, 0.12));
+    for (const sx of [-1, 1]) { const t = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.14, 0.5), teal); t.position.set(sx * 7.9, 0.0, 0.05); grp.add(t); }
+    grp.add(finMesh([[3.8, 0.1], [5.7, 0.1], [5.9, 2.0], [5.2, 2.05]], teal));
+    grp.add(wingMesh(2.0, 0.8, 0.45, 0.2, white, 2.0, 5.5, 0.08));
+    grp.add(canopyMesh(0.42, 0.4, 1.3, 0.36, -2.6));
+    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.3, 16, 1, true), teal); stripe.rotation.x = Math.PI / 2; stripe.position.z = -0.9; stripe.scale.set(1.02, 1, 1.02); grp.add(stripe);
+    addProp(grp, -6.3, 0x223040, 2.2);
+    grp.userData.tips = [[-8.5, 0, 0.1], [8.5, 0, 0.1]]; grp.userData.main = white; grp.userData.acc = teal;
+  } else if (kind === 'firefly') { // twin-boom pusher with a glowing tail light
+    const yel = phong(0xf2bd2c, 70, 0x775500), blk = phong(0x1e2228, 40), gry = phong(0xb8bec6, 80);
+    grp.add(lathe([[0.08, -3.6], [0.4, -3.2], [0.72, -2.0], [0.86, -0.4], [0.82, 1.0], [0.5, 2.0], [0.3, 2.4]], yel));
+    grp.add(wingMesh(5.6, 1.7, 0.9, 0.2, yel, -0.1, 0.2));
+    for (const sx of [-1, 1]) {
+      const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 5.6, 8), blk); boom.rotation.x = Math.PI / 2; boom.position.set(sx * 1.9, 0, 3.0); grp.add(boom);
+      const fin = finMesh([[4.6, 0], [5.8, 0], [5.9, 1.5], [5.3, 1.55]], blk, sx * 1.9); grp.add(fin);
+      const tip = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.2, 0.7), blk); tip.position.set(sx * 5.25, -0.05, 0.45); grp.add(tip);
+    }
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.1, 0.8), yel); tail.position.set(0, 1.35, 5.6); grp.add(tail);
+    grp.add(canopyMesh(0.6, 0.55, 1.3, 0.55, -1.4));
+    addProp(grp, 2.65, 0x1e2228, 2.6);
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), new THREE.MeshBasicMaterial({ color: 0xbfff6a })); glow.position.set(0, 1.45, 5.95); grp.add(glow);
+    grp.userData.lamp = glow;
+    grp.userData.tips = [[-5.6, -0.1, 0.4], [5.6, -0.1, 0.4]]; grp.userData.main = yel; grp.userData.acc = blk;
+    void gry;
+  } else if (kind === 'falcon') {  // small sport jet
+    const body = phong(0x56677f, 90, 0x999999), lite = phong(0xdfe5ec, 90), org = phong(0xff6a2a, 50);
+    grp.add(lathe([[0.02, -6.4], [0.3, -5.4], [0.62, -3.6], [0.82, -1.4], [0.86, 1.6], [0.74, 3.8], [0.6, 4.6]], body));
+    grp.add(wingMesh(4.4, 4.2, 1.0, 2.2, body, -0.2, 1.0));
+    for (const sx of [-1, 1]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 1.0), org); t.position.set(sx * 4.3, -0.15, 3.2); grp.add(t); }
+    grp.add(wingMesh(1.8, 1.4, 0.6, 0.6, body, 0.1, 4.2, 0.1));
+    grp.add(finMesh([[2.4, 0.5], [4.6, 0.5], [4.9, 2.6], [4.1, 2.65]], org));
+    grp.add(canopyMesh(0.48, 0.44, 1.7, 0.6, -2.4));
+    const belly = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.12, 6.0), lite); belly.position.set(0, -0.7, 0); grp.add(belly);
+    const noz = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 0.6, 14, 1, true), phong(0x2a2f36, 30)); noz.rotation.x = Math.PI / 2; noz.position.z = 4.85; grp.add(noz);
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.5, 3, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false }));
+    flame.rotation.x = -Math.PI / 2; flame.position.z = 6.6; grp.add(flame);
+    grp.userData.flame = flame;
+    grp.userData.tips = [[-4.4, -0.2, 3.3], [4.4, -0.2, 3.3]]; grp.userData.main = body; grp.userData.acc = org;
+  } else {                         // swallow: the original red-white prop plane
+    const white = phong(0xf2f3ef, 70, 0x666666), red = phong(0xd8401f, 60, 0x553322), navy = phong(0x1d2c48, 40, 0x333333);
+    grp.add(lathe([[0.06, -5.2], [0.22, -4.8], [0.42, -3.4], [0.64, -1.4], [0.78, 0.4], [0.8, 2.2]], white));
+    grp.add(lathe([[0.8, 2.2], [0.78, 3.2], [0.66, 4.0], [0.4, 4.4], [0.18, 4.55]], red));
+    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.35, 18, 1, true), navy);
+    stripe.rotation.x = Math.PI / 2; stripe.position.z = 1.6; stripe.scale.set(1.01, 1, 1.01); grp.add(stripe);
+    grp.add(wingMesh(5.4, 1.9, 0.95, 0.35, white, -0.25, 0.2));
+    for (const sx of [-1, 1]) { const tipM = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.2, 0.75), red); tipM.position.set(sx * 5.05, -0.17, 0.58); grp.add(tipM); }
+    grp.add(wingMesh(1.9, 1.1, 0.6, 0.25, white, 0.05, 4.55, 0.1));
+    grp.add(finMesh([[3.4, 0.3], [5.15, 0.3], [5.25, 2.0], [4.6, 2.05]], red));
+    grp.add(canopyMesh(0.52, 0.46, 1.35, 0.52, -0.4));
+    for (const sx of [-1, 1]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.8, 6), navy);
+      leg.position.set(sx * 1.3, -0.75, -0.6); leg.rotation.z = sx * 0.25; grp.add(leg);
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.16, 12), navy);
+      wheel.rotation.z = Math.PI / 2; wheel.position.set(sx * 1.42, -1.15, -0.6); grp.add(wheel);
+    }
+    addProp(grp, -4.6, 0x1d2c48, 3.1);
+    grp.userData.tips = [[-5.5, -0.2, 0.6], [5.5, -0.2, 0.6]]; grp.userData.main = white; grp.userData.acc = red;
+  }
+  grp.userData.kind = kind;
+  grp.userData.base = [grp.userData.main.color.getHex(), grp.userData.acc.color.getHex()];
+  return grp;
+}
+const planeCache = {};
+function setPlane(id) {
+  const def = PLANES.find(p => p.id === id); if (!def) return;
+  PL = upgraded(def);
+  if (!(plane && plane.userData.id === id)) {
+    let np = planeCache[id];
+    if (!np) { np = planeCache[id] = buildPlane(def.model || id); np.userData.id = id; if (def.paint) np.userData.base = def.paint.slice(); }
+    if (plane) { np.position.copy(plane.position); np.rotation.copy(plane.rotation); np.visible = plane.visible; scene.remove(plane); }
+    plane = np; scene.add(plane);
+    resetTrails();
+  }
+  applyPaint();
+}
+function applyPaint() {
+  if (!plane) return;
+  const pt = PAINTS.find(q => q.id === prog.paint), c = pt && pt.c ? pt.c : plane.userData.base;
+  plane.userData.main.color.setHex(c[0]); plane.userData.acc.color.setHex(c[1]);
+}
+function applyRegion(i) {
+  RG = REGIONS[i] || REGIONS[0]; G.region = REGIONS.indexOf(RG);
+  if (!scene) return;
+  scene.fog.color.setHex(RG.hor); scene.fog.near = RG.fog[0]; scene.fog.far = RG.fog[1];
+  sunDir.set(RG.sun[0], RG.sun[1], RG.sun[2]).normalize();
+  sunLight.position.copy(sunDir).multiplyScalar(100); sunLight.color.setHex(RG.sunC); sunLight.intensity = RG.sunI;
+  hemi.color.setHex(RG.hemiS); hemi.groundColor.setHex(RG.hemiG); hemi.intensity = RG.hemiI;
+  sky.material.uniforms.uZen.value.setHex(RG.zen); sky.material.uniforms.uGlow.value.set(RG.glow[0], RG.glow[1], RG.glow[2]);
+  ocean.material.color.setHex(RG.sea); ocean.material.specular.setHex(RG.spec);
+  const cu = clouds.material.uniforms; cu.uLit.value.set(RG.lit[0], RG.lit[1], RG.lit[2]); cu.uShade.value.set(RG.shade[0], RG.shade[1], RG.shade[2]);
+  cu.uNear.value = RG.fog[0] + 250; cu.uFar.value = RG.fog[1] + 200;
+  if (renderer) renderer.setClearColor(RG.hor);
+  $('stage').style.background = RG.bg;
+  hTag.fill(-2147483647); cTag.fill(-2147483647);
+  maybeRecenter(true);
+}
+
+/* =================== terrain rebuild =================== */
+const _tc = [0, 0, 0];
+function terrainColor(h, ny, wx, wz) {
+  const v = N2(wx * 0.013, wz * 0.013) * 0.07 + N1(wx * 0.05, wz * 0.05) * 0.03;
+  let r, g, b;
+  if (RG.kind === 1) { // red canyon
+    if (h < 3) { const k = smooth(-60, 3, h); r = lerp(0.30, 0.82, k); g = lerp(0.42, 0.68, k); b = lerp(0.42, 0.50, k); }
+    else {
+      const band = Math.sin(h * 0.085 + N2(wx * 0.0021, wz * 0.0021) * 3) * 0.5 + 0.5;
+      r = 0.66 + band * 0.16; g = 0.33 + band * 0.12; b = 0.21 + band * 0.07;
+      const flat = smooth(0.9, 0.985, ny) * 0.75;
+      r = lerp(r, 0.82, flat); g = lerp(g, 0.63, flat); b = lerp(b, 0.43, flat);
+      const scrub = flat * smooth(0.05, 0.45, N1(wx * 0.011, wz * 0.011));
+      r = lerp(r, 0.46, scrub * 0.6); g = lerp(g, 0.47, scrub * 0.6); b = lerp(b, 0.26, scrub * 0.6);
+    }
+    _tc[0] = r + v; _tc[1] = g + v * 0.8; _tc[2] = b + v * 0.5;
+    return _tc;
+  }
+  if (RG.kind === 2) { // snowy highlands
+    if (h < 3) { const k = smooth(-60, 3, h); r = lerp(0.30, 0.62, k); g = lerp(0.36, 0.64, k); b = lerp(0.40, 0.66, k); }
+    else { const k = smooth(5, 260, h) + v * 2; r = lerp(0.24, 0.42, k); g = lerp(0.31, 0.43, k); b = lerp(0.27, 0.45, k); }
+    const snow = clamp(smooth(30, 140, h + v * 260) * smooth(0.52, 0.8, ny) + smooth(700, 900, h) * smooth(0.3, 0.6, ny), 0, 1);
+    r = lerp(r, 0.95, snow); g = lerp(g, 0.97, snow); b = lerp(b, 1.0, snow);
+    _tc[0] = r + v; _tc[1] = g + v; _tc[2] = b + v * 0.7;
+    return _tc;
+  }
+  if (h < 3) { const k = smooth(-60, 3, h); r = lerp(0.36, 0.78, k); g = lerp(0.42, 0.72, k); b = lerp(0.40, 0.56, k); }
+  else if (h < 22) { const k = smooth(3, 22, h); r = lerp(0.78, 0.36, k); g = lerp(0.72, 0.50, k); b = lerp(0.56, 0.22, k); }
+  else { const k = smooth(22, 340, h) + v * 2; r = lerp(0.36, 0.17, k); g = lerp(0.50, 0.31, k); b = lerp(0.22, 0.13, k); }
+  const rock = clamp(smooth(0.2, 0.42, 1 - ny) + smooth(420, 700, h), 0, 1) * (h > 6 ? 1 : 0);
+  r = lerp(r, 0.47 + v, rock); g = lerp(g, 0.43 + v, rock); b = lerp(b, 0.38 + v, rock);
+  const snow = smooth(660, 820, h + v * 300) * smooth(0.45, 0.75, ny);
+  r = lerp(r, 0.95, snow); g = lerp(g, 0.96, snow); b = lerp(b, 0.99, snow);
+  _tc[0] = r + v; _tc[1] = g + v; _tc[2] = b + v * 0.6;
+  return _tc;
+}
+// heights, normals and colours are cached per 50 m grid point in a wrap-around grid,
+// so moving the terrain only computes the new edge rows instead of all 21k vertices
+const CM = 512, CMASK = CM - 1;
+const hVal = new Float32Array(CM * CM), hTag = new Int32Array(CM * CM * 2).fill(-2147483647);
+const cVal = new Float32Array(CM * CM * 7), cTag = new Int32Array(CM * CM * 2).fill(-2147483647);
+function gridH(ix, iz, cell) {
+  const s = ((ix & CMASK) * CM + (iz & CMASK)), t = s * 2;
+  if (hTag[t] !== ix || hTag[t + 1] !== iz) { hVal[s] = heightAt(ix * cell, iz * cell); hTag[t] = ix; hTag[t + 1] = iz; }
+  return hVal[s];
+}
+function gridC(ix, iz, cell) {
+  const s = ((ix & CMASK) * CM + (iz & CMASK)), t = s * 2, o = s * 7;
+  if (cTag[t] !== ix || cTag[t + 1] !== iz) {
+    const h = gridH(ix, iz, cell);
+    let nx = gridH(ix - 1, iz, cell) - gridH(ix + 1, iz, cell), ny = 2 * cell, nz = gridH(ix, iz - 1, cell) - gridH(ix, iz + 1, cell);
+    const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
+    const col = terrainColor(h, ny, ix * cell, iz * cell);
+    cVal[o] = h; cVal[o + 1] = nx; cVal[o + 2] = ny; cVal[o + 3] = nz; cVal[o + 4] = col[0]; cVal[o + 5] = col[1]; cVal[o + 6] = col[2];
+    cTag[t] = ix; cTag[t + 1] = iz;
+  }
+  return o;
+}
+function rebuildTerrain(cx, cz) {
+  T.cx = cx; T.cz = cz;
+  const cell = T.size / T.seg, geo = terrain.geometry, pos = geo.attributes.position.array, base = geo.userData.base;
+  if (!geo.userData.gx) {
+    const n0 = geo.attributes.position.count;
+    geo.userData.gx = new Int32Array(n0); geo.userData.gz = new Int32Array(n0);
+    for (let i = 0; i < n0; i++) { geo.userData.gx[i] = Math.round(base[i * 3] / cell); geo.userData.gz[i] = Math.round(base[i * 3 + 2] / cell); }
+    geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(pos.length), 3));
+  }
+  const gx = geo.userData.gx, gz = geo.userData.gz;
+  const nor = geo.attributes.normal.array, col = geo.attributes.color.array, uv = geo.attributes.uv.array, n = geo.attributes.position.count;
+  const cix = Math.round(cx / cell), ciz = Math.round(cz / cell), us = cell / 90;
+  for (let i = 0; i < n; i++) {
+    const ix = cix + gx[i], iz = ciz + gz[i], o = gridC(ix, iz, cell), j = i * 3;
+    pos[j + 1] = cVal[o]; nor[j] = cVal[o + 1]; nor[j + 1] = cVal[o + 2]; nor[j + 2] = cVal[o + 3];
+    col[j] = cVal[o + 4]; col[j + 1] = cVal[o + 5]; col[j + 2] = cVal[o + 6];
+    uv[i * 2] = ix * us; uv[i * 2 + 1] = iz * us;
+  }
+  geo.attributes.position.needsUpdate = true; geo.attributes.uv.needsUpdate = true;
+  geo.attributes.normal.needsUpdate = true; geo.attributes.color.needsUpdate = true;
+  terrain.position.set(cx, 0, cz);
+}
+function maybeRecenter(force) {
+  const cell = T.size / T.seg;
+  if (force || Math.abs(P.pos.x - T.cx) > 320 || Math.abs(P.pos.z - T.cz) > 320) {
+    rebuildTerrain(Math.round(P.pos.x / cell) * cell, Math.round(P.pos.z / cell) * cell);
+  }
+}
+
+/* =================== rings & course =================== */
+const ringGeoCache = {};
+function ringGeo(r) { const k = r.toFixed(1); return ringGeoCache[k] || (ringGeoCache[k] = new THREE.TorusGeometry(r, 1.5, 10, 44)); }
+const RING_STYLE = {
+  ring: { a: new THREE.MeshBasicMaterial({ color: 0xffc23d }), b: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.38 }), halo: 0xffd36b },
+  boost: { a: new THREE.MeshBasicMaterial({ color: 0x47c8ff }), b: new THREE.MeshBasicMaterial({ color: 0x8fdcff, transparent: true, opacity: 0.45 }), halo: 0x5fd0ff },
+  rush: { a: new THREE.MeshBasicMaterial({ color: 0xff5fc8 }), b: new THREE.MeshBasicMaterial({ color: 0xff9be0, transparent: true, opacity: 0.5 }), halo: 0xff7ad6 },
+  finish: { a: new THREE.MeshBasicMaterial({ color: 0x5dff8a }), b: new THREE.MeshBasicMaterial({ color: 0x9dffb8, transparent: true, opacity: 0.45 }), halo: 0x7dffa0 }
+};
+for (const k in RING_STYLE) RING_STYLE[k].hm = new THREE.MeshBasicMaterial({ color: RING_STYLE[k].halo, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false });
+const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
+
+function makeRing(spec) {
+  const st = RING_STYLE[spec.type];
+  const m = new THREE.Mesh(ringGeo(spec.r), st.b);
+  m.position.copy(spec.p); m.quaternion.setFromUnitVectors(Z, spec.n);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(spec.r, 4, 8, 44), st.hm);
+  halo.visible = false; m.add(halo);
+  ringGroup.add(m);
+  return { mesh: m, halo, pos: spec.p.clone(), n: spec.n.clone(), r: spec.r, prevD: null, yaw: spec.yaw, type: spec.type, id: spec.id, chain: spec.chain || null };
+}
+// lowest ring height so the straight line from `from` stays >= 65 m above a 160 m wide corridor
+function requiredY(from, p) {
+  const dx = p.x - from.x, dz = p.z - from.z, L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L;
+  let need = 120;
+  for (let i = 1; i <= 16; i++) {
+    const t = i / 16, x = from.x + dx * t, z = from.z + dz * t;
+    let g = 0;
+    for (const o of [-80, -40, 0, 40, 80]) g = Math.max(g, heightAt(x + nx * o, z + nz * o));
+    const clear = g + 65;
+    need = Math.max(need, from.y + (clear - from.y) / t);
+  }
+  // the line a pilot really flies: leaves along the old heading and turns at a fast-but-human rate,
+  // which swings wide on sharp turns at boost speed
+  {
+    let hx = course.lastN.x, hz = course.lastN.z; const hl = Math.hypot(hx, hz) || 1; hx /= hl; hz /= hl;
+    let x = from.x, z = from.z; const sp = 200, st = 0.2, maxT = 0.95 * st;
+    for (let k = 0; k < 60; k++) {
+      const tx = p.x - x, tz = p.z - z, dist = Math.hypot(tx, tz); if (dist < 50) break;
+      const turn = clamp(Math.atan2(hx * tz - hz * tx, hx * tx + hz * tz), -maxT, maxT), c = Math.cos(turn), s = Math.sin(turn);
+      const h2 = hx * c - hz * s; hz = hx * s + hz * c; hx = h2;
+      x += hx * sp * st; z += hz * sp * st;
+      let g = 0; for (const o of [-40, 0, 40]) g = Math.max(g, heightAt(x - hz * o, z + hx * o));
+      const f = Math.max(0.15, (k + 1) * sp * st / (L + 2 * sp * st)), clear = g + 60;
+      if (clear > from.y) need = Math.max(need, from.y + (clear - from.y) / Math.min(1, f));
+    }
+  }
+  // room to fly on and turn after the ring: overrun ahead plus a ring of samples around it
+  let g2 = 0;
+  for (let i = 1; i <= 8; i++) g2 = Math.max(g2, heightAt(p.x + dx / L * 45 * i, p.z + dz / L * 45 * i));
+  for (let a = 0; a < 8; a++) for (const rr of [55, 120, 230]) g2 = Math.max(g2, heightAt(p.x + Math.cos(a * 0.785) * rr, p.z + Math.sin(a * 0.785) * rr));
+  return Math.max(need, g2 + 60);
+}
+function nextRingFrom(from, yaw, first) {
+  const rnd = course.rnd;
+  const spread = first ? 0.3 : 1.0 + Math.min(G.level, 6) * 0.06;
+  const tries = [];
+  for (let k = 0; k < 4; k++) tries.push([(rnd() - 0.5) * spread, 1]);
+  if (!first) for (const t of [0.8, -0.8, 1.3, -1.3, 1.8, -1.8]) for (const ds of [1, 0.65]) tries.push([t + (rnd() - 0.5) * 0.2, ds]);
+  tries.push([0, 0.5], [0.9, 0.5], [-0.9, 0.5]);
+  let bestC = null;
+  for (let i = 0; i < tries.length; i++) {
+    const turn = tries[i][0], ds = tries[i][1];
+    const yw = yaw + turn;
+    const dist = (first ? 380 : 430 + rnd() * 170) * Math.sqrt(G.levelMul) * ds;
+    const p = new THREE.Vector3(from.x - Math.sin(yw) * dist, 0, from.z - Math.cos(yw) * dist);
+    const minY = requiredY(from, p);
+    const y = Math.max(clamp(from.y + (rnd() - 0.5) * 240, 120, 1250), minY);
+    // climb steeper than ~0.4 (about 22 degrees) is hard to follow, so it costs; sharp turns cost a little
+    const cost = Math.max(0, (y - from.y) / dist - 0.4) * 10 + Math.max(0, y - 1250) / 200 + Math.abs(turn) * 0.05 + (ds < 1 ? 0.05 : 0);
+    if (!bestC || cost < bestC.cost) bestC = { p: new THREE.Vector3(p.x, y, p.z), cost };
+    if (cost < 0.03 && i < 4) break;
+  }
+  return bestC.p;
+}
+/* difficulty knobs for the current run */
+function diff() {
+  if (G.mode === 'stage') { const d = G.stage; return { balloon: 0.25 + d * 0.05, storm: d >= 4 ? 0.12 + (d - 4) * 0.03 : 0, stars: 0.75, boostEvery: 5, rush: 0.16 + d * 0.012, power: 0.12 }; }
+  const L = G.level;
+  return { balloon: L < 2 ? 0.12 : Math.min(0.65, 0.28 + L * 0.06), storm: L < 3 ? 0 : Math.min(0.22, 0.05 + L * 0.025), stars: 0.65, boostEvery: 6,
+    rush: L < 2 ? 0.08 : Math.min(0.3, 0.13 + L * 0.02), power: 0.13 };
+}
+// one course segment: the ring at its end plus what floats along the way
+function genSpec(final) {
+  if (course.pending.length) {
+    const c = course.pending.shift(); course.made++;
+    if (final) { c.type = 'finish'; c.chain = null; c.r = G.ringR; course.pending.length = 0; }
+    return c;
+  }
+  const rnd = course.rnd, from = course.lastPos.clone(), first = course.made === 0;
+  const p = nextRingFrom(from, course.lastYaw, first);
+  const n = _v.copy(p).sub(from).normalize().clone();
+  n.y = clamp(n.y, -0.35, 0.35); n.normalize();
+  const idx = course.made++;
+  const dk = diff();
+  const type = final ? 'finish' : (idx % dk.boostEvery === dk.boostEvery - 1 ? 'boost' : 'ring');
+  const spec = { id: ++course.seq, p, n, yaw: Math.atan2(-n.x, -n.z), r: G.ringR, type, stars: [], balloon: null, storm: null, len: from.distanceTo(p) };
+  // natural flight path ~ quadratic curve that leaves along the previous heading
+  const C = from.clone().addScaledVector(course.lastN, spec.len * 0.38);
+  const bz = (t, out) => { const a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t; return out.set(from.x * a + C.x * b + p.x * c, from.y * a + C.y * b + p.y * c, from.z * a + C.z * b + p.z * c); };
+  if (rnd() < dk.stars) {
+    const cnt = 4 + Math.floor(rnd() * 3);
+    for (let i = 0; i < cnt; i++) { const q = bz(0.2 + i * 0.075, new THREE.Vector3()); if (q.y - Math.max(heightAt(q.x, q.z), 0) > 25) spec.stars.push(q); }
+  }
+  if (!first && rnd() < dk.balloon) {
+    const mid = bz(0.55, new THREE.Vector3()), chord = from.clone().lerp(p, 0.55);
+    let side = chord.sub(mid); side.y = 0;
+    if (side.lengthSq() < 25) side.set(-n.z, 0, n.x).multiplyScalar(rnd() < 0.5 ? 1 : -1);
+    side.normalize();
+    // any sensible line from ring to ring runs between the straight chord and the wide curve,
+    // so the balloon goes on the far side of the chord, away from both
+    const bp = from.clone().lerp(p, 0.55).addScaledVector(side, 31 + rnd() * 12); bp.y += (rnd() - 0.5) * 14;
+    let ok = bp.y - Math.max(heightAt(bp.x, bp.z), 0) > 45;
+    for (let t = 0.2; ok && t <= 0.9; t += 0.05) {
+      if (bz(t, _v2).distanceTo(bp) < 30) ok = false;
+      if (_v3.copy(from).lerp(p, t).distanceTo(bp) < 28) ok = false;
+    }
+    if (ok) spec.balloon = { pos: bp, hue: Math.floor(rnd() * 4) };
+  }
+  if (!first && !spec.balloon && rnd() < dk.storm) {
+    const sp = bz(0.6, new THREE.Vector3()); sp.x += (rnd() - 0.5) * 60; sp.z += (rnd() - 0.5) * 60;
+    spec.storm = { pos: sp, r: 115 };
+  }
+  if (!first && rnd() < dk.power) {
+    const q = bz(0.5, new THREE.Vector3()), kr = rnd();
+    if (q.y - Math.max(heightAt(q.x, q.z), 0) > 30) spec.power = { pos: q, kind: kr < 0.4 ? 'shield' : kr < 0.7 ? 'magnet' : 'x2' };
+  }
+  course.lastPos.copy(p); course.lastYaw = spec.yaw; course.lastN.copy(n);
+  if (!first && !final && course.made > 2 && type === 'ring' && rnd() < dk.rush) makeChain(spec, rnd);
+  return spec;
+}
+// a quick run of small pink rings straight after a ring: slalom, corkscrew, staircase up or dive
+const CHAIN_NAMES = ['슬라럼', '나선', '계단', '급강하'];
+function makeChain(lead, rnd) {
+  const k = 4 + Math.floor(rnd() * 3), kind = Math.floor(rnd() * 4), sp = 210 * Math.sqrt(G.levelMul);
+  const hn = new THREE.Vector3(lead.n.x, 0, lead.n.z).normalize(), lat = new THREE.Vector3(-hn.z, 0, hn.x);
+  // clearance for the whole run: everything within 120 m of the line, plus room to fly on afterwards
+  // sampled every 30 m so narrow peaks between the rings are not missed
+  let g = 0;
+  const runLen = sp * (k + 3);
+  for (let d = 0; d <= runLen; d += 30) for (const o of [-110, -55, 0, 55, 110]) {
+    const x = lead.p.x + hn.x * d + lat.x * o, z = lead.p.z + hn.z * d + lat.z * o;
+    g = Math.max(g, heightAt(x, z));
+  }
+  const off = i => kind === 0 ? [(i % 2 ? 1 : -1) * 10, 8] : kind === 1 ? [Math.cos(i * 1.1) * 9, 10 + Math.sin(i * 1.1) * 9] : kind === 2 ? [0, 13 * (i + 1)] : [0, 13 * (k - i)];
+  const base = Math.max(g + 90, 120);
+  const firstY = base + off(0)[1];
+  // the lead ring would have to climb or dive too steeply to line up: skip the run
+  if (firstY - lead.p.y > sp * 0.45 || lead.p.y - firstY > sp * 0.35) return;
+  if (firstY > 1350) return;
+  const cid = ++course.seq;
+  course.chains[cid] = { k, hit: 0, kind };
+  let prev = lead.p.clone();
+  for (let i = 0; i < k; i++) {
+    const o = off(i), q = lead.p.clone().addScaledVector(hn, sp * (i + 1)).addScaledVector(lat, o[0]);
+    q.y = base + o[1];
+    const nn = q.clone().sub(prev).normalize(); nn.y = clamp(nn.y, -0.3, 0.3); nn.normalize();
+    const c = { id: ++course.seq, p: q, n: nn, yaw: Math.atan2(-nn.x, -nn.z), r: Math.max(14, G.ringR), type: 'rush', stars: [], balloon: null, storm: null,
+      len: prev.distanceTo(q), chain: { cid, i, k } };
+    if (i > 0) c.stars.push(prev.clone().lerp(q, 0.5));
+    course.pending.push(c); prev = q;
+  }
+  course.lastPos.copy(prev); course.lastYaw = Math.atan2(-hn.x, -hn.z); course.lastN.copy(hn);
+}
+function clearCourse() {
+  for (const r of rings) { ringGroup.remove(r.mesh); r.halo.geometry.dispose(); }
+  rings.length = 0;
+  for (const k of pickups) decoGroup.remove(k.mesh);
+  for (const b of balloons) decoGroup.remove(b.mesh);
+  for (const s of storms) decoGroup.remove(s.mesh);
+  for (const w of powers) decoGroup.remove(w.mesh);
+  pickups.length = balloons.length = storms.length = powers.length = 0;
+  course.queue.length = 0; course.pending.length = 0; course.chains = {};
+  removeBird();
+}
+function startCourse(rnd, total) {
+  clearCourse();
+  course.rnd = rnd; course.made = 0;
+  course.lastPos.copy(P.pos); course.lastYaw = P.yaw; course.lastN.copy(P.dir).setY(0).normalize();
+  G.total = total || 0; G.par = 0;
+  if (total) {   // stage: whole course is known up front, so the target time is too
+    let len = 0;
+    for (let i = 0; i < total; i++) { const s = genSpec(i === total - 1); course.queue.push(s); len += s.len; }
+    G.par = Math.ceil(len * 1.1 / (120 * G.levelMul * 1.3) * 2) / 2;
+  }
+  fillRings();
+}
+function fillRings() {
+  while (rings.length < 3) {
+    let spec = course.queue.shift();
+    if (!spec) { if (G.total) break; spec = genSpec(false); }
+    rings.push(makeRing(spec));
+    for (const q of spec.stars) addPickup(q, spec.id);
+    if (spec.balloon) addBalloon(spec.balloon, spec.id);
+    if (spec.storm) addStorm(spec.storm, spec.id);
+    if (spec.power) addPower(spec.power, spec.id);
+  }
+  styleRings();
+}
+function seedRings() {   // used when the player wanders far away in endless modes
+  const rnd = course.rnd, total = G.total;
+  if (total) return;
+  clearCourse(); startCourse(rnd, 0);
+}
+function styleRings() {
+  rings.forEach((r, i) => { const st = RING_STYLE[r.type]; r.mesh.material = i === 0 ? st.a : st.b; r.halo.visible = i === 0; });
+}
+function dropDecoFor(id) {
+  for (let i = pickups.length - 1; i >= 0; i--) if (pickups[i].seg <= id) { decoGroup.remove(pickups[i].mesh); pickups.splice(i, 1); }
+  for (let i = storms.length - 1; i >= 0; i--) if (storms[i].seg < id) { decoGroup.remove(storms[i].mesh); storms.splice(i, 1); }
+  for (let i = balloons.length - 1; i >= 0; i--) if (balloons[i].seg < id) { decoGroup.remove(balloons[i].mesh); balloons.splice(i, 1); }
+  for (let i = powers.length - 1; i >= 0; i--) if (powers[i].seg <= id) { decoGroup.remove(powers[i].mesh); powers.splice(i, 1); }
+}
+function popRing() {
+  const r = rings.shift(); ringGroup.remove(r.mesh); r.halo.geometry.dispose();
+  dropDecoFor(r.id);
+  fillRings();
+  return r;
+}
+function checkRings() {
+  const r = rings[0]; if (!r) return;
+  _v.copy(P.pos).sub(r.pos);
+  const d = _v.dot(r.n), dist = _v.length();
+  if (r.prevD !== null && r.prevD <= 0 && d > 0) {
+    const radial = _v2.copy(r.n).multiplyScalar(d).sub(_v).negate().length();
+    if (radial < r.r + 1.2) return collect(r, radial / r.r);
+    return miss('링을 비껴갔어요');
+  }
+  r.prevD = d;
+  if (d > 160 || dist > 2600) {
+    if (dist > 2600 && !G.total) { miss('링에서 멀어졌어요'); seedRings(); }
+    else miss(dist > 2600 ? '링에서 멀어졌어요' : '링을 놓쳤어요');
+  }
+}
+const comboMult = () => Math.min(5, 1 + Math.floor(G.combo / 3));
+function addScore(base) { const v = Math.round(base * comboMult() * (PL.scoreMul || 1) * (G.fever > 0 ? 2 : 1) * (G.x2T > 0 ? 2 : 1)); G.score += v; return v; }
+function collect(r, rel) {
+  const perfect = rel < 0.38;
+  G.combo++; G.rings++; prog.S.rings++; if (perfect) prog.S.perfects++;
+  addScore(100 + (perfect ? 60 : 0));
+  burst(r.pos, r.type === 'boost' ? 0x6fd6ff : r.type === 'finish' ? 0x7dffa0 : r.type === 'rush' ? 0xff7ad6 : 0xffd060, perfect ? 70 : 45);
+  if (perfect) { hitFlash(0.35); G.slowT = 0.14; }
+  G.fovKick = perfect ? 7 : 4; shake = Math.max(shake, perfect ? 0.35 : 0.18);
+  sfx('ring', perfect);
+  comboPop();
+  const rolled = G.rollT > 0 || G.sinceRoll < 0.25;
+  if (rolled) {
+    prog.S.rolls++;
+    const v = addScore(150); if (G.mode !== 'stage') G.time += 0.5;
+    setTimeout(() => flash('롤 통과! +' + v, '#ffb3ff'), 260); sfx('trick');
+  }
+  if (r.chain) {
+    const c = course.chains[r.chain.cid];
+    if (c) {
+      c.hit++;
+      if (r.chain.i === r.chain.k - 1) {
+        if (c.hit === c.k) {
+          prog.S.rushes++; const v = addScore(500); G.runStars += 3; if (G.mode !== 'stage') G.time += 2;
+          setTimeout(() => flash(CHAIN_NAMES[c.kind] + ' 완주! +' + v, '#ff9be0'), 420); sfx('rush'); shake = Math.max(shake, 0.6);
+        } else if (c.hit === c.k - 1) {
+          const v = addScore(200); G.runStars += 1;
+          setTimeout(() => flash(CHAIN_NAMES[c.kind] + ' 거의 완주 +' + v, '#ffc4ec'), 420);
+        }
+        delete course.chains[r.chain.cid];
+      }
+    }
+  }
+  if (G.mode === 'stage') {
+    flash(perfect ? '퍼펙트!' : G.rings + ' / ' + G.total, perfect ? '#ffc94a' : '#fff');
+  } else {
+    const tb = Math.max(2.5, 4 - (G.level - 1) * 0.2) + (perfect ? 1 : 0) + (PL.ringT || 0);
+    G.time += tb;
+    flash(perfect ? '퍼펙트! +' + tb.toFixed(1) + '초' : '+' + tb.toFixed(1) + '초', perfect ? '#ffc94a' : '#fff');
+  }
+  G.boost = Math.min(1, G.boost + 0.22);
+  if (r.type === 'boost') { G.burst = 1.8; G.boost = 1; P.speed *= 1.25; sfx('boost'); setTimeout(() => flash('가속!', '#7fdcff'), 380); }
+  if (G.combo > 0 && G.combo % 12 === 0) startFever();
+  if (G.mode !== 'stage' && G.rings % 8 === 0) {
+    G.level++; G.levelMul = Math.min(1.6, G.levelMul * 1.06); G.ringR = Math.max(10, G.ringR * 0.92);
+    setTimeout(() => flash('레벨 ' + G.level + ' · 더 빠르게', '#9fe3ff'), 700);
+  }
+  checkAch();
+  popRing();
+  if (r.type === 'finish') stageClear();
+}
+function miss(why) {
+  G.combo = 0;
+  const r = popRing();
+  if (r.chain) { const c = course.chains[r.chain.cid]; if (c) c.hit = -99; }
+  if (G.mode === 'stage') { const pen = r.type === 'rush' ? 1.5 : 3; G.elapsed += pen; flash('링 놓침 +' + pen + '초', '#ff9f8a'); if (r.type === 'finish') stageClear(); }
+  else flash(why, '#ff9f8a');
+}
+function startFever() {
+  const was = G.fever > 0; G.fever = 8; prog.S.fevers++;
+  flash(was ? '피버 연장!' : '피버 타임! 점수 2배', '#ffc94a'); sfx('fever');
+}
+
+/* =================== star pickups, balloons, storm clouds =================== */
+let starGeo = null, starMat = null;
+function addPickup(pos, seg) {
+  if (!starGeo) {
+    const s = new THREE.Shape();
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? 1.1 : 2.6; i ? s.lineTo(Math.cos(a) * rr, -Math.sin(a) * rr) : s.moveTo(Math.cos(a) * rr, -Math.sin(a) * rr); }
+    starGeo = new THREE.ExtrudeGeometry(s, { depth: 0.6, bevelEnabled: true, bevelThickness: 0.25, bevelSize: 0.25, bevelSegments: 1 }); starGeo.center();
+    starMat = new THREE.MeshPhongMaterial({ color: 0xffc533, emissive: 0x6a4300, specular: 0xffffff, shininess: 90 });
+  }
+  const m = new THREE.Mesh(starGeo, starMat); m.position.copy(pos); decoGroup.add(m);
+  pickups.push({ mesh: m, pos: m.position, seg, ph: Math.random() * 6 });
+}
+/* power-up orbs: shield (saves one crash), magnet, double score */
+const POWER = { shield: { c: 0x5ec8ff, name: '방패' }, magnet: { c: 0xc77dff, name: '자석' }, x2: { c: 0xff8a3d, name: '점수 2배' } };
+let powerGeo = null;
+function addPower(w, seg) {
+  if (!powerGeo) powerGeo = { core: new THREE.IcosahedronGeometry(2.6, 1), ring: new THREE.TorusGeometry(4.4, 0.35, 6, 28) };
+  const c = POWER[w.kind].c, g = new THREE.Group();
+  g.add(new THREE.Mesh(powerGeo.core, new THREE.MeshPhongMaterial({ color: c, emissive: c, emissiveIntensity: 0.55, shininess: 80, flatShading: true })));
+  const rm = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.85 });
+  const r1 = new THREE.Mesh(powerGeo.ring, rm), r2 = new THREE.Mesh(powerGeo.ring, rm); r2.rotation.x = Math.PI / 2; g.add(r1, r2);
+  if (puffTex) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, color: c, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })); sp.scale.set(16, 16, 1); g.add(sp); }
+  g.position.copy(w.pos); decoGroup.add(g);
+  powers.push({ mesh: g, pos: g.position, seg, kind: w.kind });
+}
+function checkPowers(dt) {
+  const mag = Math.max(PL.magnet || 1, G.magT > 0 ? 2.6 : 1);
+  for (let i = powers.length - 1; i >= 0; i--) {
+    const w = powers[i], d = w.pos.distanceTo(P.pos);
+    w.mesh.rotation.y += dt * 2; w.mesh.rotation.x += dt * 0.7;
+    if (mag > 1 && d < 40 * mag) w.pos.lerp(P.pos, Math.min(1, dt * 4));
+    if (d < 13) {
+      decoGroup.remove(w.mesh); powers.splice(i, 1); prog.S.powers++;
+      burst(w.pos, POWER[w.kind].c, 40); sfx('power'); hitFlash(0.3);
+      if (w.kind === 'shield') { if (G.shield) { const v = addScore(200); flash('방패 보너스 +' + v, '#8fdcff'); } else { G.shield = true; flash('방패! 한 번 막아줘요', '#8fdcff'); } }
+      else if (w.kind === 'magnet') { G.magT = 12; flash('자석! 별 조각이 따라와요', '#d9a8ff'); }
+      else { G.x2T = 10; flash('점수 2배!', '#ffb27a'); }
+    }
+  }
+  G.magT = Math.max(0, G.magT - dt); G.x2T = Math.max(0, G.x2T - dt);
+}
+let shieldMesh = null;
+function updateShieldMesh() {
+  if (!shieldMesh) { shieldMesh = new THREE.Mesh(new THREE.SphereGeometry(8, 20, 14), new THREE.MeshBasicMaterial({ color: 0x7fd8ff, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(shieldMesh); }
+  const on = G.state === 'play' && (G.shield || G.invT > 0);
+  shieldMesh.visible = on && (G.invT <= 0 || Math.sin(clock * 40) > 0);
+  if (on) { shieldMesh.position.copy(P.pos); shieldMesh.material.opacity = 0.13 + Math.sin(clock * 5) * 0.04; }
+}
+// the shield turns a crash into a bounce
+function shieldSave(why) {
+  if (!G.shield) return false;
+  G.shield = false; G.invT = 2.2; prog.S.shields++;
+  const floor = Math.max(heightAt(P.pos.x, P.pos.z), 0);
+  P.pos.y = Math.max(P.pos.y, floor + 14); P.pitch = Math.max(P.pitch, 0.55); P.speed = Math.max(P.speed * 0.8, 100);
+  shake = 1.1; hitFlash(0.7); burst(P.pos, 0x7fd8ff, 70); sfx('shield');
+  flash('방패가 막아줬어요!', '#8fdcff'); checkAch();
+  void why; return true;
+}
+
+/* barrel roll: a quick sidestep; passing a ring mid-roll pays a trick bonus */
+function doRoll(dir) {
+  if (G.state !== 'play' || G.rollT > 0 || G.rollCd > 0) return false;
+  G.rollDir = dir || (input.ix < -0.05 ? -1 : 1); G.rollT = 0.6; G.rollCd = 0.95; G.sinceRoll = 0;
+  G.rollSlide = dir ? 1 : Math.min(1, Math.abs(input.ix) * 1.6);   // button roll slides only as far as you steer
+  sfx('whoosh'); return true;
+}
+const _rt = new THREE.Vector3();
+function rollStep(dt) {
+  G.rollCd = Math.max(0, G.rollCd - dt); G.sinceRoll += dt;
+  if (G.rollT <= 0) return 0;
+  G.rollT = Math.max(0, G.rollT - dt);
+  const e = 1 - G.rollT / 0.6, side = Math.sin(e * Math.PI) * 34 * (G.rollSlide == null ? 1 : G.rollSlide);   // sideways speed, m/s
+  _rt.set(Math.cos(P.yaw), 0, -Math.sin(P.yaw)).multiplyScalar(side * G.rollDir * dt);
+  P.pos.add(_rt);
+  if (G.rollT === 0) G.sinceRoll = 0;
+  return -G.rollDir * Math.PI * 2 * (e * e * (3 - 2 * e));
+}
+
+/* golden bird: flies the ring line ahead of you; catch it for a big prize */
+let birdParts = null;
+function buildBird() {
+  const g = new THREE.Group();
+  const gold = new THREE.MeshPhongMaterial({ color: 0xffcf3a, emissive: 0x8a5a00, emissiveIntensity: 0.8, specular: 0xffffff, shininess: 100, flatShading: true });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(1.6, 12, 8), gold); body.scale.set(1, 0.85, 2.2); g.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(1.05, 10, 8), gold); head.position.set(0, 0.55, -3.1); g.add(head);
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.2, 6), new THREE.MeshPhongMaterial({ color: 0xff7a1a })); beak.rotation.x = -Math.PI / 2; beak.position.set(0, 0.45, -4.3); g.add(beak);
+  const tail = new THREE.Mesh(new THREE.ConeGeometry(1.3, 3, 4), gold); tail.rotation.x = Math.PI / 2; tail.scale.set(1.4, 1, 0.3); tail.position.set(0, 0.2, 4); g.add(tail);
+  const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -1.4, 7.5, 0, 0.6, 0, 0, 1.6], 3)); wg.computeVertexNormals();
+  const wm = new THREE.MeshPhongMaterial({ color: 0xffe07a, emissive: 0x7a5000, side: THREE.DoubleSide, flatShading: true });
+  const wl = new THREE.Group(), wr = new THREE.Group();
+  wl.add(new THREE.Mesh(wg, wm)); const wrm = new THREE.Mesh(wg, wm); wrm.scale.x = -1; wr.add(wrm);
+  g.add(wl, wr);
+  if (puffTex) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, color: 0xffd34a, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending })); sp.scale.set(22, 22, 1); g.add(sp); }
+  g.scale.setScalar(1.25);
+  birdParts = { g, wl, wr };
+  return g;
+}
+function spawnBird() {
+  if (bird || G.state !== 'play' || !rings[0]) return false;
+  const g = birdParts ? birdParts.g : buildBird();
+  const pos = P.pos.clone().addScaledVector(P.dir, 150); pos.y = Math.max(pos.y, Math.max(heightAt(pos.x, pos.z), 0) + 40);
+  g.position.copy(pos); g.visible = true; decoGroup.add(g);
+  bird = { pos: g.position, t: 22, lastId: rings[0].id - 1, tgt: rings[0].pos.clone(), dir: P.dir.clone(), fl: 0 };
+  flash('황금 새가 나타났어요! 쫓아가 잡으세요', '#ffd34a'); sfx('bird');
+  return true;
+}
+function removeBird() { if (bird && birdParts) { decoGroup.remove(birdParts.g); } bird = null; }
+function birdStep(dt) {
+  if (!bird) {
+    if (G.mode === 'stage') { if (!G.birdDone && G.total && G.rings >= Math.floor(G.total * 0.3)) { G.birdDone = true; spawnBird(); } }
+    else if (G.runTime > G.birdNext) { G.birdNext = G.runTime + 70; spawnBird(); }
+    return;
+  }
+  bird.t -= dt;
+  // fly through the rings in order; past the newest one it keeps the heading
+  if (bird.pos.distanceTo(bird.tgt) < 30) {
+    const nx = rings.find(r => r.id > bird.lastId + 0.5 && r.pos.distanceTo(bird.tgt) > 1);
+    if (nx) { bird.lastId = nx.id; bird.tgt.copy(nx.pos); } else bird.tgt.addScaledVector(bird.dir, 400);
+  }
+  const d = bird.pos.distanceTo(P.pos), base = 120 * G.levelMul * PL.spd;
+  const sp = d > 170 ? P.speed * 0.75 : d < 35 ? P.speed * 0.88 : base * 1.2;
+  _rt.copy(bird.tgt).sub(bird.pos).normalize();
+  bird.dir.lerp(_rt, Math.min(1, dt * 2.5)).normalize();
+  bird.pos.addScaledVector(bird.dir, sp * dt);
+  const fl = Math.max(heightAt(bird.pos.x, bird.pos.z), 0) + 35; if (bird.pos.y < fl) bird.pos.y += (fl - bird.pos.y) * Math.min(1, dt * 4);
+  const g = birdParts.g; g.lookAt(_rt.copy(bird.pos).sub(bird.dir)); 
+  bird.fl += dt * 9; birdParts.wl.rotation.z = Math.sin(bird.fl) * 0.6; birdParts.wr.rotation.z = -Math.sin(bird.fl) * 0.6;
+  if (d < 16) {
+    prog.S.birds++; const v = addScore(800); G.runStars += 10; if (G.mode !== 'stage') G.time += 5;
+    burst(bird.pos, 0xffd34a, 70); hitFlash(0.6); shake = 0.8; G.slowT = 0.25; sfx('catch');
+    flash('황금 새를 잡았어요! +' + v + ' ★10', '#ffd34a');
+    removeBird(); checkAch(); return;
+  }
+  if (bird.t <= 0 || d > 1400) { flash('황금 새가 날아갔어요', '#ffe7a0'); removeBird(); }
+}
+
+let balloonParts = null;
+const BALLOON_COLS = [[0xe8463a, 0xf6efe2], [0x2f7fd8, 0xffd23f], [0x3cae6b, 0xf6efe2], [0x8e4fd1, 0xff9a3c]];
+function addBalloon(b, seg) {
+  if (!balloonParts) {
+    const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16, a = t * Math.PI; pts.push(new THREE.Vector2(13.2 * Math.pow(Math.sin(a), 0.9) * (0.62 + 0.38 * t) + (i === 0 ? 1.2 : 0), -Math.cos(a) * 13)); }
+    const env = new THREE.LatheGeometry(pts, 16).toNonIndexed();
+    // stripe colours baked per gore (alternating segments)
+    const pos = env.attributes.position, col = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i += 3) {
+      const cx = (pos.getX(i) + pos.getX(i + 1) + pos.getX(i + 2)) / 3, cz = (pos.getZ(i) + pos.getZ(i + 1) + pos.getZ(i + 2)) / 3;
+      const gore = Math.floor(((Math.atan2(cz, cx) + Math.PI) / (Math.PI * 2)) * 16) % 2;
+      for (let k = 0; k < 3; k++) col[(i + k) * 3] = gore;
+    }
+    env.setAttribute('gore', new THREE.BufferAttribute(col, 3));
+    env.computeVertexNormals();
+    balloonParts = { env, basket: new THREE.BoxGeometry(2.6, 2, 2.6), rope: new THREE.CylinderGeometry(0.05, 0.05, 6, 4), mats: [] };
+    for (const [a, c] of BALLOON_COLS) {
+      const g = env.clone(), cc = g.attributes.gore.array, out = new Float32Array(cc.length), ca = new THREE.Color(a), cb = new THREE.Color(c);
+      for (let i = 0; i < cc.length; i += 3) { const k = cc[i] ? cb : ca; out[i] = k.r; out[i + 1] = k.g; out[i + 2] = k.b; }
+      g.setAttribute('color', new THREE.BufferAttribute(out, 3));
+      balloonParts.mats.push(g);
+    }
+    balloonParts.envMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    balloonParts.bMat = new THREE.MeshLambertMaterial({ color: 0x7a5530 });
+  }
+  const grp = new THREE.Group();
+  grp.add(new THREE.Mesh(balloonParts.mats[b.hue % 4], balloonParts.envMat));
+  const bk = new THREE.Mesh(balloonParts.basket, balloonParts.bMat); bk.position.y = -19; grp.add(bk);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const r = new THREE.Mesh(balloonParts.rope, balloonParts.bMat); r.position.set(sx * 1.6, -15.5, sz * 1.6); grp.add(r); }
+  grp.position.copy(b.pos); grp.rotation.y = b.hue;
+  decoGroup.add(grp);
+  balloons.push({ mesh: grp, base: b.pos.clone(), seg, near: false, ph: b.hue * 1.7 });
+}
+function addStorm(s, seg) {
+  const grp = new THREE.Group();
+  const mat = new THREE.SpriteMaterial({ map: puffTex, color: 0x50586a, transparent: true, opacity: 0.92, depthWrite: false, fog: true });
+  const rnd = mulberry32(seg * 31 + 7);
+  for (let i = 0; i < 9; i++) {
+    const sp = new THREE.Sprite(mat), a = rnd() * 6.28, rr = rnd() * 70;
+    sp.position.set(Math.cos(a) * rr, (rnd() - 0.4) * 50, Math.sin(a) * rr);
+    const sc = 120 + rnd() * 70; sp.scale.set(sc, sc * 0.8, 1); grp.add(sp);
+  }
+  grp.position.copy(s.pos);
+  decoGroup.add(grp);
+  storms.push({ mesh: grp, pos: s.pos.clone(), r: s.r, seg, mat, passed: false });
+}
+function checkPickups(dt) {
+  const mag = Math.max(PL.magnet || 1, G.magT > 0 ? 2.6 : 1), rad = 9 * mag;
+  for (let i = pickups.length - 1; i >= 0; i--) {
+    const k = pickups[i], d = k.pos.distanceTo(P.pos);
+    k.mesh.rotation.y += dt * 3;
+    if (mag > 1 && d < 40 * mag) k.pos.lerp(P.pos, Math.min(1, dt * 4));
+    if (d < rad) {
+      decoGroup.remove(k.mesh); pickups.splice(i, 1);
+      G.runStars++; prog.S.picked++; addScore(25);
+      sfx('star'); burst(k.pos, 0xffd84a, 14);
+    }
+  }
+}
+function checkBalloons(dt) {
+  for (const b of balloons) {
+    b.mesh.position.y = b.base.y + Math.sin(clock * 0.6 + b.ph) * 3;
+    b.mesh.position.x = b.base.x + Math.sin(clock * 0.21 + b.ph) * 2;
+    const c = b.mesh.position;
+    const dEnv = P.pos.distanceTo(c), dBk = _v.set(c.x, c.y - 19, c.z).distanceTo(P.pos);
+    const rolling = G.rollT > 0;
+    if (G.invT <= 0 && (dEnv < (rolling ? 8 : 12.5) || dBk < 4.5)) { if (shieldSave()) { b.near = true; continue; } return crash('열기구에 부딪혔어요'); }
+    if (!b.near && dEnv < 42) {
+      b.near = true; prog.S.near++;
+      const v = addScore(rolling ? 240 : 120); flash((rolling ? '회피 롤! +' : '아슬아슬! +') + v, '#9fffc8'); sfx('near'); hitFlash(0.5); shake = Math.max(shake, 0.4);
+    }
+  }
+  void dt;
+}
+let boltT = 1.5;
+function checkStorms(dt) {
+  let inside = false;
+  for (const s of storms) {
+    const d = s.pos.distanceTo(P.pos);
+    // thin the cloud out around the camera so the plane and the next ring stay visible inside
+    const dc = s.pos.distanceTo(camera.position), want = clamp((dc - s.r * 0.6) / (s.r * 0.9), 0.22, 0.92);
+    if (s.mat) s.mat.opacity += (want - s.mat.opacity) * Math.min(1, dt * 5);
+    if (d < s.r) { inside = true; s.inside = true; }
+    else if (s.inside && !s.passed) {
+      s.passed = true; prog.S.storms++;
+      const v = addScore(200); setTimeout(() => flash('폭풍 돌파! +' + v, '#cfe0ff'), 150);
+    }
+  }
+  G.inStorm = inside;
+  if (inside) {
+    shake = Math.max(shake, 0.55);
+    boltT -= dt;
+    if (boltT <= 0) { boltT = 1.2 + Math.random() * 1.8; fxEl.bolt.style.transition = 'none'; fxEl.bolt.style.opacity = 0.75; setTimeout(() => { fxEl.bolt.style.transition = 'opacity .35s'; fxEl.bolt.style.opacity = 0; }, 60); sfx('thunder'); }
+  }
+}
+
+/* =================== juice: ring bursts and wing trails =================== */
+const bursts = [];
+let trails = null;
+function buildFx() {
+  for (let b = 0; b < 3; b++) {
+    const N = 70, g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+    const m = new THREE.PointsMaterial({ size: 2.4, color: 0xffd060, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.visible = false; scene.add(pts);
+    bursts.push({ pts, vel: new Float32Array(N * 3), life: 0, n: N });
+  }
+  const N = 46, mk = () => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 2 * 3), 3));
+    g.setAttribute('aA', new THREE.BufferAttribute(new Float32Array(N * 2), 1));
+    const idx = []; for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    g.setIndex(idx);
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uC: { value: new THREE.Color(0xffffff) }, uO: { value: 0 } },
+      vertexShader: 'attribute float aA;varying float vA;void main(){vA=aA;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+      fragmentShader: 'uniform vec3 uC;uniform float uO;varying float vA;void main(){gl_FragColor=vec4(uC,vA*uO);}' });
+    const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; scene.add(mesh);
+    return { mesh, hist: [], N };
+  };
+  trails = [mk(), mk()];
+}
+function burst(pos, color, n) {
+  const b = bursts.reduce((a, c) => c.life < a.life ? c : a);
+  const p = b.pts.geometry.attributes.position.array, cnt = Math.min(n || 45, b.n);
+  for (let i = 0; i < b.n; i++) {
+    const j = i * 3;
+    if (i < cnt) {
+      p[j] = pos.x; p[j + 1] = pos.y; p[j + 2] = pos.z;
+      const u = Math.random() * 2 - 1, a = Math.random() * 6.283, s = Math.sqrt(1 - u * u), sp = 18 + Math.random() * 30;
+      b.vel[j] = Math.cos(a) * s * sp; b.vel[j + 1] = u * sp; b.vel[j + 2] = Math.sin(a) * s * sp;
+    } else { p[j + 1] = -1e5; b.vel[j] = b.vel[j + 1] = b.vel[j + 2] = 0; }
+  }
+  b.pts.geometry.attributes.position.needsUpdate = true;
+  b.pts.material.color.setHex(color); b.life = 0.9; b.pts.visible = true;
+}
+function updateFx(dt) {
+  for (const b of bursts) {
+    if (b.life <= 0) continue;
+    b.life -= dt;
+    const p = b.pts.geometry.attributes.position.array;
+    for (let j = 0; j < p.length; j += 3) { p[j] += b.vel[j] * dt; p[j + 1] += b.vel[j + 1] * dt; p[j + 2] += b.vel[j + 2] * dt; b.vel[j] *= 0.96; b.vel[j + 1] *= 0.96; b.vel[j + 2] *= 0.96; }
+    b.pts.geometry.attributes.position.needsUpdate = true;
+    b.pts.material.opacity = clamp(b.life / 0.9, 0, 1);
+    if (b.life <= 0) b.pts.visible = false;
+  }
+  updateTrails(dt);
+}
+const _tp = new THREE.Vector3(), _tw = new THREE.Vector3(), _tc2 = new THREE.Vector3();
+let trailO = 0;
+function resetTrails() { if (trails) for (const t of trails) t.hist.length = 0; }
+function updateTrails(dt) {
+  if (!trails || !plane) return;
+  const fancy = prog.trail !== 'white';
+  const want = G.state === 'play' || G.state === 'title' ? clamp((Math.abs(P.roll) - 0.55) * 2.5, 0, 1) * 0.55 + (G.boosting || G.burst > 0 ? 0.6 : 0) + (G.fever > 0 ? 0.7 : 0) + (fancy ? 0.35 : 0) + (G.rollT > 0 ? 0.5 : 0) : 0;
+  const tr = TRAILS.find(q => q.id === prog.trail) || TRAILS[0];
+  trailO += (clamp(want, 0, 0.9) - trailO) * Math.min(1, dt * 4);
+  const tips = plane.userData.tips;
+  plane.updateMatrixWorld();
+  for (let s = 0; s < 2; s++) {
+    const t = trails[s];
+    t.mesh.material.uniforms.uO.value = trailO;
+    if (G.fever > 0) t.mesh.material.uniforms.uC.value.setHex(0xffd25a);
+    else if (tr.c < 0) t.mesh.material.uniforms.uC.value.setHSL((clock * 0.35 + s * 0.25) % 1, 1, 0.62);
+    else t.mesh.material.uniforms.uC.value.setHex(fancy ? tr.c : G.burst > 0 ? 0xbfeaff : 0xffffff);
+    t.mesh.visible = trailO > 0.01 && plane.visible;
+    const tp = _tp.set(tips[s][0], tips[s][1], tips[s][2]).applyMatrix4(plane.matrixWorld);
+    t.hist.unshift(tp.clone()); if (t.hist.length > t.N) t.hist.pop();
+    if (!t.mesh.visible) continue;
+    const pos = t.mesh.geometry.attributes.position.array, aa = t.mesh.geometry.attributes.aA.array, H = t.hist;
+    for (let i = 0; i < t.N; i++) {
+      const p = H[Math.min(i, H.length - 1)], q = H[Math.min(i + 1, H.length - 1)];
+      _tw.copy(p).sub(q); _tc2.copy(camera.position).sub(p); _tw.cross(_tc2);
+      const l = _tw.length(), w = 0.32 * (1 - i / t.N) + 0.05;
+      if (l > 1e-6) _tw.multiplyScalar(w / l); else _tw.set(0, w, 0);
+      const j = i * 6;
+      pos[j] = p.x + _tw.x; pos[j + 1] = p.y + _tw.y; pos[j + 2] = p.z + _tw.z;
+      pos[j + 3] = p.x - _tw.x; pos[j + 4] = p.y - _tw.y; pos[j + 5] = p.z - _tw.z;
+      aa[i * 2] = aa[i * 2 + 1] = (1 - i / t.N) * (i < H.length - 1 ? 1 : 0);
+    }
+    t.mesh.geometry.attributes.position.needsUpdate = true; t.mesh.geometry.attributes.aA.needsUpdate = true;
+  }
+}
+
+/* =================== input: tilt =================== */
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function screenAngle() {
+  const so = screen.orientation;
+  if (so && typeof so.angle === 'number') return so.angle;
+  return typeof window.orientation === 'number' ? window.orientation : 0;
+}
+function onMotion(e) {
+  const g = e.accelerationIncludingGravity;
+  if (!g || g.x == null || g.y == null || g.z == null) return;
+  let ax = g.x, ay = g.y, az = g.z;
+  if (IOS) { ax = -ax; ay = -ay; az = -az; }
+  const a = screenAngle() * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  const sx = ax * c - ay * s, sy = ax * s + ay * c;
+  const roll = Math.atan2(-sx, Math.hypot(sy, az)), pitch = Math.atan2(sy, az);
+  if (!sensor.have) { sensor.roll = roll; sensor.pitch = pitch; }
+  sensor.roll += (roll - sensor.roll) * 0.3; sensor.pitch += (pitch - sensor.pitch) * 0.3;
+  sensor.have = true;
+  if (!sensor.ok) { sensor.ok = true; updateCtlChip(); }
+}
+window.addEventListener('devicemotion', onMotion);
+function calibrate() { sensor.roll0 = sensor.roll; sensor.pitch0 = sensor.pitch; }
+function dz(v) { const d = 0.07; return Math.abs(v) < d ? 0 : (v - Math.sign(v) * d) / (1 - d); }
+function tiltInput() {
+  if (!sensor.ok) return [0, 0];
+  const k = settings.sens;
+  return [dz(clamp((sensor.roll - sensor.roll0) / (0.42 / k), -1, 1)), dz(clamp((sensor.pitch - sensor.pitch0) / (0.36 / k), -1, 1))];
+}
+let motionAsked = false;
+async function askMotionPermission() {
+  if (motionAsked) return; // 첫 '비행 시작' 탭에서 한 번만 물어요
+  motionAsked = true;
+  try {
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') await DeviceMotionEvent.requestPermission();
+  } catch (e) { /* refused: touch controls still work */ }
+}
+let ctlChecked = false;
+function updateCtlChip() {
+  const dot = $('ctlDot'), txt = $('ctlText');
+  if (sensor.ok) { dot.className = 'dot'; txt.textContent = '기울기 조종 켜짐'; }
+  else if (IOS && !motionAsked) { dot.className = 'dot'; txt.textContent = '출발하면 기울기 조종이 켜져요'; }
+  else if (ctlChecked) { dot.className = 'dot warn'; txt.textContent = '이 화면에선 기울기를 못 써서 터치로 조종해요'; }
+}
+setTimeout(() => { ctlChecked = true; updateCtlChip(); }, 1500);
+
+/* =================== input: touch joystick & keys =================== */
+const joy = { id: null, ox: 0, oy: 0 };
+const joyEl = $('joy'), joyKnob = joyEl.firstElementChild;
+function playing() { return G.state === 'play'; }
+document.addEventListener('pointerdown', e => {
+  if (!playing() || joy.id !== null) return;
+  if (e.target.closest('button')) return;
+  if (e.clientX > W.w * 0.62) return;
+  joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY;
+  joyEl.style.left = e.clientX + 'px'; joyEl.style.top = e.clientY + 'px';
+  joyKnob.style.transform = ''; joyEl.classList.remove('hide');
+  $('touchHint').style.opacity = 0;
+});
+document.addEventListener('pointermove', e => {
+  if (e.pointerId !== joy.id) return;
+  let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const l = Math.hypot(dx, dy), m = 50;
+  if (l > m) { dx *= m / l; dy *= m / l; }
+  input.jx = dx / m; input.jy = -dy / m;
+  joyKnob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+});
+function endJoy(e) { if (e.pointerId !== joy.id) return; joy.id = null; input.jx = input.jy = 0; joyEl.classList.add('hide'); }
+document.addEventListener('pointerup', endJoy); document.addEventListener('pointercancel', endJoy);
+const boostBtn = $('boostBtn');
+boostBtn.addEventListener('pointerdown', e => { e.preventDefault(); input.tboost = true; boostBtn.classList.add('on'); });
+const boostOff = () => { input.tboost = false; boostBtn.classList.remove('on'); };
+boostBtn.addEventListener('pointerup', boostOff); boostBtn.addEventListener('pointerleave', boostOff); boostBtn.addEventListener('pointercancel', boostOff);
+const rollBtn = $('rollBtn');
+rollBtn.addEventListener('pointerdown', e => { e.preventDefault(); rollBtn.classList.add('on'); doRoll(); });
+const rollOff = () => rollBtn.classList.remove('on');
+rollBtn.addEventListener('pointerup', rollOff); rollBtn.addEventListener('pointerleave', rollOff); rollBtn.addEventListener('pointercancel', rollOff);
+const keys = {};
+addEventListener('keydown', e => {
+  if (!e.repeat && (e.code === 'KeyQ' || e.code === 'KeyE')) doRoll(e.code === 'KeyQ' ? -1 : 1);
+  keys[e.code] = true;
+  if ((e.code === 'Escape' || e.code === 'KeyP') && (G.state === 'play' || G.state === 'paused')) { G.state === 'play' ? pause() : resume(); }
+  if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+function keyInput() {
+  input.kx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
+  input.ky = (keys.ArrowUp || keys.KeyW ? 1 : 0) - (keys.ArrowDown || keys.KeyS ? 1 : 0);
+  input.kboost = !!(keys.Space || keys.ShiftLeft || keys.ShiftRight);
+}
+
+/* =================== audio =================== */
+let AC = null, eng = null;
+function initAudio() {
+  if (AC || HEADLESS) return;
+  try {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    AC = new C();
+    const master = AC.createGain(); master.gain.value = settings.sound ? 0.9 : 0; master.connect(AC.destination);
+    const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 52;
+    const o2 = AC.createOscillator(); o2.type = 'square'; o2.frequency.value = 26;
+    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380;
+    const eg = AC.createGain(); eg.gain.value = 0;
+    o.connect(lp); o2.connect(lp); lp.connect(eg); eg.connect(master);
+    const buf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    const ns = AC.createBufferSource(); ns.buffer = buf; ns.loop = true;
+    const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 0.6;
+    const wg = AC.createGain(); wg.gain.value = 0;
+    ns.connect(bp); bp.connect(wg); wg.connect(master);
+    o.start(); o2.start(); ns.start();
+    eng = { o, o2, eg, wg, bp, master };
+  } catch (e) { AC = null; }
+}
+function setSound(on) { if (eng) eng.master.gain.setTargetAtTime(on ? 0.9 : 0, AC.currentTime, 0.05); }
+function tone(f, t0, dur, vol, type) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(eng.master); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function noise(t0, dur, vol, f0, f1, type) {
+  const b = AC.createBuffer(1, Math.floor(AC.sampleRate * dur), AC.sampleRate), c = b.getChannelData(0);
+  for (let i = 0; i < c.length; i++) c[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / c.length, 2);
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  f.type = type || 'lowpass'; f.frequency.setValueAtTime(f0, t0); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t0 + dur); g.gain.value = vol;
+  s.buffer = b; s.connect(f); f.connect(g); g.connect(eng.master); s.start(t0);
+}
+function sfx(kind, perfect) {
+  if (!AC || !eng || !settings.sound) return;
+  // ElevenLabs 녹음 소리(kk-sfx.js)를 먼저 틀고, 못 틀면 아래 합성 소리
+  if (window.kkSample) {
+    const o = kind === 'ring' ? { pitch: Math.pow(2, Math.min(G.combo, 12) / 24) * (perfect ? 1.12 : 1) } : kind === 'thunder' ? { pitch: 0.65 } : kind === 'bird' ? { pitch: 1.5, vol: 0.7 } : null;
+    if (window.kkSample(kind, o || undefined)) return;
+  }
+  const t = AC.currentTime;
+  if (kind === 'ring') {
+    const k = Math.pow(2, Math.min(G.combo, 12) / 24);   // rises with the combo
+    (perfect ? [880, 1320] : [660, 990]).forEach((f, i) => tone(f * k, t + i * 0.09, 0.35, 0.2));
+  } else if (kind === 'crash') noise(t, 0.8, 0.7, 900);
+  else if (kind === 'star') { tone(1568, t, 0.12, 0.12, 'triangle'); tone(2093, t + 0.05, 0.16, 0.1, 'triangle'); }
+  else if (kind === 'boost') noise(t, 0.7, 0.5, 300, 2400, 'bandpass');
+  else if (kind === 'near') noise(t, 0.45, 0.45, 2000, 400, 'bandpass');
+  else if (kind === 'thunder') noise(t, 1.6, 0.6, 260);
+  else if (kind === 'fever') [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.07, 0.3, 0.16, 'square'));
+  else if (kind === 'ach') { tone(988, t, 0.25, 0.14); tone(1319, t + 0.12, 0.4, 0.14); }
+  else if (kind === 'clear') [523, 659, 784, 659, 1047].forEach((f, i) => tone(f, t + i * 0.11, i === 4 ? 0.7 : 0.25, 0.17, 'triangle'));
+  else if (kind === 'whoosh') noise(t, 0.5, 0.5, 400, 3000, 'bandpass');
+  else if (kind === 'trick') [784, 988, 1319].forEach((f, i) => tone(f, t + i * 0.06, 0.22, 0.15, 'square'));
+  else if (kind === 'rush') [659, 784, 988, 1319, 1568].forEach((f, i) => tone(f, t + i * 0.06, 0.3, 0.15, 'triangle'));
+  else if (kind === 'power') { tone(523, t, 0.15, 0.15, 'square'); tone(1047, t + 0.08, 0.3, 0.15, 'square'); }
+  else if (kind === 'shield') { noise(t, 0.5, 0.5, 1500, 300, 'bandpass'); tone(330, t, 0.4, 0.18, 'sawtooth'); }
+  else if (kind === 'bird') [1319, 1568, 1319, 1760].forEach((f, i) => tone(f, t + i * 0.08, 0.14, 0.12, 'sine'));
+  else if (kind === 'catch') [784, 1047, 1319, 1568, 2093].forEach((f, i) => tone(f, t + i * 0.07, i === 4 ? 0.6 : 0.2, 0.17, 'triangle'));
+}
+function audioTick() {
+  if (!eng) return;
+  const t = AC.currentTime, on = G.state === 'play' ? 1 : G.state === 'title' ? 0.35 : 0;
+  const sp = P.speed / 120;
+  eng.eg.gain.setTargetAtTime(0.05 * on, t, 0.2);
+  eng.o.frequency.setTargetAtTime(48 + sp * 14 + (G.boosting ? 18 : 0), t, 0.3);
+  eng.o2.frequency.setTargetAtTime(24 + sp * 7 + (G.boosting ? 9 : 0), t, 0.3);
+  eng.wg.gain.setTargetAtTime(0.05 * on * sp, t, 0.3);
+  eng.bp.frequency.setTargetAtTime(500 + sp * 400, t, 0.3);
+}
+
+/* =================== flight =================== */
+function autopilot(dt, targetAltAbove, wander) {
+  // look ahead for terrain, gently weave
+  let g = 0;
+  for (let k = 1; k <= 4; k++) g = Math.max(g, heightAt(P.pos.x + P.dir.x * 140 * k, P.pos.z + P.dir.z * 140 * k));
+  const target = g + targetAltAbove;
+  const iy = clamp((target - P.pos.y) / 220 - P.pitch * 1.2, -0.8, 0.8);
+  const ix = wander ? Math.sin(clock * 0.13) * 0.35 + Math.sin(clock * 0.047) * 0.25 : 0;
+  return [ix, iy];
+}
+function flight(dt, ix, iy, boost) {
+  const maxBank = 1.15, maxPitch = 0.75, tr = PL.turn;
+  P.roll += (-ix * maxBank - P.roll) * Math.min(1, dt * 3.2 * Math.sqrt(tr));
+  let pt = iy * maxPitch;
+  if (P.pos.y > 1500) pt = Math.min(pt, -0.15 * (P.pos.y - 1500) / 100);
+  P.pitch += (pt - P.pitch) * Math.min(1, dt * 2.2);
+  // turn rate grows with speed so fast flight stays steerable instead of swinging wide
+  P.yaw += P.roll * 0.95 * tr * Math.sqrt(Math.max(1, P.speed / 120)) * dt;
+  const target = 120 * G.levelMul * PL.spd * (boost ? 1.6 : 1) * (G.burst > 0 ? 1.3 : 1) * (G.inStorm ? 0.88 : 1) - Math.sin(P.pitch) * 28;
+  P.speed += (target - P.speed) * Math.min(1, dt * 1.4);
+  const cp = Math.cos(P.pitch);
+  P.dir.set(-Math.sin(P.yaw) * cp, Math.sin(P.pitch), -Math.cos(P.yaw) * cp);
+  P.pos.addScaledVector(P.dir, P.speed * dt);
+  plane.position.copy(P.pos);
+  plane.rotation.set(P.pitch, P.yaw, P.roll + (G.state === 'play' ? rollStep(dt) : 0), 'YXZ');
+  const u = plane.userData;
+  if (u.prop) u.prop.rotation.z += dt * 60;
+  if (u.flame) { const f = boost || G.burst > 0 ? 1.7 : 0.8; u.flame.scale.set(1, 1, 1).multiplyScalar(f + Math.sin(clock * 40) * 0.08); u.flame.position.z = 4.85 + 1.5 * f; }
+  if (u.lamp) u.lamp.material.color.setHSL(0.24, 1, 0.55 + Math.sin(clock * 6) * 0.15);
+}
+const camT = new THREE.Vector3(), camL = new THREE.Vector3();
+let camInit = false, shake = 0, camFov = 64;
+function updateCamera(dt) {
+  camT.copy(P.pos).addScaledVector(P.dir, -17); camT.y += 4.8;
+  const gc = Math.max(heightAt(camT.x, camT.z), 0) + 6; if (camT.y < gc) camT.y = gc;
+  if (!camInit) { camera.position.copy(camT); camInit = true; }
+  camera.position.lerp(camT, 1 - Math.exp(-dt * 5));
+  camL.copy(P.pos).addScaledVector(P.dir, 26); camL.y += 1.5;
+  camera.lookAt(camL);
+  camera.rotateZ(P.roll * 0.32);
+  if (shake > 0) { camera.rotateZ((Math.random() - 0.5) * shake * 0.02); camera.rotateX((Math.random() - 0.5) * shake * 0.02); shake = Math.max(0, shake - dt * 3); }
+  const fov = G.burst > 0 ? 82 : G.boosting ? 74 : 64;
+  camFov += (fov - camFov) * Math.min(1, dt * 3);
+  G.fovKick = Math.max(0, G.fovKick - dt * 22);
+  const f2 = camFov + G.fovKick;
+  if (Math.abs(camera.fov - f2) > 0.02) { camera.fov = f2; camera.updateProjectionMatrix(); }
+  sky.position.copy(camera.position);
+  const tile = 14000 / 280;
+  ocean.position.x = Math.round(camera.position.x / tile) * tile; ocean.position.z = Math.round(camera.position.z / tile) * tile;
+  clouds.material.uniforms.uCam.value.copy(camera.position);
+}
+
+function step(dt) {
+  dt = Math.min(dt, 0.05);
+  if (G.slowT > 0 && G.state === 'play') { G.slowT -= dt; dt *= 0.35; }
+  clock += dt;
+  if (clouds) clouds.material.uniforms.uTime.value = clock;
+  if (ocean) ocean.material.normalMap.offset.set(clock * 0.012, clock * 0.007);
+  if (G.state === 'play') playStep(dt);
+  else if (G.state === 'title' || G.state === 'calib') { const a = autopilot(dt, 260, true); flight(dt, a[0], a[1], false); maybeRecenter(); updateCamera(dt); }
+  else if (G.state === 'over' && G.crashT > 0) { G.crashT -= dt; updateCamera(dt * 0.3); }
+  if (G.state !== 'paused') updateFx(dt);
+  if (scene) updateShieldMesh();
+  audioTick();
+}
+function playStep(dt) {
+  keyInput();
+  const t = tiltInput();
+  let ix = clamp(t[0] + input.jx + input.kx, -1, 1), iy = clamp(t[1] + input.jy + input.ky, -1, 1);
+  if (settings.invert) iy = -iy;
+  if (window.__AUTO) { const a = window.__AUTO(G, P, rings, dt, balloons); ix = a[0]; iy = a[1]; }
+  if (G.inStorm) { ix = clamp(ix + Math.sin(clock * 11.3) * 0.22 + Math.sin(clock * 4.1) * 0.12, -1, 1); iy = clamp(iy + Math.sin(clock * 8.7 + 1) * 0.16, -1, 1); }
+  input.ix = ix; input.iy = iy;
+  const want = input.kboost || input.tboost || !!window.__AUTOBOOST;
+  G.boosting = want && G.boost > 0.02;
+  const drain = G.fever > 0 ? 0 : 0.28 / PL.boost;
+  G.boost = clamp(G.boost + (G.boosting ? -drain : 0.035) * dt, 0, 1);
+  G.burst = Math.max(0, G.burst - dt);
+  if (G.fever > 0) { G.fever -= dt; if (G.fever <= 0) { G.fever = 0; flash('피버 끝', '#fff'); } }
+  flight(dt, ix, iy, G.boosting);
+  maybeRecenter();
+  G.runTime += dt;
+  if (G.mode === 'stage') G.elapsed += dt; else G.time -= dt;
+  checkRings(); if (G.state !== 'play') return;
+  checkPickups(dt);
+  checkPowers(dt);
+  checkBalloons(dt); if (G.state !== 'play') return;
+  checkStorms(dt);
+  birdStep(dt);
+  G.invT = Math.max(0, G.invT - dt);
+  const ground = heightAt(P.pos.x, P.pos.z), floor = Math.max(ground, 0), agl = P.pos.y - floor;
+  if (agl < 2.5) {
+    if (G.invT > 0) { P.pos.y = floor + 2.5; P.pitch = Math.max(P.pitch, 0.45); }
+    else if (!shieldSave()) return crash(ground > 0 ? '산에 부딪혔어요' : '바다에 빠졌어요');
+  }
+  // low-altitude bonus: the closer to the ground, the more it pays
+  if (agl < 38) {
+    G.skimT += dt; G.skimPts += dt * (agl < 18 ? 90 : 50) * comboMult() * (G.fever > 0 ? 2 : 1);
+    prog.S.skimBest = Math.max(prog.S.skimBest, Math.floor(G.skimT * 10) / 10);
+  } else if (G.skimT > 0) { endSkim(); }
+  if (G.mode !== 'stage' && G.time <= 0) { G.time = 0; return endRun('time'); }
+  if (G.mode === 'stage' && G.elapsed > Math.max(150, G.par * 4)) return endRun('slow');
+  const kmh = P.speed * 3.6; if (kmh > prog.S.topSpeed) prog.S.topSpeed = Math.round(kmh);
+  // warnings
+  let ahead = 0; for (let k = 1; k <= 3; k++) ahead = Math.max(ahead, heightAt(P.pos.x + P.dir.x * 90 * k, P.pos.z + P.dir.z * 90 * k));
+  G.warn = (agl < 45 && P.dir.y < -0.06) || ahead > P.pos.y - 20;
+  if (((G.runTime * 2) | 0) !== (((G.runTime - dt) * 2) | 0)) checkAch();
+  updateCamera(dt);
+}
+function endSkim() {
+  const pts = Math.round(G.skimPts);
+  if (G.skimT > 0.8 && pts > 0) { G.score += pts; flash('저공 비행 +' + pts, '#9fffc8'); }
+  G.skimT = 0; G.skimPts = 0;
+}
+function crash(why) {
+  G.endReason = why; shake = 1.5; sfx('crash');
+  G.crashT = 1.2; P.speed = 0; G.skimT = 0; G.skimPts = 0;
+  burst(P.pos, 0xff7a3a, 70);
+  endRun('crash');
+}
+
+/* =================== game flow =================== */
+function show(id, on) { $(id).classList.toggle('hide', !on); }
+const OVERLAYS = ['title', 'how', 'settings', 'calib', 'paused', 'over', 'modes', 'stages', 'hangar', 'achv'];
+function hideOverlays() { OVERLAYS.forEach(id => show(id, false)); }
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function dailyInfo() {
+  const d = new Date(), key = today(), seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+  return { key, seed, region: ((day % 4) + 4) % 4 };
+}
+let runOpts = { mode: 'endless' };
+function resetRun(keepScore) {
+  if (!keepScore) {
+    Object.assign(G, { score: 0, time: 45 + 3 * prog.up.fuel, rings: 0, combo: 0, level: 1, levelMul: 1, ringR: 18, boost: 1, revived: false, runTime: 0, elapsed: 0, runStars: 0,
+      burst: 0, fever: 0, inStorm: false, skimT: 0, skimPts: 0, endReason: '', lastGain: 0, rewardKind: '', doubled: false, banked: false,
+      birdNext: 35, birdDone: false });
+    G.mode = runOpts.mode;
+    let region = 0, rnd = Math.random, total = 0;
+    if (G.mode === 'stage') {
+      G.stage = runOpts.stage; region = Math.floor(G.stage / 3);
+      const sub = G.stage % 3; total = STAGE_N[sub];
+      G.levelMul = 1 + G.stage * 0.022; G.ringR = Math.max(12.5, 18 - G.stage * 0.5); G.level = 1 + Math.floor(G.stage / 2);
+      rnd = mulberry32(1000 * region + 100 * sub + 7);
+    } else if (G.mode === 'daily') {
+      const di = dailyInfo(); region = di.region; rnd = mulberry32(di.seed);
+    } else region = regionOpen(prog.region) ? prog.region : 0;
+    if (region !== G.region || RG !== REGIONS[region]) applyRegion(region);
+    P.pos.set(0, 420, 600); P.yaw = 0;
+    runOpts.rnd = rnd; runOpts.total = total;
+  }
+  const g = Math.max(heightAt(P.pos.x, P.pos.z), 0);
+  if (keepScore) P.pos.y = Math.max(P.pos.y, g + 260);
+  P.pitch = 0; P.roll = 0; P.speed = 120 * G.levelMul * PL.spd;
+  Object.assign(G, { shield: false, invT: 0, magT: 0, x2T: 0, rollT: 0, rollCd: 0, sinceRoll: 9, slowT: 0, fovKick: 0 });
+  P.dir.set(-Math.sin(P.yaw), 0, -Math.cos(P.yaw));
+  plane.visible = true; camInit = false; resetTrails();
+  maybeRecenter(true);
+  startCourse(keepScore ? (G.mode === 'endless' ? Math.random : runOpts.rnd) : runOpts.rnd, keepScore ? 0 : runOpts.total);
+}
+function useStartItems() {
+  const used = [];
+  if (PL.startShield) G.shield = true;
+  for (const it of ITEMS) {
+    if (!prog.autoUse[it.id] || prog.items[it.id] <= 0) continue;
+    if (it.id === 'shield' && G.shield) continue;
+    prog.items[it.id]--; used.push(it.name);
+    if (it.id === 'shield') G.shield = true;
+    else if (it.id === 'magnet') G.magT = 20;
+    else if (it.id === 'x2') G.x2T = 15;
+    else if (it.id === 'rocket') { G.burst = 3; G.boost = 1; P.speed *= 1.2; }
+  }
+  if (used.length) { saveProg(); setTimeout(() => flash(used.join(' · '), '#8fdcff'), 1300); }
+  return used;
+}
+function beginPlay() {
+  hideOverlays(); show('hud', true);
+  G.state = 'play';
+  useStartItems();
+  $('touchHint').style.opacity = sensor.ok ? 0 : 1;
+  setTimeout(() => { $('touchHint').style.opacity = 0; }, 5000);
+  flash(G.mode === 'stage' ? '스테이지 ' + stageName(G.stage) + ' 출발!' : G.mode === 'daily' ? '오늘의 비행 · ' + RG.name : '출발! · ' + RG.name, '#fff');
+}
+async function startRun(opts) {
+  runOpts = Object.assign({ mode: 'endless' }, opts || {});
+  initAudio(); if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+  goFullscreen();
+  await askMotionPermission();
+  resetRun(false);
+  if (sensor.ok) { hideOverlays(); show('calib', true); G.state = 'calib'; }
+  else beginPlay();
+}
+const startGame = () => startRun({ mode: 'endless' });
+const restartRun = () => startRun(Object.assign({}, runOpts));
+function goFullscreen() {
+  if (HEADLESS || GLCTX) return;
+  try {
+    const de = document.documentElement;
+    if (!document.fullscreenElement && de.requestFullscreen) de.requestFullscreen({ navigationUI: 'hide' }).then(() => {
+      if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+    }).catch(() => {});
+  } catch (e) {}
+}
+function pause() { if (G.state !== 'play') return; G.state = 'paused'; show('paused', true); boostOff(); }
+function resume() { if (G.state !== 'paused') return; show('paused', false); G.state = 'play'; }
+function toTitle() {
+  if (G.state === 'play' || G.state === 'paused') bankRun();
+  clearCourse(); hideOverlays(); show('hud', false); show('title', true); G.state = 'title';
+  G.fever = 0; G.burst = 0; G.inStorm = false;
+  plane.visible = true; P.speed = 120; G.levelMul = 1;
+  refreshTitle();
+}
+// stars collected in a run go to the wallet once, however the run ends
+function bankRun() {
+  if (G.banked) return 0;
+  G.banked = true;
+  prog.stars += G.runStars; prog.S.runs++;
+  prog.S.bestScore = Math.max(prog.S.bestScore, G.score);
+  checkAch(); saveProg();
+  return G.runStars;
+}
+const stageName = i => (Math.floor(i / 3) + 1) + '-' + (i % 3 + 1);
+const starStr = n => '★'.repeat(n) + '<s>' + '★'.repeat(3 - n) + '</s>';
+function setOverLabels(a, b, c) { $('oL1').textContent = a; $('oL2').textContent = b; $('oL3').textContent = c; }
+function stageClear() {
+  if (G.state !== 'play') return;
+  endSkim();
+  G.state = 'over'; G.boosting = false; boostOff();
+  const t = Math.round(G.elapsed * 10) / 10, par = G.par;
+  const stars = t <= par ? 3 : t <= par * 1.25 ? 2 : 1;
+  const key = 's' + G.stage, prev = prog.stage[key] || { stars: 0, time: 0 };
+  const gainStars = Math.max(0, stars - prev.stars) * 5;
+  prog.stage[key] = { stars: Math.max(prev.stars, stars), time: prev.time ? Math.min(prev.time, t) : t };
+  const wasUnlocked = prog.unlocked;
+  prog.unlocked = Math.max(prog.unlocked, Math.min(12, G.stage + 2));
+  prog.stars += gainStars;
+  const runGain = bankRun();
+  G.lastGain = runGain + gainStars;
+  sfx('clear'); burst(P.pos, 0x7dffa0, 70);
+  $('overTitle').textContent = '스테이지 ' + stageName(G.stage) + ' 클리어!';
+  $('oStars').innerHTML = starStr(stars); show('oStars', true);
+  const nextReg = prog.unlocked > wasUnlocked && (prog.unlocked - 1) % 3 === 0 && prog.unlocked <= 12 ? ' 새 지역 ' + REGIONS[(prog.unlocked - 1) / 3].name + '이 열렸어요!' : '';
+  $('overWhy').textContent = (stars === 3 ? '목표 시간 안에 완주했어요.' : '별 3개 목표는 ' + par.toFixed(1) + '초예요. 부스터와 파란 링으로 시간을 줄여 보세요.') + nextReg;
+  $('oScore').textContent = t.toFixed(1) + '초'; $('oRings').textContent = G.rings + '/' + G.total; $('oBest').textContent = prog.stage[key].time.toFixed(1) + '초';
+  setOverLabels('기록', '통과한 링', '최고 기록');
+  show('newbest', !prev.time || t < prev.time);
+  $('newbest').textContent = prev.time ? '최고 기록을 줄였어요!' : '처음 클리어했어요!';
+  $('oGain').textContent = '별 조각 +' + G.lastGain + (gainStars ? ' (별 보상 ' + gainStars + ' 포함)' : '');
+  const hasNext = G.stage < 11;
+  show('nextBtn', hasNext); $('againBtn').textContent = '다시 도전';
+  show('reviveBtn', false);
+  show('doubleBtn', G.lastGain > 0 && !!adReady());
+  checkAch(); saveProg();
+  setTimeout(() => { if (G.state === 'over') { show('hud', false); show('over', true); } }, 700);
+  if (!prog.noAds) safeCall(() => adsBridge() && adsBridge().onGameOver(G.score, G.rings));
+}
+function endRun(kind) {
+  endSkim();
+  G.state = 'over'; G.boosting = false; boostOff();
+  if (kind === 'crash') plane.visible = false;
+  const stage = G.mode === 'stage';
+  let nb = false;
+  if (G.mode === 'endless') { nb = G.score > best; if (nb) { best = G.score; store.set('best', best); } }
+  if (G.mode === 'daily') {
+    const di = dailyInfo();
+    if (prog.daily.date !== di.key) prog.daily = { date: di.key, best: 0 };
+    nb = G.score > prog.daily.best; if (nb) prog.daily.best = G.score;
+    if (G.rings >= 10) prog.S.dailies++;
+  }
+  G.lastGain = bankRun();
+  show('oStars', false); show('nextBtn', false);
+  $('againBtn').textContent = stage ? '다시 도전' : '다시 날기';
+  $('overTitle').textContent = kind === 'crash' ? '추락했어요' : kind === 'slow' ? '시간이 너무 지났어요' : '비행 시간 종료';
+  $('overWhy').textContent = kind === 'crash' ? G.endReason + '. ' + (G.endReason.includes('열기구') ? '열기구는 링 옆으로 비켜 있어요. 스치기만 하면 보너스예요.' : '지면 주의 표시가 뜨면 미리 기수를 올려 보세요.')
+    : kind === 'slow' ? '다음 링 방향은 화면 가장자리 화살표가 알려줘요.' : '링을 연달아 지나면 시간이 더 오래 버텨요. 12연속이면 피버 타임!';
+  if (stage) {
+    $('oScore').textContent = G.rings + '/' + G.total; $('oRings').textContent = G.elapsed.toFixed(1) + '초'; $('oBest').textContent = G.par.toFixed(1) + '초';
+    setOverLabels('통과한 링', '비행 시간', '별 3개 목표');
+  } else {
+    $('oScore').textContent = G.score; $('oRings').textContent = G.rings; $('oBest').textContent = G.mode === 'daily' ? prog.daily.best : best;
+    setOverLabels('점수', '통과한 링', G.mode === 'daily' ? '오늘 최고' : '최고 기록');
+  }
+  show('newbest', nb); $('newbest').textContent = G.mode === 'daily' ? '오늘의 최고 기록이에요!' : '새 최고 기록이에요!';
+  $('oGain').textContent = G.lastGain ? '별 조각 +' + G.lastGain : '';
+  const canRevive = !stage && !G.revived && adReady();
+  show('reviveBtn', !!canRevive);
+  show('doubleBtn', G.lastGain > 0 && !!adReady());
+  setTimeout(() => { if (G.state === 'over') { show('hud', false); show('over', true); } }, kind === 'crash' ? 1100 : 300);
+  if (!prog.noAds) safeCall(() => adsBridge() && adsBridge().onGameOver(G.score, G.rings));
+}
+/* ---- optional native ad hooks (Android wrapper provides window.AndroidAds) ---- */
+function adsBridge() { return window.AndroidAds || null; }
+function safeCall(f) { try { return f(); } catch (e) { return null; } }
+const adReady = () => !!(adsBridge() && safeCall(() => adsBridge().isRewardedReady()));
+function showAd(kind) { G.rewardKind = kind; safeCall(() => adsBridge().showRewarded()); }
+function onShopReward() {
+  G.rewardKind = '';
+  const k = today(); if (prog.adDay.date !== k) prog.adDay = { date: k, n: 0 };
+  if (prog.adDay.n >= 3) return;
+  prog.adDay.n++; prog.stars += 30; saveProg(); sfx('star'); refreshShop(); refreshTitle();
+  flash('별 조각 +30', '#ffc94a');
+}
+// Google Play Billing placeholder: the app calls this after a verified purchase
+window.onPurchaseComplete = function (sku) {
+  const pk = PACKS.find(q => q.sku === sku); if (!pk) return;
+  if (pk.sku === 'no_ads') prog.noAds = true; else prog.stars += pk.stars;
+  saveProg(); sfx('ach'); refreshShop(); refreshTitle();
+};
+window.onRewardFailed = function () { G.rewardKind = ''; };
+window.onRewardEarned = function () {
+  if (G.rewardKind === 'shop') return onShopReward();
+  if (G.state !== 'over') return;
+  const kind = G.rewardKind || 'revive'; G.rewardKind = '';
+
+  if (kind === 'double') {
+    if (G.doubled || !G.lastGain) return;
+    G.doubled = true; prog.stars += G.lastGain; saveProg();
+    $('oGain').textContent = '별 조각 +' + G.lastGain * 2 + ' (광고 보너스 2배)'; show('doubleBtn', false); sfx('star');
+    return;
+  }
+  if (G.mode === 'stage' || G.revived) return;
+  G.revived = true; G.banked = false; G.runStars = 0; G.time = Math.max(G.time, 0) + 15;
+  resetRun(true); hideOverlays(); show('hud', true); G.state = 'play'; flash('+15초 · 이어서 비행', '#ffc94a');
+};
+
+let msgT = null;
+function flash(text, color) {
+  const m = $('hMsg'); m.textContent = text; m.style.color = color || '#fff'; m.classList.add('show');
+  clearTimeout(msgT); msgT = setTimeout(() => m.classList.remove('show'), 1100);
+}
+const fxEl = { speed: $('speed'), storm: $('storm'), vig: $('vig'), hit: $('hit'), bolt: $('bolt') };
+function hitFlash(a) { const h = fxEl.hit; h.style.transition = 'none'; h.style.opacity = a; setTimeout(() => { h.style.transition = 'opacity .45s'; h.style.opacity = 0; }, 30); }
+
+/* ---- achievements ---- */
+const toastQ = []; let toastBusy = false;
+function checkAch() {
+  for (const a of ACH) {
+    if (prog.ach[a.id]) continue;
+    if (a.val() >= a.goal) { prog.ach[a.id] = 1; prog.stars += a.rew; toastQ.push(a); saveProg(); }
+  }
+  if (!toastBusy && toastQ.length) nextToast();
+}
+function nextToast() {
+  const a = toastQ.shift(); if (!a) { toastBusy = false; return; }
+  toastBusy = true;
+  const el = $('toast'); el.innerHTML = '업적 달성 · <b>' + a.name + '</b> · 별 조각 +' + a.rew; el.classList.add('show'); sfx('ach');
+  setTimeout(() => { el.classList.remove('show'); setTimeout(nextToast, 400); }, 2400);
+  refreshTitle();
+}
+
+/* =================== HUD =================== */
+const hud = { score: $('score'), time: $('time'), lvl: $('lvl'), combo: $('hCombo'), spd: $('spd'), alt: $('alt'), rings: $('rings'), bar: $('boostBar'), warn: $('hWarn'), tbox: $('hTime'), marker: $('marker'),
+  prog: $('hProg'), stars: $('runStars'), skim: $('hSkim'), fever: $('hFever'), pow: $('hPow'), bird: $('hBird'), pop: $('hPop'), bmark: $('bmark') };
+let popN = 0;
+function comboPop() {
+  if (G.combo < 3) return;
+  const el = hud.pop; el.textContent = G.combo + ' 연속!'; el.style.color = G.combo >= 12 ? '#ffc94a' : G.combo >= 6 ? '#ff9be0' : '#fff';
+  el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); popN++;
+}
+function placeMark(root, dot, arr, pos) {
+  _p.copy(pos).project(camera);
+  const pad = 46; let x = (_p.x * 0.5 + 0.5) * W.w, y = (-_p.y * 0.5 + 0.5) * W.h;
+  if (_p.z < 1 && x > pad && x < W.w - pad && y > pad && y < W.h - pad) { dot.style.display = ''; arr.classList.add('hide'); }
+  else {
+    dot.style.display = 'none'; arr.classList.remove('hide');
+    _p.copy(pos).applyMatrix4(camera.matrixWorldInverse);
+    let ang = Math.atan2(-_p.y, _p.x);
+    if (_p.z > 0 && Math.abs(_p.x) < 1 && Math.abs(_p.y) < 1) ang = Math.PI / 2;
+    const rx = W.w / 2 - pad, ry = W.h / 2 - pad, c = Math.cos(ang), s = Math.sin(ang), k = 1 / Math.max(Math.abs(c) / rx, Math.abs(s) / ry);
+    x = W.w / 2 + c * k; y = W.h / 2 + s * k;
+    arr.style.transform = 'rotate(' + (ang * 180 / Math.PI + 90).toFixed(1) + 'deg)';
+  }
+  root.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+}
+const mk = { ring: hud.marker.children[0], arr: hud.marker.children[1], d: hud.marker.children[2] };
+let lastHud = {};
+function setTxt(el, k, v) { if (lastHud[k] !== v) { lastHud[k] = v; el.textContent = v; } }
+function setOp(el, k, v) { v = Math.round(v * 20) / 20; if (lastHud[k] !== v) { lastHud[k] = v; el.style.opacity = v; } }
+const _p = new THREE.Vector3();
+function updateHud() {
+  const playingNow = G.state === 'play';
+  setOp(fxEl.speed, 'fs', playingNow ? clamp((P.speed - 160) / 110, 0, 1) * 0.5 + (G.burst > 0 ? 0.35 : 0) : 0);
+  setOp(fxEl.storm, 'fst', playingNow && G.inStorm ? 1 : 0);
+  setOp(fxEl.vig, 'fv', playingNow && G.fever > 0 ? 0.55 + Math.sin(clock * 8) * 0.15 : 0);
+  if (!playingNow) return;
+  const stage = G.mode === 'stage';
+  setTxt(hud.score, 's', G.score);
+  setTxt(hud.time, 't', stage ? G.elapsed.toFixed(1) : Math.ceil(G.time));
+  hud.tbox.classList.toggle('low', !stage && G.time < 8);
+  setTxt(hud.lvl, 'l', stage ? '목표 ' + G.par.toFixed(1) + '초' : '레벨 ' + G.level);
+  setTxt(hud.prog, 'p', stage ? '링 ' + G.rings + ' / ' + G.total : '');
+  const mult = comboMult();
+  setTxt(hud.combo, 'c', mult > 1 ? '×' + mult + (G.combo >= 3 ? ' · ' + G.combo + '연속' : '') : '');
+  setTxt(hud.stars, 'st', G.runStars);
+  setTxt(hud.spd, 'v', Math.round(P.speed * 3.6));
+  setTxt(hud.alt, 'a', Math.round(P.pos.y));
+  setTxt(hud.rings, 'r', G.rings);
+  hud.bar.style.transform = 'scaleX(' + G.boost.toFixed(3) + ')';
+  hud.warn.classList.toggle('show', !!G.warn);
+  const sk = G.skimT > 0.3;
+  hud.skim.classList.toggle('show', sk);
+  if (sk) setTxt(hud.skim, 'sk', '저공 비행 +' + Math.round(G.skimPts));
+  hud.fever.classList.toggle('show', G.fever > 0);
+  const pw = (G.shield ? '<i style="color:#8fdcff">방패</i>' : '') + (G.magT > 0 ? '<i style="color:#d9a8ff">자석 ' + Math.ceil(G.magT) + '</i>' : '') + (G.x2T > 0 ? '<i style="color:#ffb27a">점수 2배 ' + Math.ceil(G.x2T) + '</i>' : '');
+  if (lastHud.pw !== pw) { lastHud.pw = pw; hud.pow.innerHTML = pw; }
+  rollBtn.classList.toggle('cd', G.rollCd > 0);
+  hud.bird.classList.toggle('show', !!bird);
+  if (bird) {
+    setTxt(hud.bird, 'bd', '황금 새 ' + Math.round(bird.pos.distanceTo(P.pos)) + 'm · ' + Math.ceil(bird.t) + '초');
+    hud.bmark.style.display = ''; placeMark(hud.bmark, hud.bmark.children[0], hud.bmark.children[1], bird.pos);
+  } else hud.bmark.style.display = 'none';
+  const r = rings[0];
+  if (!r) { hud.marker.style.display = 'none'; return; }
+  hud.marker.style.display = '';
+  _p.copy(r.pos).project(camera);
+  const dist = Math.round(r.pos.distanceTo(P.pos));
+  const inFront = _p.z < 1;
+  let x = (_p.x * 0.5 + 0.5) * W.w, y = (-_p.y * 0.5 + 0.5) * W.h;
+  const pad = 46, padTop = 120; // 위쪽은 남은 시간 숫자와 겹치지 않게 더 띄워요
+  if (inFront && x > pad && x < W.w - pad && y > padTop && y < W.h - pad) {
+    mk.ring.style.display = ''; mk.arr.classList.add('hide');
+    const s = clamp(r.r * 900 / Math.max(dist, 1) / 22, 0.6, 2.4);
+    mk.ring.style.transform = 'scale(' + s.toFixed(2) + ')';
+  } else {
+    mk.ring.style.display = 'none'; mk.arr.classList.remove('hide');
+    _p.copy(r.pos).applyMatrix4(camera.matrixWorldInverse);
+    let ang = Math.atan2(-_p.y, _p.x);
+    if (_p.z > 0 && Math.abs(_p.x) < 1 && Math.abs(_p.y) < 1) ang = Math.PI / 2;
+    const rx = W.w / 2 - pad, ry = W.h / 2 - pad;
+    const c = Math.cos(ang), s = Math.sin(ang), k = 1 / Math.max(Math.abs(c) / rx, Math.abs(s) / ry);
+    x = W.w / 2 + c * k; y = Math.max(padTop, W.h / 2 + s * k);
+    mk.arr.style.transform = 'rotate(' + (ang * 180 / Math.PI + 90).toFixed(1) + 'deg)';
+  }
+  hud.marker.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+  setTxt(mk.d, 'd', dist + 'm');
+}
+function updateBubble() {
+  if (G.state !== 'calib') return;
+  const b = $('bubble'), dx = clamp((sensor.roll - sensor.roll0) / 0.6, -1, 1), dy = clamp((sensor.pitch - sensor.pitch0) / 0.6, -1, 1);
+  b.style.transform = 'translate(' + (dx * 55).toFixed(1) + 'px,' + (-dy * 55).toFixed(1) + 'px)';
+}
+
+/* =================== renderer, sizing, quality =================== */
+let pr = 1, fpsAcc = 0, fpsN = 0, fpsChecked = 0;
+function qualityPR() {
+  const d = window.devicePixelRatio || 1;
+  return settings.quality === 'low' ? Math.min(d, 1) : settings.quality === 'high' ? Math.min(d, 2) : Math.min(d, 1.5);
+}
+function applyQuality() {
+  pr = qualityPR();
+  if (clouds) clouds.geometry.instanceCount = settings.quality === 'low' ? Math.floor(clouds.userData.max * 0.55) : clouds.userData.max;
+  if (renderer) { renderer.setPixelRatio(pr); renderer.setSize(W.w, W.h, false); }
+}
+function resize() {
+  W.w = Math.max(1, innerWidth); W.h = Math.max(1, innerHeight);
+  if (camera) { camera.aspect = W.w / W.h; camera.updateProjectionMatrix(); }
+  if (renderer) renderer.setSize(W.w, W.h, false);
+  if (G.state === 'play' && W.h > W.w) pause();
+}
+addEventListener('resize', resize);
+addEventListener('orientationchange', () => setTimeout(resize, 200));
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); if (AC) AC.suspend().catch(() => {}); } else if (AC) AC.resume().catch(() => {}); });
+
+function render() { if (renderer) renderer.render(scene, camera); }
+let lastT = 0;
+function loop(t) {
+  requestAnimationFrame(loop);
+  const dt = lastT ? (t - lastT) / 1000 : 0.016; lastT = t;
+  step(dt);
+  updateHud(); updateBubble();
+  render();
+  // auto quality: after a few seconds of flight, step down if frames are slow
+  if (settings.quality === 'auto' && G.state === 'play' && fpsChecked < 2) {
+    fpsAcc += dt; fpsN++;
+    if (fpsAcc > 3) {
+      const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; fpsChecked++;
+      if (fps < 42 && pr > 1) { pr = 1; renderer.setPixelRatio(1); renderer.setSize(W.w, W.h, false); }
+      else if (fps < 34) { clouds.geometry.instanceCount = Math.floor(clouds.userData.max * 0.55); }
+    }
+  }
+}
+
+/* =================== UI wiring =================== */
+function refreshTitle() {
+  $('bestTitle').textContent = best;
+  $('curTitle').textContent = prog.stars;
+  $('achCount').textContent = Object.keys(prog.ach).length + '/' + ACH.length;
+}
+function refreshModes() {
+  const cleared = clearedCount(), allStars = Object.keys(prog.stage).reduce((s, k) => s + (prog.stage[k].stars || 0), 0);
+  $('mStageInfo').textContent = '클리어 ' + cleared + '/12 · ★ ' + allStars + '/36';
+  $('mEndlessInfo').textContent = '최고 ' + best + '점 · ' + REGIONS[regionOpen(prog.region) ? prog.region : 0].name;
+  const di = dailyInfo();
+  $('mDailyInfo').textContent = REGIONS[di.region].name + ' · 오늘 최고 ' + (prog.daily.date === di.key ? prog.daily.best : 0) + '점';
+  const box = $('regChips'); box.innerHTML = '';
+  REGIONS.forEach((r, i) => {
+    const b = document.createElement('button'); b.className = 'reg'; b.type = 'button';
+    const open = regionOpen(i);
+    b.textContent = open ? r.name : '🔒 ' + r.name; b.disabled = !open;
+    b.setAttribute('aria-pressed', String(prog.region === i));
+    if (!open) b.title = '스테이지 ' + (i * 3) + '개를 깨면 열려요';
+    b.onclick = () => { prog.region = i; saveProg(); applyRegion(i); refreshModes(); };
+    box.appendChild(b);
+  });
+}
+function refreshStages() {
+  const g = $('sgrid'); g.innerHTML = '';
+  REGIONS.forEach((r, ri) => {
+    const lab = document.createElement('div'); lab.className = 'rn'; lab.textContent = r.name; g.appendChild(lab);
+    for (let s = 0; s < 3; s++) {
+      const i = ri * 3 + s, b = document.createElement('button'); b.className = 'sbtn'; b.type = 'button';
+      const rec = prog.stage['s' + i], open = i < prog.unlocked;
+      b.disabled = !open;
+      b.innerHTML = (open ? stageName(i) : '🔒') + '<small>' + (rec ? '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars) : open ? '링 ' + STAGE_N[s] + '개' : '') + '</small>';
+      if (open && !rec) b.classList.add('next');
+      b.onclick = () => startRun({ mode: 'stage', stage: i });
+      g.appendChild(b);
+    }
+  });
+}
+let shopTab = 'planes';
+const dayHash = k => { let h = 7; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; return h; };
+// today's deal: one thing you don't own yet, 40% off
+function dailyDeal() {
+  const pool = [];
+  PLANES.forEach(p => { if (p.cost && prog.owned.indexOf(p.id) < 0) pool.push({ kind: 'plane', id: p.id, name: p.name + ' 비행기', cost: p.cost }); });
+  PAINTS.forEach(p => { if (p.cost && prog.paints.indexOf(p.id) < 0) pool.push({ kind: 'paint', id: p.id, name: p.name + ' 도색', cost: p.cost }); });
+  TRAILS.forEach(p => { if (p.cost && prog.trails.indexOf(p.id) < 0) pool.push({ kind: 'trail', id: p.id, name: p.name + ' 비행운', cost: p.cost }); });
+  const k = today();
+  if (prog.deal.date !== k) prog.deal = { date: k, bought: false, pick: null };
+  if (!prog.deal.pick || !pool.some(q => q.kind === prog.deal.pick.kind && q.id === prog.deal.pick.id)) {
+    if (!pool.length || prog.deal.bought) return null;
+    prog.deal.pick = pool[Math.abs(dayHash(k)) % pool.length];
+  }
+  const d = Object.assign({}, prog.deal.pick); d.price = Math.ceil(d.cost * 0.6);
+  return d;
+}
+function grant(kind, id) {
+  if (kind === 'plane') { if (prog.owned.indexOf(id) < 0) prog.owned.push(id); prog.plane = id; setPlane(id); }
+  else if (kind === 'paint') { if (prog.paints.indexOf(id) < 0) prog.paints.push(id); prog.paint = id; applyPaint(); }
+  else if (kind === 'trail') { if (prog.trails.indexOf(id) < 0) prog.trails.push(id); prog.trail = id; }
+}
+function buy(cost, fn) {
+  if (prog.stars < cost) { flash('별 조각이 모자라요', '#ff9f8a'); return false; }
+  prog.stars -= cost; fn(); sfx('ach'); saveProg(); checkAch(); refreshShop(); refreshTitle(); return true;
+}
+function shopRow(html, btnText, enabled, onclick, pri) {
+  const d = document.createElement('div'); d.className = 'pl';
+  d.innerHTML = html;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (pri ? ' pri' : ''); b.textContent = btnText; b.disabled = !enabled;
+  b.onclick = onclick; d.insertBefore(b, d.children[1] || null);
+  return d;
+}
+const hex = c => '#' + c.toString(16).padStart(6, '0');
+function refreshShop() {
+  $('curHangar').textContent = prog.stars;
+  document.querySelectorAll('#shopTabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === shopTab)));
+  const dl = dailyDeal(), deal = $('deal');
+  if (dl) {
+    deal.style.display = ''; deal.innerHTML = '<b>오늘의 특가 · ' + dl.name + '</b>';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn pri'; b.innerHTML = '★ ' + dl.price + ' <s>' + dl.cost + '</s>';
+    b.disabled = prog.stars < dl.price; b.style.minHeight = '38px';
+    b.onclick = () => buy(dl.price, () => { grant(dl.kind, dl.id); prog.deal.bought = true; });
+    deal.appendChild(b);
+    const pp = document.createElement('p'); pp.textContent = '40% 할인 · 날짜가 바뀌면 새 특가가 나와요'; deal.appendChild(pp);
+  } else deal.style.display = 'none';
+  $('plList').style.display = shopTab === 'planes' ? 'flex' : 'none';
+  const L = $('shopList'); L.innerHTML = ''; L.style.display = shopTab === 'planes' ? 'none' : 'flex';
+  if (shopTab === 'planes') return refreshHangar();
+  if (shopTab === 'paint') PAINTS.forEach(pt => {
+    const own = prog.paints.indexOf(pt.id) >= 0, sel = prog.paint === pt.id;
+    const sw = pt.c ? '<span class="sw" style="background:linear-gradient(135deg,' + hex(pt.c[0]) + ' 55%,' + hex(pt.c[1]) + ' 55%)"></span>' : '<span class="sw" style="background:linear-gradient(135deg,#ccc 50%,#666 50%)"></span>';
+    const r = shopRow('<b>' + sw + pt.name + '</b><p>' + (pt.c ? '모든 비행기에 칠할 수 있어요' : '비행기마다 원래 색') + '</p>', sel ? '사용 중' : own ? '칠하기' : '★ ' + pt.cost,
+      !sel && (own || prog.stars >= pt.cost), () => own ? (prog.paint = pt.id, applyPaint(), saveProg(), refreshShop()) : buy(pt.cost, () => grant('paint', pt.id)), !own);
+    if (sel) r.classList.add('sel'); L.appendChild(r);
+  });
+  if (shopTab === 'trail') TRAILS.forEach(tr => {
+    const own = prog.trails.indexOf(tr.id) >= 0, sel = prog.trail === tr.id;
+    const sw = '<span class="sw" style="background:' + (tr.c < 0 ? 'linear-gradient(90deg,#f44,#fd4,#4f8,#4cf,#a6f)' : hex(tr.c)) + '"></span>';
+    const r = shopRow('<b>' + sw + tr.name + '</b><p>' + (tr.cost ? '날개 끝에서 늘 이 색 비행운이 나와요' : '선회·부스터 때만 보이는 흰 비행운') + '</p>', sel ? '사용 중' : own ? '고르기' : '★ ' + tr.cost,
+      !sel && (own || prog.stars >= tr.cost), () => own ? (prog.trail = tr.id, saveProg(), refreshShop()) : buy(tr.cost, () => grant('trail', tr.id)), !own);
+    if (sel) r.classList.add('sel'); L.appendChild(r);
+  });
+  if (shopTab === 'up') UPGRADES.forEach(u => {
+    const lv = prog.up[u.id], max = lv >= 5, cost = max ? 0 : UP_COST[lv];
+    const bars = '<span class="lv">' + [0, 1, 2, 3, 4].map(i => '<i class="' + (i < lv ? 'on' : '') + '"></i>').join('') + '</span>';
+    L.appendChild(shopRow('<b>' + u.name + bars + '</b><p>' + u.desc + ' · 지금 ' + lv + '/5단계</p>', max ? '최고 단계' : '★ ' + cost,
+      !max && prog.stars >= cost, () => buy(cost, () => { prog.up[u.id]++; setPlane(prog.plane); }), !max));
+  });
+  if (shopTab === 'items') {
+    ITEMS.forEach(it => {
+      const n = prog.items[it.id];
+      const r = shopRow('<b>' + it.name + ' <span style="color:var(--acc2)">×' + n + '</span></b><p>' + it.desc + '</p>', '★ ' + it.cost, prog.stars >= it.cost, () => buy(it.cost, () => { prog.items[it.id]++; }), true);
+      const tg = document.createElement('label'); tg.style.cssText = 'grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--soft)';
+      tg.textContent = '갖고 있으면 다음 판에 자동으로 써요';
+      const tb = document.createElement('button'); tb.className = 'tog'; tb.type = 'button'; tb.setAttribute('aria-pressed', String(!!prog.autoUse[it.id])); tb.setAttribute('aria-label', it.name + ' 자동 사용');
+      tb.onclick = () => { prog.autoUse[it.id] = !prog.autoUse[it.id]; saveProg(); refreshShop(); };
+      tg.appendChild(tb); r.appendChild(tg); L.appendChild(r);
+    });
+    const setCost = ITEMS.reduce((a, it) => a + it.cost, 0), setPrice = Math.floor(setCost * 0.8);
+    L.appendChild(shopRow('<b>아이템 세트</b><p>네 가지 하나씩, 20% 싸게 (원래 ★ ' + setCost + ')</p>', '★ ' + setPrice, prog.stars >= setPrice, () => buy(setPrice, () => ITEMS.forEach(it => prog.items[it.id]++)), true));
+  }
+  if (shopTab === 'stars') {
+    const k = today(), n = prog.adDay.date === k ? prog.adDay.n : 0, ready = adReady();
+    L.appendChild(shopRow('<b>광고 보고 별 조각 +30</b><p>' + (ready ? '오늘 ' + (3 - n) + '번 남았어요' : '광고를 불러오는 중이에요. 잠시 뒤 다시 와 주세요') + '</p>', n >= 3 ? '내일 다시' : '광고 보기',
+      ready && n < 3, () => showAd('shop'), true));
+    // 결제가 연결된 앱(AndroidBilling)에서만 유료 상품을 보여 줘요. 안 되는 결제 버튼은 스토어 심사에 걸려요.
+    if (window.AndroidBilling) PACKS.forEach(pk => {
+      L.appendChild(shopRow('<b>' + pk.name + '</b><p>' + (pk.sku === 'no_ads' ? (prog.noAds ? '구매함 · 판 끝 전면 광고가 안 나와요' : '판이 끝날 때 나오는 전면 광고를 없애요') : '결제 준비 중 · 출시 버전에서 Google Play 결제로 연결돼요') + '</p>',
+        pk.sku === 'no_ads' && prog.noAds ? '구매함' : '결제 준비 중', !(pk.sku === 'no_ads' && prog.noAds), () => buyPack(pk)));
+    });
+  }
+}
+function buyPack(pk) {
+  const b = window.AndroidBilling;
+  if (b && typeof b.buy === 'function') { safeCall(() => b.buy(pk.sku)); return; }
+  flash('출시 버전에서 Google Play 결제로 연결돼요', '#ffe7a0');
+}
+document.querySelectorAll('#shopTabs button').forEach(b => b.onclick = () => { shopTab = b.dataset.tab; refreshShop(); });
+function refreshHangar() {
+  $('curHangar').textContent = prog.stars;
+  const list = $('plList'); list.innerHTML = '';
+  const bar = (v, a, b) => '<i><u style="width:' + Math.round(clamp((v - a) / (b - a), 0.08, 1) * 100) + '%"></u></i>';
+  PLANES.forEach(p => {
+    const own = prog.owned.indexOf(p.id) >= 0, sel = prog.plane === p.id;
+    const d = document.createElement('div'); d.className = 'pl' + (sel ? ' sel' : '');
+    const btn = document.createElement('button'); btn.className = 'btn' + (own ? '' : ' pri'); btn.type = 'button';
+    btn.textContent = sel ? '탑승 중' : own ? '고르기' : '★ ' + p.cost + ' 열기';
+    btn.disabled = sel || (!own && prog.stars < p.cost);
+    btn.onclick = () => {
+      if (!own) { if (prog.stars < p.cost) return; prog.stars -= p.cost; prog.owned.push(p.id); sfx('ach'); }
+      prog.plane = p.id; saveProg(); setPlane(p.id); checkAch(); refreshShop(); refreshTitle();
+    };
+    d.innerHTML = '<b>' + p.name + '</b>';
+    d.appendChild(btn);
+    const desc = document.createElement('p'); desc.textContent = p.desc; d.appendChild(desc);
+    const st = document.createElement('div'); st.className = 'st';
+    st.innerHTML = '<span>속도' + bar(p.spd, 0.8, 1.3) + '</span><span>선회' + bar(p.turn, 0.8, 1.35) + '</span><span>부스터' + bar(p.boost, 0.8, 1.55) + '</span>';
+    d.appendChild(st);
+    list.appendChild(d);
+  });
+}
+function refreshAch() {
+  const list = $('achList'); list.innerHTML = '';
+  $('achSum').textContent = Object.keys(prog.ach).length + '/' + ACH.length;
+  ACH.forEach(a => {
+    const done = !!prog.ach[a.id], v = Math.min(a.val(), a.goal);
+    const d = document.createElement('div'); d.className = 'ach' + (done ? ' done' : '');
+    d.innerHTML = '<b></b><span></span><i><u style="width:' + Math.round(v / a.goal * 100) + '%"></u></i>';
+    d.children[0].textContent = a.name;
+    d.children[1].textContent = a.desc + ' · ★' + a.rew + (done ? '' : ' (' + (a.goal >= 100 ? Math.floor(v) : v) + '/' + a.goal + ')');
+    list.appendChild(d);
+  });
+}
+$('startBtn').onclick = () => { initAudio(); askMotionPermission().then(updateCtlChip); refreshModes(); show('modes', true); };
+$('mStage').onclick = () => { show('modes', false); refreshStages(); show('stages', true); };
+$('mEndless').onclick = () => startRun({ mode: 'endless' });
+$('mDaily').onclick = () => startRun({ mode: 'daily' });
+$('stBack').onclick = () => { show('stages', false); refreshModes(); show('modes', true); };
+$('hangarBtn').onclick = () => { refreshShop(); show('title', false); show('hangar', true); };
+$('achBtn').onclick = () => { refreshAch(); show('achv', true); };
+$('howBtn').onclick = () => show('how', true);
+// 앱(폰)에서는 키보드 안내를 숨겨요
+if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) document.documentElement.classList.add('app');
+// 보상형 광고가 화면을 연 뒤에 준비돼도 버튼이 켜지게, 준비 상태가 바뀌면 다시 그려요
+let adWas = null;
+setInterval(() => {
+  const r = adReady(); if (r === adWas) return; adWas = r;
+  if (!$('hangar').classList.contains('hide')) refreshShop();
+  if (G.state === 'over' && !$('over').classList.contains('hide')) {
+    show('reviveBtn', !!(r && G.mode !== 'stage' && !G.revived));
+    show('doubleBtn', !!(r && G.lastGain > 0 && !G.doubled));
+  }
+}, 1000);
+$('setBtn').onclick = () => { syncSettingsUI(); show('settings', true); };
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => {
+  const ov = b.closest('.ov'); ov.classList.add('hide'); store.set('settings', settings); applyQuality();
+  if (ov.id === 'hangar' || ov.id === 'modes') { if (G.state === 'title') { show('title', true); refreshTitle(); } }
+});
+$('calibGo').onclick = () => { calibrate(); beginPlay(); };
+$('pauseBtn').onclick = pause;
+$('resumeBtn').onclick = resume;
+$('recalBtn').onclick = () => { show('paused', false); if (sensor.ok) { G.state = 'calib'; show('calib', true); } else { G.state = 'play'; flash('기울기 센서가 없어 터치로 조종해요'); } };
+$('quitBtn').onclick = toTitle;
+// 쿵쿵랩 전면 광고 규칙: '다시 날기'·'다음 스테이지'를 누를 때만 (간격·첫 1분은 광고층이 지켜요). 광고가 닫힌 뒤 출발해요.
+let adBreakBusy = false;
+async function adBreak() {
+  if (prog.noAds || adBreakBusy) return;
+  adBreakBusy = true;
+  try { if (window.DuetAds) await window.DuetAds.onRetry(); else safeCall(() => adsBridge() && adsBridge().atBreak && adsBridge().atBreak()); } catch (e) { /* 무시 */ }
+  adBreakBusy = false;
+}
+$('againBtn').onclick = async () => { if (adBreakBusy) return; await adBreak(); restartRun(); };
+$('nextBtn').onclick = async () => { if (adBreakBusy) return; await adBreak(); startRun({ mode: 'stage', stage: Math.min(11, G.stage + 1) }); };
+$('homeBtn').onclick = toTitle;
+$('reviveBtn').onclick = () => showAd('revive');
+$('doubleBtn').onclick = () => showAd('double');
+function syncSettingsUI() {
+  show('privRow', !!(window.DuetAds && window.DuetAds.privacyOptionsRequired()));
+  $('sens').value = settings.sens; $('invert').setAttribute('aria-pressed', settings.invert); $('sound').setAttribute('aria-pressed', settings.sound); $('quality').value = settings.quality;
+}
+$('privBtn').onclick = () => { if (window.DuetAds) window.DuetAds.showPrivacyOptions(); };
+$('sens').oninput = e => { settings.sens = +e.target.value; };
+$('invert').onclick = e => { settings.invert = !settings.invert; e.currentTarget.setAttribute('aria-pressed', settings.invert); };
+$('sound').onclick = e => { settings.sound = !settings.sound; e.currentTarget.setAttribute('aria-pressed', settings.sound); setSound(settings.sound); };
+$('quality').onchange = e => { settings.quality = e.target.value; };
+
+/* =================== boot =================== */
+buildScene();
+if (!HEADLESS) {
+  try {
+    renderer = new THREE.WebGLRenderer(GLCTX ? { context: GLCTX, canvas: window.__GL_CANVAS, antialias: false } : { antialias: (window.devicePixelRatio || 1) < 2, powerPreference: 'high-performance' });
+    if (!GLCTX) $('stage').appendChild(renderer.domElement);
+  } catch (e) {
+    renderer = null; console.warn('WebGL init failed:', e && e.message, window.__GL_CONTEXT ? e.stack : '');
+    $('ctlText').textContent = '이 기기에선 3D 그래픽(WebGL)을 쓸 수 없어요';
+  }
+}
+applyQuality(); resize();
+P.pos.set(0, 420, 600);
+applyRegion(regionOpen(prog.region) ? prog.region : 0);
+refreshTitle();
+setTimeout(checkAch, 800);
+if (!HEADLESS && !GLCTX) requestAnimationFrame(loop);
+
+// test hooks
+window.__game = { G, P, rings, pickups, balloons, storms, course, input, sensor, settings, prog, REGIONS, PLANES, ACH, step, render, updateHud, heightAt, startGame, startRun, restartRun, beginPlay, pause, resume, toTitle, calibrate, onMotion, resize,
+  setPlane, applyRegion, checkAch, dailyInfo, powers, doRoll, spawnBird, get bird() { return bird; },
+  PAINTS, TRAILS, UPGRADES, ITEMS, PACKS, refreshShop, dailyDeal, useStartItems, get PL() { return PL; }, setShopTab: t => { shopTab = t; refreshShop(); },
+  get state() { return G.state; }, get camera() { return camera; }, get scene() { return scene; }, get renderer() { return renderer; }, get plane() { return plane; }, maybeRecenter, seedRings };
+}
+</script>
+</body>
+</html>
