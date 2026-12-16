@@ -4,12 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Nitro Surge</title>
+<link rel="icon" type="image/png" sizes="32x32" href="art/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="art/icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="art/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#060a24">
 <script>
 // 원스토어 글로벌: 앱이 정해 준 게임 언어(userLanguage)가 저장돼 있으면 기기 언어 대신 그것을 쓴다.
 (function () {
   try {
     window.__deviceLang = navigator.language || "";
-    var l = localStorage.getItem("onestore-userLanguage");
+    var l = localStorage.getItem("ns-lang") || localStorage.getItem("onestore-userLanguage");  // ns-lang = 게임 설정에서 고른 언어(12-17)
     if (!l) return;
     Object.defineProperty(Navigator.prototype, "language", { configurable: true, get: function () { return l; } });
     Object.defineProperty(Navigator.prototype, "languages", { configurable: true, get: function () { return [l]; } });
@@ -260,6 +265,7 @@ import { createSDK } from "https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk
 function applyUserLanguage(info) {
   window.onestoreInfo = { language: info.userLanguage, country: info.userCountry, locale: info.locale };
   try {
+    if (localStorage.getItem("ns-lang")) return false;   // 플레이어가 게임에서 직접 고른 언어가 우선(12-17)
     const key = "onestore-userLanguage";
     const want = info.userLanguage || "";
     const had = localStorage.getItem(key) || "";
@@ -366,6 +372,7 @@ else window.addEventListener("load", () => setTimeout(startOnestore, 800));
 <!-- 12-02 줄바꿈: 한국어는 낱말 단위, 일본어는 구 단위로 끊고 한 글자만 다음 줄로 넘기지 않는다 -->
 <script>(function(){try{var e=document.documentElement,n=navigator.language||'';if(!e.getAttribute('data-kk-lang')){e.lang=/^ko/i.test(n)?'ko':/^ja/i.test(n)?'ja':'en';e.setAttribute('data-kk-lang','1');}}catch(x){}})();</script>
 <style>body{text-wrap:pretty}html:lang(ko) body{word-break:keep-all}html:lang(ja) body{word-break:auto-phrase}</style>
+<link rel="stylesheet" href="art/skin.css?v=1">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -814,6 +821,7 @@ function city(tw, h, fill, win, sd, dense) {
 }
 function buildBackgrounds() {
   const tw = Math.ceil(Math.max(W * 1.4, 700));
+  try { if (artBackgrounds(tw)) return; } catch (e) { /* 그림 전 */ }
   ZONES.forEach((z, i) => {
     if (z.kind === 'city') {
       z.layers = [city(tw, U * 0.62, z.m1, '#7ce8ff', 101 + i, 0.25), city(tw, U * 0.42, z.m2, '#ff7ae6', 977 + i, 0.4)];
@@ -3018,6 +3026,82 @@ ${frameErr}` : '');
 buildSprites();
 buildTrack();
 resize();
+
+// ── 12-17 새 디자인: AI 그림(art/*.webp). 코드 그림을 먼저 그려 두고, 그림이 오면 같은 캔버스에 덮어 그린다(못 오면 코드 그림 그대로) ──
+const ART = {};
+const ART_NAMES = ['player', 'car_red', 'car_taxi', 'car_white', 'car_blue', 'car_orange', 'car_van', 'car_suv', 'car_teal', 'truck_white', 'truck_neon',
+  'tk_bolt', 'tk_heart', 'tk_wing', 'pole_pink', 'pole_cyan', 'palm_pink', 'palm_cyan', 'chev_l', 'chev_r', 'ramp', 'city', 'mtn'];
+function artInto(c, im, w, h, under, stretch) {
+  c.width = Math.round(w); c.height = Math.round(h);
+  const g = c.getContext('2d');
+  if (under) under(g);
+  if (stretch) g.drawImage(im, 0, 0, c.width, c.height);
+  else { const s = Math.min(w / im.width, h / im.height), dw = im.width * s, dh = im.height * s; g.drawImage(im, (w - dw) / 2, h - dh, dw, dh); }
+  return g;
+}
+function artMirror(c) { const [m, g] = cnv(c.width, c.height); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); return m; }
+// 가로로 이어지는 배경 띠: 원본·좌우뒤집기를 번갈아 놓아 이음매가 없게 하고 구간 색을 살짝 입힌다.
+function artStrip(im, tw, h, tint, k, flip) {
+  const tw0 = im.width * h / im.height, n = Math.max(2, Math.ceil(tw / (2 * tw0)) * 2), cw = n * tw0;
+  const [c, g] = cnv(cw * DPR, h * DPR); g.scale(DPR, DPR);
+  for (let i = 0; i < n; i++) {
+    g.save(); const m = (i % 2 === 1) !== !!flip;
+    if (m) { g.translate((i + 1) * tw0, 0); g.scale(-1, 1); g.drawImage(im, 0, 0, tw0, h); } else g.drawImage(im, i * tw0, 0, tw0, h);
+    g.restore();
+  }
+  g.globalCompositeOperation = 'source-atop'; g.globalAlpha = k; g.fillStyle = tint; g.fillRect(0, 0, cw, h);
+  return c;
+}
+function artBackgrounds(tw) {
+  if (!ART.city || !ART.mtn) return false;
+  ZONES.forEach((z) => {
+    const im = z.kind === 'city' ? ART.city : ART.mtn;
+    z.layers = [artStrip(im, tw, U * (z.kind === 'city' ? 0.66 : 0.5), z.m1, 0.28, false), artStrip(im, tw, U * (z.kind === 'city' ? 0.44 : 0.34), z.m2, 0.55, true)];
+  });
+  return true;
+}
+function applyArt() {
+  const fix = new Map();   // 옛 그림 → [새 그림(오른쪽), 새 그림(왼쪽), 폭 배율]
+  const swap = (old, im, w, h, mir) => {
+    const a0 = old.height / old.width; artInto(old, im, w, h);
+    if (mir === 2) { const m = artMirror(old), g = old.getContext('2d'); g.clearRect(0, 0, old.width, old.height); g.drawImage(m, 0, 0); }   // 가로등: 오른쪽 길가는 팔이 길(왼쪽)을 보게
+    fix.set(old, [old, mir ? artMirror(old) : old, a0 / (old.height / old.width)]);
+  };
+  if (ART.player) {
+    artInto(SPR.playerBase, ART.player, 520, 300, (g) => { g.fillStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.ellipse(260, 292, 250, 12, 0, 0, Math.PI * 2); g.fill(); });
+    SPR.exhaust = { dx: 0.075, dy: 0.2 };
+    applyCar();
+  }
+  const pick = { sedan: ['car_red', 'car_taxi', 'car_white', 'car_teal', 'car_taxi', 'car_red'], sport: ['car_blue', 'car_orange', 'car_teal', 'car_orange', 'car_blue', 'car_white'], van: ['car_van', 'car_suv', 'car_van'], truck: ['truck_white', 'truck_neon', 'truck_white'] };
+  const kinds = ['sedan', 'sedan', 'sedan', 'sedan', 'sedan', 'sedan', 'sport', 'sport', 'sport', 'sport', 'sport', 'sport', 'van', 'van', 'van', 'truck', 'truck', 'truck'];
+  const used = { sedan: 0, sport: 0, van: 0, truck: 0 };
+  SPR.cars.forEach((t, i) => { const k = kinds[i] || 'sedan', im = ART[pick[k][used[k]++ % pick[k].length]]; if (im) artInto(t.img, im, im.width, im.height); });
+  const tk = [['orb', 'tk_bolt', '0,229,255'], ['heart', 'tk_heart', '255,43,214'], ['wing', 'tk_wing', '255,224,102']];
+  for (const [key, n, col] of tk) if (ART[n]) {
+    const c = SPR.tokens[key].core, im = ART[n]; c.width = c.height = 192; const g = c.getContext('2d');
+    const gr = g.createRadialGradient(96, 96, 20, 96, 96, 96); gr.addColorStop(0, 'rgba(' + col + ',.5)'); gr.addColorStop(1, 'rgba(' + col + ',0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 192, 192);
+    const sc = 132 / Math.max(im.width, im.height); g.drawImage(im, 96 - im.width * sc / 2, 96 - im.height * sc / 2, im.width * sc, im.height * sc);
+  }
+  if (ART.pole_pink) swap(SPR.poles[0], ART.pole_pink, ART.pole_pink.width, ART.pole_pink.height, 2);
+  if (ART.pole_cyan) swap(SPR.poles[1], ART.pole_cyan, ART.pole_cyan.width, ART.pole_cyan.height, 2);
+  if (ART.palm_pink) swap(SPR.palms[0], ART.palm_pink, ART.palm_pink.width, ART.palm_pink.height, true);
+  if (ART.palm_cyan) swap(SPR.palms[1], ART.palm_cyan, ART.palm_cyan.width, ART.palm_cyan.height, true);
+  if (ART.chev_l) swap(SPR.chevL, ART.chev_l, ART.chev_l.width, ART.chev_l.height, false);
+  if (ART.chev_r) swap(SPR.chevR, ART.chev_r, ART.chev_r.width, ART.chev_r.height, false);
+  if (ART.ramp) artInto(SPR.ramp, ART.ramp, 240, 120, null, true);
+  // 길가 그림: 높이는 예전과 같게(폭 배율), 왼쪽 길가는 좌우를 뒤집어 길 쪽을 보게
+  for (const s of segments) for (const sp of s.sprites) {
+    const f = fix.get(sp.img); if (!f) continue;
+    sp.w *= f[2]; if (sp.x < 0) sp.img = f[1];
+  }
+  if (W && H) buildBackgrounds();
+}
+{
+  let left = ART_NAMES.length;
+  const done = () => { if (--left === 0) { try { applyArt(); } catch (e) { console.warn('art', e); } } };
+  for (const n of ART_NAMES) { const im = new Image(); im.onload = () => { ART[n] = im; done(); }; im.onerror = done; im.src = 'art/' + n + '.webp?v=1'; }
+}
 window.addEventListener('resize', resize);
 updateHearts();
 resetRun(); speed = MAXS * 0.7;
@@ -3052,6 +3136,7 @@ loop();
 <script>window.KKX && KKX.setup && KKX.setup(Object.assign({"game": "nitrosurge", "kids": false, "features": ["achieve", "roulette", "giftbox", "share", "notify", "review"], "title": {"ko": "Nitro Surge", "en": "Nitro Surge", "ja": "Nitro Surge"}, "unit": {"ko": "코인", "en": "coins", "ja": "コイン"}, "icon": "🪙", "theme": {"bg": "rgba(8,0,20,.78)", "panel": "#1a0630", "text": "#ffffff", "mute": "#ffb3f0", "accent": "#ff2bd6", "accentText": "#ffffff", "line": "rgba(255,255,255,.14)", "font": "system-ui,sans-serif"}, "where": "corner", "corner": "tr", "offset": {"top": 62, "right": 10}, "achieve": {"pay": [300, 600, 1200], "list": [{"key": "play", "tiers": [10, 50, 200], "icon": "🏁", "src": "cnt", "text": {"ko": "{n}번 달리기", "en": "Race {n} times", "ja": "{n}回走る"}}, {"key": "score", "tiers": [2000, 10000, 30000], "icon": "🏆", "src": "best", "text": {"ko": "한 판 {n}점", "en": "Score {n} in one run", "ja": "1回で{n}点"}}, {"key": "near", "tiers": [50, 300, 1000], "icon": "⚡", "src": "cnt", "text": {"ko": "아슬아슬 {n}번", "en": "{n} near misses", "ja": "ニアミス{n}回"}}, {"key": "km", "tiers": [2, 5, 10], "icon": "🛣️", "src": "best", "text": {"ko": "한 판 {n}km", "en": "Drive {n} km in one run", "ja": "1回で{n}km"}}, {"key": "days", "tiers": [3, 7, 30], "icon": "📅", "src": "cnt", "text": {"ko": "{n}일 들르기", "en": "Visit on {n} days", "ja": "{n}日あそぶ"}}, {"key": "spins", "tiers": [5, 30], "icon": "🎡", "src": "cnt", "text": {"ko": "룰렛 {n}번 돌리기", "en": "Spin the wheel {n} times", "ja": "ルーレットを{n}回"}}, {"key": "gifts", "tiers": [5, 30], "icon": "🎁", "src": "cnt", "text": {"ko": "선물 상자 {n}번 열기", "en": "Open the gift box {n} times", "ja": "ギフトボックスを{n}回開ける"}}]}, "roulette": {"slices": [{"n": 100, "w": 24}, {"n": 200, "w": 14}, {"n": 100, "w": 24}, {"n": 300, "w": 6}, {"n": 150, "w": 16}, {"n": 200, "w": 12}, {"n": 500, "w": 3}, {"n": 1500, "w": 1}], "ads": 3}, "giftbox": {"cap": 8, "min": 10, "rate": 60}, "share": {"near": "#coinRow", "where": "beforeend", "key": "score", "msg": {"ko": "Nitro Surge에서 {n}점을 냈어요! 🏁", "en": "I scored {n} in Nitro Surge! 🏁", "ja": "Nitro Surgeで{n}点! 🏁"}, "url": "https://yjkim-creator.github.io/games/nitrosurge/"}}, { grant: function(n){return window.kkGift?kkGift(n):false;}, home: function(){var b=document.getElementById('playBtn');return !!(b&&b.offsetParent);} }));</script>
 <!-- /kk-extras -->
 <!-- kk-menu -->
+<script src="art/skin.js?v=1"></script>
 <script src="src/menu.js?v=1"></script>
 <script>window.kkMenu && kkMenu.setup({"make": {"at": "tr", "top": 10, "side": 10}, "absorb": "[data-kkx-open]|[data-kkib-open]", "theme": {"panel": "#1a0630", "text": "#ffffff", "accent": "#ff2bd6", "line": "rgba(255,255,255,.14)", "font": "system-ui,sans-serif"}});</script>
 <!-- /kk-menu -->

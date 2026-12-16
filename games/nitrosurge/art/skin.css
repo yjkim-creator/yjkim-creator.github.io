@@ -1,0 +1,130 @@
+/* 12-17 새 디자인 "Neon Highway Midnight": AI 그림(art/*.webp) 스킨. index.html 의 기본 스타일 위에 덮어 쓴다. */
+:root{--pink:#ff2bd6;--cyan:#2ee9ff;--yellow:#ffd24a;--navy:#060a24;--gold:#ffc83d}
+html,body{background:#04061a}
+.ei{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.25em;object-fit:contain;margin:0 .06em;filter:drop-shadow(0 0 4px rgba(0,0,0,.6))}
+
+/* 공통: 글자 */
+.shopHead h2,.ovt,.mH,#title .logo~.tag{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans KR",sans-serif}
+.shopHead h2{font:900 italic 30px/1.05 system-ui,sans-serif;letter-spacing:2px;background:linear-gradient(#ffffff 15%,#cfe9ff 45%,#7d8fb8 55%,#e8f6ff 85%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(46,233,255,.55)) drop-shadow(0 2px 0 #3a1260)}
+.mH{color:#fff;text-shadow:0 0 10px rgba(46,233,255,.7)}
+
+/* 공통: 단추 — AI 알약 단추 그림(가운데 늘림) */
+.btn{transform:none;border-style:solid;border-color:transparent;border-width:0 26px;padding:14px 4px;min-height:52px;border-image:url(btn_primary.webp) 0 56 fill/0 26px stretch;background:none;box-shadow:none;color:#fff;text-shadow:0 2px 0 rgba(80,0,40,.55),0 0 8px rgba(255,255,255,.35);filter:drop-shadow(0 0 12px rgba(255,43,214,.45))}
+.btn:active{transform:scale(.95)}
+.btn.big{font-size:24px;padding:18px 18px;min-height:64px;background:none;border-image:url(btn_primary.webp) 0 56 fill/0 30px stretch;border-width:0 30px;box-shadow:none}
+#playBtn{animation:nsPulse 1.6s ease-in-out infinite}
+@keyframes nsPulse{50%{filter:drop-shadow(0 0 26px rgba(255,43,214,.95)) brightness(1.08)}}
+.btn.ghost{background:none;border-width:0 24px;border-image:url(btn_ghost.webp) 0 62 fill/0 24px stretch;color:#e9fbff;text-shadow:0 0 8px rgba(46,233,255,.6);filter:drop-shadow(0 0 8px rgba(46,233,255,.35))}
+#title .row .btn.ghost,#missionBtn{padding:12px 6px}
+#garageBtn,#licBtn{padding:11px 4px!important}
+#dblBtn{border-image:url(btn_ghost.webp) 0 62 fill/0 22px stretch;border-width:0 22px;background:none;color:#e9fbff;padding:10px 4px;font-size:16px;box-shadow:none}
+
+/* 홈 */
+#title{background:linear-gradient(to bottom,rgba(4,6,26,.15),rgba(4,6,26,.05) 40%,rgba(4,6,26,.55) 70%,rgba(4,6,26,.88)),url(homebg.webp) center 70%/cover no-repeat}
+#title .logo{transform:none;width:min(84vw,390px);aspect-ratio:760/279;background:url(logo_en.webp) center/contain no-repeat;margin-bottom:0}
+html:lang(ko) #title .logo,html:lang(ko) #pause .logo{aspect-ratio:760/195;background-image:url(logo_ko.webp)}
+html:lang(ja) #title .logo,html:lang(ja) #pause .logo{aspect-ratio:760/183;background-image:url(logo_ja.webp)}
+#title .logo .l1,#title .logo .l2{visibility:hidden;height:0;overflow:hidden;margin:0}
+.tag{letter-spacing:2px;opacity:1;color:#e6f7ff;font-weight:700;text-shadow:0 0 8px rgba(46,233,255,.8),0 1px 2px #000}
+.best{opacity:1;letter-spacing:2px;text-shadow:0 1px 3px #000}
+.best b{color:#fff;text-shadow:0 0 10px rgba(255,43,214,.9)}
+.coins{display:inline-flex;align-items:center;gap:6px;padding:6px 16px 6px 8px;border-radius:20px;background:linear-gradient(rgba(10,14,44,.85),rgba(4,6,24,.9));border:1.5px solid rgba(255,200,61,.75);box-shadow:0 0 12px rgba(255,200,61,.35),inset 0 1px 0 rgba(255,255,255,.15);color:#ffe27a}
+.coins .ei{width:1.35em;height:1.35em}
+.howto{opacity:.85;text-shadow:0 1px 3px #000}
+.tgl{border:1.5px solid rgba(46,233,255,.55);background:linear-gradient(rgba(14,20,56,.9),rgba(5,8,28,.92));border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 0 8px rgba(46,233,255,.25);color:#e9fbff}
+.attT{background:linear-gradient(rgba(14,20,56,.9),rgba(5,8,28,.92));border-color:rgba(255,200,61,.6);color:#ffe9a6}
+.boost{background:rgba(6,10,36,.8);border-color:rgba(255,200,61,.6)}
+.ttlBadge{background:url(ribbon.webp) center/100% 100% no-repeat;padding:6px 18px}
+
+/* 화면 배경(목록 화면) */
+#missions,#license,#garage,#shop{background:linear-gradient(rgba(4,6,26,.9),rgba(4,6,26,.94)),url(homebg.webp) center/cover no-repeat}
+#over,#pause{background:radial-gradient(ellipse at 50% 40%,rgba(10,6,40,.55),rgba(4,6,26,.9))}
+
+/* 목록 줄 카드 */
+#mList li,#shopList li,#lList li,#gList li{background:none;border:0;border-image:url(row.webp) 44 fill/14px stretch;border-style:solid;border-width:14px;padding:2px 4px;border-radius:0}
+#mList li.ok,#gList li.ok{border-image-source:url(row.webp);filter:drop-shadow(0 0 8px rgba(255,200,61,.65))}
+#shopList li.eq{filter:drop-shadow(0 0 8px rgba(46,233,255,.75))}
+#shopList li.leg{filter:drop-shadow(0 0 8px rgba(255,200,61,.75))}
+#shopList li.hd,#lList li.hd{border:0;border-image:none;padding:8px 4px 0}
+#shopList li{flex:none}
+#shopList .pv{background-color:rgba(6,10,36,.9);border:1px solid rgba(46,233,255,.35)}
+#shopList .pv.ic{background:radial-gradient(circle,rgba(46,233,255,.25),rgba(6,10,36,.95) 70%);font-size:30px}
+#shopList .pv.ic .ei{width:1.25em;height:1.25em}
+/* 가격·사용·별 단추 */
+#shopList .buy,#gList button{border:0;border-style:solid;border-color:transparent;border-width:0 16px;padding:10px 0;min-height:38px;background:none;border-image:url(btn_gold.webp) 0 56 fill/0 16px stretch;color:#3a1c00;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+#shopList .buy.use{border-image-source:url(btn_blue.webp);color:#fff;text-shadow:0 1px 2px rgba(0,30,80,.7)}
+#shopList .buy.on{border-image-source:url(btn_ghost.webp);color:#e9fbff;text-shadow:none}
+#shopList .buy.star{border-image-source:url(btn_ghostpink.webp);color:#ffe6fb;text-shadow:none;padding:8px 0}
+#lList button{border:0;border-style:solid;border-color:transparent;border-width:0 14px;padding:9px 2px;background:none;border-image:url(btn_pink.webp) 0 56 fill/0 14px stretch;color:#fff}
+.plateRow button{border:0;border-style:solid;border-color:transparent;border-width:0 14px;padding:10px 2px;background:none;border-image:url(btn_blue.webp) 0 50 fill/0 14px stretch;color:#fff}
+.plateRow input{background:rgba(6,10,36,.9);border:1.5px solid rgba(46,233,255,.6);box-shadow:inset 0 0 8px rgba(46,233,255,.2)}
+/* 탭 */
+.tabs button{border:0;border-style:solid;border-color:transparent;border-width:0 14px;padding:11px 0;background:none;border-image:url(btn_ghost.webp) 0 62 fill/0 14px stretch;color:#cfefff}
+.tabs button.on{border-image-source:url(btn_pink.webp);box-shadow:none;color:#fff;filter:drop-shadow(0 0 8px rgba(255,43,214,.6))}
+/* 진행 막대 */
+#mList .bar,.colBar{height:9px;border-radius:5px;background:linear-gradient(#050818,#0c1236);border:1px solid rgba(160,190,255,.35);box-shadow:inset 0 1px 2px #000}
+#mList .bar i,.colBar i{background:linear-gradient(90deg,#ff2bd6,#8a5cff 55%,#2ee9ff);box-shadow:0 0 8px rgba(46,233,255,.6);border-radius:5px}
+/* 출석 도장 */
+.attRow span{border:0;border-radius:0;background:url(stamp.webp) center/100% 100% no-repeat;padding:9px 0;color:#e9fbff}
+.attRow span.on{border:0;background:url(stamp_on.webp) center/100% 100% no-repeat;box-shadow:none;color:#ffe27a;filter:drop-shadow(0 0 8px rgba(255,200,61,.6))}
+/* 결과 칸 */
+.stats div{background:url(statcell.webp) center/100% 100% no-repeat;border:0;border-radius:0;padding:12px 10px}
+.stats i{opacity:.85;color:#a9e9ff}
+.ovt{background:linear-gradient(#fff 8%,#ffb3c8 38%,#ff2b6a 55%,#a3003a 90%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 14px rgba(255,30,90,.8)) drop-shadow(0 3px 0 #3a0018)}
+.ovt.cy{background:linear-gradient(#fff 10%,#d8f6ff 40%,#2ee9ff 58%,#1a5aa8 92%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 14px rgba(46,233,255,.8)) drop-shadow(0 3px 0 #0a1a40)}
+.nb{background:url(ribbon.webp) center/100% 100% no-repeat;padding:8px 22px;color:#3a1c00;box-shadow:none}
+.final{text-shadow:0 0 16px rgba(255,43,214,.9),0 3px 0 #2a0a50}
+/* 꾸미기 칩 */
+.chips button{background:url(stamp.webp) center/100% 100% no-repeat;border:0;border-radius:0;padding:8px 2px}
+.chips button.on{background-image:url(stamp_on.webp);box-shadow:none;filter:drop-shadow(0 0 8px rgba(46,233,255,.7))}
+.chips button i{border:2px solid rgba(255,255,255,.55);box-shadow:0 0 6px rgba(0,0,0,.6),inset 0 2px 3px rgba(255,255,255,.35)}
+.wash{border:2px solid rgba(46,233,255,.55);box-shadow:0 0 18px rgba(46,233,255,.35),inset 0 0 30px rgba(255,43,214,.25);background:radial-gradient(ellipse at 50% 85%,rgba(46,233,255,.3),rgba(6,10,36,.95) 70%)}
+.kkna{background:none;border:0;border-image:url(row.webp) 44 fill/14px stretch;border-style:solid;border-width:14px;padding:2px 4px}
+
+/* 주행 HUD */
+#hearts svg{fill:transparent;background:url(tk_heart.webp) center/contain no-repeat;filter:drop-shadow(0 0 5px rgba(255,43,214,.8))}
+#hearts svg.off{filter:grayscale(1) brightness(.35)}
+#score{background:linear-gradient(#fff 20%,#d8e8ff 50%,#9aa8d0 60%,#fff 90%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 8px rgba(255,43,214,.85))}
+#speedo{padding:7px 12px 6px;background:url(statcell.webp) center/100% 100% no-repeat;min-width:104px}
+#spd{color:#fff;text-shadow:0 0 8px rgba(46,233,255,.9)}
+#pauseBtn{border:0;border-radius:0;background:url(btn_square.webp) center/contain no-repeat;width:46px;height:46px}
+.steer{border:0;background:url(btn_round.webp) center/contain no-repeat;opacity:.55}
+.steer svg{fill:#7ff3ff;filter:drop-shadow(0 0 6px #2ee9ff)}
+.steer.on{opacity:1;box-shadow:none;filter:drop-shadow(0 0 14px #2ee9ff)}
+#nitroBtn{width:150px;height:64px;margin-left:-75px;border-radius:32px;padding:5px;background:linear-gradient(90deg,#2ee9ff calc(var(--n)*100%),rgba(255,255,255,.12) 0);box-shadow:0 0 10px rgba(46,233,255,.35)}
+#nitroBtn span{border-radius:28px;background:url(btn_ghost.webp) center/100% 100% no-repeat;display:flex;flex-direction:row;align-items:center;justify-content:center;font:900 italic 20px/1 system-ui,sans-serif;letter-spacing:2px;text-shadow:0 0 8px #2ee9ff}
+#nitroBtn span b{display:flex;align-items:center;gap:6px}
+#nitroBtn svg{width:26px;height:26px;margin:0}
+@media (orientation:landscape){#nitroBtn{margin:0}}
+
+/* 언어 고르기 */
+.nsLangVeil{position:fixed;inset:0;z-index:2147483000;background:rgba(2,3,14,.7);display:flex;align-items:center;justify-content:center}
+.nsLangBox{width:min(320px,86vw);border-style:solid;border-width:26px;border-image:url(panel.webp) 70 fill/26px stretch;padding:6px 4px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.nsLangBox h3{margin:0 0 4px;font:900 italic 20px/1.2 system-ui,sans-serif;color:#fff;text-shadow:0 0 10px rgba(46,233,255,.8)}
+.nsLangBox .btn{width:100%}
+.nsLangBox .btn.on{border-image-source:url(btn_pink.webp)}
+.shopHead h2{font-size:clamp(19px,6.2vw,30px);white-space:nowrap}
+
+/* 좁은·낮은 화면 */
+#title{overflow-y:auto;justify-content:safe center;touch-action:pan-y}
+#title *{touch-action:manipulation}
+.chips button{min-width:0}
+.chips button span{font-size:10.5px;line-height:1.15;overflow-wrap:anywhere;word-break:normal}
+html:lang(ja) .chips button span{word-break:break-all}
+@media (max-height:720px){
+  #title{gap:8px;padding-top:max(14px,env(safe-area-inset-top))}
+  #title .logo{width:min(70vw,300px)}
+  .btn.big{min-height:54px;padding:13px 14px;font-size:21px}
+  #title .row .btn.ghost,#missionBtn{padding:8px 4px;min-height:44px;font-size:14px}
+  #garageBtn,#licBtn{padding:8px 2px!important;min-height:42px}
+}
+@media (max-width:360px){
+  .btn.ghost{border-width:0 18px}
+  #title .row{gap:8px}
+  #title .row .btn.ghost{font-size:13px!important;letter-spacing:1px}
+  #shopList li,#mList li,#lList li,#gList li,.kkna{border-width:10px}
+  #shopList .pv{width:54px;height:34px}
+  #shopList .buy,#gList button{min-width:70px;border-width:0 11px;font-size:12px}
+  #shopList .tx b{font-size:14px}
+}
+
