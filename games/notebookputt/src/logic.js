@@ -3,7 +3,11 @@
 (function (root) {
   const W = 9;
   const H = 15;
-  const TILE = { WALL: 0, FLOOR: 1, SAND: 2, WATER: 3, BUMPER: 4 };
+  // 12-16 확장: ICE(수정테이프, 잘 미끄러짐)와 SLOPE_*(화살표 경사, 그쪽으로 공을 민다).
+  const TILE = { WALL: 0, FLOOR: 1, SAND: 2, WATER: 3, BUMPER: 4, ICE: 5, SLOPE_N: 6, SLOPE_E: 7, SLOPE_S: 8, SLOPE_W: 9 };
+  const SLOPE_DIR = { 6: [0, -1], 7: [1, 0], 8: [0, 1], 9: [-1, 0] };
+  // 바닥 마찰(정지 직전 2.2)보다 약해서 공이 경사 위에 멈춰 있다가 저절로 굴러가지는 않는다.
+  const SLOPE_ACC = 1.9;
   const BALL_R = 0.26;
   const CUP_R = 0.42;
   const BUMPER_R = 0.36;
@@ -42,11 +46,12 @@
   const tileOf = (hole, cx, cy) => (inside(cx, cy) ? hole.grid[cy * W + cx] : TILE.WALL);
   const tileAt = (hole, x, y) => tileOf(hole, Math.floor(x), Math.floor(y));
   const solid = (t) => t === TILE.WALL;
-  const walkable = (t) => t === TILE.FLOOR || t === TILE.SAND;
+  const walkable = (t) => t === TILE.FLOOR || t === TILE.SAND || t === TILE.ICE || !!SLOPE_DIR[t];
 
   // 길은 2x2 칸 덩어리를 이어 파서 만든다. 길 위에는 벽, 물, 범퍼를 두지 않으므로
   // 공이 지나갈 폭 2칸짜리 통로가 티에서 컵까지 언제나 열려 있다.
-  function generateHole(seed, tier) {
+  // opt(없으면 예전과 똑같은 코스): { sand, ice, slope: 덩어리 수, wet: 물 확률 더하기 }
+  function generateHole(seed, tier, opt) {
     const r = rng(seed);
     const ri = (a, b) => a + Math.floor(r() * (b - a + 1));
     const grid = new Array(W * H).fill(TILE.WALL);
@@ -114,7 +119,7 @@
 
     const spare = [];
     grid.forEach((t, i) => { if (t === TILE.FLOOR && !onPath[i]) spare.push(i); });
-    const waterChance = Math.min(0.75, 0.15 + level * 0.08);
+    const waterChance = opt && opt.wet ? Math.min(0.85, 0.15 + level * 0.08 + opt.wet) : Math.min(0.75, 0.15 + level * 0.08);
     const bumpers = [];
     for (const i of spare) {
       const roll = r();
@@ -135,6 +140,23 @@
       }
     }
 
+    // 새 바닥은 따로 뽑은 난수로 길 위에만 깐다. 예전 코스(opt 없음)의 난수 순서는 그대로다.
+    if (opt && (opt.sand || opt.ice || opt.slope)) {
+      const r2 = rng((seed ^ 0x5bd1e995) >>> 0);
+      const r2i = (a, b) => a + Math.floor(r2() * (b - a + 1));
+      const patch = (tile, w, h) => {
+        const start = pathCells[r2i(0, pathCells.length - 1)];
+        const sx = start % W;
+        const sy = Math.floor(start / W);
+        for (let y = sy; y < sy + h; y += 1) {
+          for (let x = sx; x < sx + w; x += 1) if (inside(x, y) && onPath[y * W + x]) grid[y * W + x] = tile;
+        }
+      };
+      for (let n = 0; n < (opt.sand | 0); n += 1) patch(TILE.SAND, 2, 2);
+      for (let n = 0; n < (opt.ice | 0); n += 1) patch(TILE.ICE, r2i(2, 3), r2i(2, 3));
+      for (let n = 0; n < (opt.slope | 0); n += 1) patch(TILE.SLOPE_N + r2i(0, 3), 2, r2i(2, 3));
+    }
+
     const tee = { x: points[0].x + 1, y: points[0].y + 1 };
     const end = points[points.length - 1];
     const cup = { x: end.x + 1, y: end.y + 1 };
@@ -153,8 +175,111 @@
     return generateHole(hashString(`daily:${date}:${index}`), Math.min(9, index + 1));
   }
 
+  // 31층부터 수정테이프, 46층부터 화살표 경사도 섞인다(30층까지는 예전 코스 그대로).
   function ladderHole(level) {
-    return generateHole(hashString(`ladder:${level}`), Math.min(9, Math.floor(level / 3)));
+    const opt = level > 45 ? { ice: 1, slope: 1 } : level > 30 ? { ice: 1 } : undefined;
+    return generateHole(hashString(`ladder:${level}`), Math.min(9, Math.floor(level / 3)), opt);
+  }
+
+  // ---------- 공책 투어: 공책 5권 x 9홀, 홀마다 별 0~3개 ----------
+
+  const TOUR_HOLES = 9;
+  const BOOKS = [
+    { id: 'practice', tier: [0, 2], opt: undefined },
+    { id: 'sand', tier: [2, 4], opt: { sand: 2 } },
+    { id: 'pond', tier: [3, 5], opt: { wet: 0.2 } },
+    { id: 'ice', tier: [3, 6], opt: { ice: 2 } },
+    { id: 'slope', tier: [4, 7], opt: { slope: 2, ice: 1 } },
+  ];
+  const BOOK_NEED = [0, 14, 32, 52, 74]; // 그 공책이 열리는 데 필요한 별(전부 135개)
+  // 봇이 4타 안에 넣는 코스만 골라 둔 덧붙임 번호(tools: 아래 tourSalt로 다시 만들 수 있다).
+  const TOUR_SALT = [[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0],[0,0,0,1,0,0,0,0,0],[1,0,0,1,0,1,1,0,0],[1,1,0,2,3,1,1,0,6]];
+
+  function tourSeed(book, i, salt) {
+    return hashString(`tour:${BOOKS[book].id}:${i}:${salt}`);
+  }
+  function tourTier(book, i) {
+    const t = BOOKS[book].tier;
+    return t[0] + Math.round(((t[1] - t[0]) * i) / (TOUR_HOLES - 1));
+  }
+  function tourHole(book, i) {
+    const b = Math.max(0, Math.min(BOOKS.length - 1, book | 0));
+    const h = Math.max(0, Math.min(TOUR_HOLES - 1, i | 0));
+    return generateHole(tourSeed(b, h, (TOUR_SALT[b] && TOUR_SALT[b][h]) || 0), tourTier(b, h), BOOKS[b].opt);
+  }
+  // 덧붙임 번호 찾기(개발용): 봇 파가 2~4이고 새 바닥이 실제로 깔린 첫 번호.
+  function tourSalt(book, i) {
+    for (let salt = 0; salt < 400; salt += 1) {
+      const hole = generateHole(tourSeed(book, i, salt), tourTier(book, i), BOOKS[book].opt);
+      const bot = playHoleWithBot(hole, 6);
+      if (bot === null || bot > 4) continue;
+      const o = BOOKS[book].opt || {};
+      const has = (t) => hole.grid.some((v) => (t === 'slope' ? !!SLOPE_DIR[v] : v === t));
+      if (o.ice && !has(TILE.ICE)) continue;
+      if (o.slope && !has('slope')) continue;
+      if (o.sand && !has(TILE.SAND)) continue;
+      if (o.wet && !has(TILE.WATER)) continue;
+      return salt;
+    }
+    return 0;
+  }
+
+  // 파 이하 3개, 파+1 2개, 그보다 많아도 넣으면 1개, 집어 들면 0개.
+  function starsFor(strokes, par) {
+    if (strokes > STROKE_CAP) return 0;
+    if (strokes <= par) return 3;
+    if (strokes === par + 1) return 2;
+    return 1;
+  }
+  const tourKey = (book, i) => `${book}:${i}`;
+  function tourStars(state, book) {
+    let n = 0;
+    for (const [k, v] of Object.entries((state.tour && state.tour.stars) || {})) {
+      if (book === undefined || k.split(':')[0] === String(book)) n += v;
+    }
+    return n;
+  }
+  function bookOpen(state, book) {
+    return book >= 0 && book < BOOKS.length && tourStars(state) >= BOOK_NEED[book];
+  }
+  function tourHoleOpen(state, book, i) {
+    if (!bookOpen(state, book) || i < 0 || i >= TOUR_HOLES) return false;
+    return i === 0 || state.tour.stars[tourKey(book, i - 1)] !== undefined;
+  }
+  function bookDone(state, book) {
+    // 완주 = 아홉 홀을 모두 넣음(집어 든 홀은 별 0개라 빠진다).
+    for (let i = 0; i < TOUR_HOLES; i += 1) if (!(state.tour.stars[tourKey(book, i)] >= 1)) return false;
+    return true;
+  }
+
+  // ---------- 공 모음 ----------
+
+  const BALLS = [
+    { id: 'basic' },
+    { id: 'eraser', stars: 6 },
+    { id: 'button', stars: 15 },
+    { id: 'marble', stars: 30 },
+    { id: 'tennis', stars: 50 },
+    { id: 'smile', stars: 75 },
+    { id: 'melon', stars: 100 },
+    { id: 'gold', stars: 135 },
+    { id: 'star', aces: 1 },
+    { id: 'rainbow', rounds: 7 },
+    { id: 'basket', floor: 20 },
+    { id: 'donut', floor: 50 },
+  ];
+  function ballOpen(state, ball) {
+    const b = typeof ball === 'string' ? BALLS.find((x) => x.id === ball) : ball;
+    if (!b) return false;
+    if (b.stars) return tourStars(state) >= b.stars;
+    if (b.aces) return state.stats.aces >= b.aces;
+    if (b.rounds) return state.stats.rounds >= b.rounds;
+    if (b.floor) return state.ladder.best >= b.floor; // 기록 화면의 '계단 최고'와 같은 수
+    return true;
+  }
+  // 새로 열렸지만 아직 알려 주지 않은 공 id들.
+  function newBalls(state) {
+    return BALLS.filter((b) => ballOpen(state, b) && state.balls.seen.indexOf(b.id) < 0).map((b) => b.id);
   }
 
   // ---------- 물리 ----------
@@ -174,7 +299,9 @@
   }
 
   function friction(tile, speed) {
-    return tile === TILE.SAND ? 9 + 2.4 * speed : 2.2 + 0.55 * speed;
+    if (tile === TILE.SAND) return 9 + 2.4 * speed;
+    if (tile === TILE.ICE) return 0.7 + 0.16 * speed;
+    return 2.2 + 0.55 * speed;
   }
 
   // 공을 DT만큼 움직인다. 결과: 'roll' | 'stop' | 'cup' | 'water'. events에 부딪힘을 넣는다.
@@ -183,9 +310,12 @@
     for (let s = 0; s < SUB; s += 1) {
       const speed = Math.hypot(ball.vx, ball.vy);
       if (speed === 0) return 'stop';
-      const next = Math.max(0, speed - friction(tileAt(hole, ball.x, ball.y), speed) * h);
+      const under = tileAt(hole, ball.x, ball.y);
+      const next = Math.max(0, speed - friction(under, speed) * h);
       ball.vx *= next / speed;
       ball.vy *= next / speed;
+      const sl = SLOPE_DIR[under];
+      if (sl && next > 0) { ball.vx += sl[0] * SLOPE_ACC * h; ball.vy += sl[1] * SLOPE_ACC * h; }
       ball.x += ball.vx * h;
       ball.y += ball.vy * h;
       collideWalls(hole, ball, events);
@@ -396,6 +526,8 @@
       coached: false,
       daily: newDaily(date || dateKey()),
       ladder: { level: 1, strokes: 0, ball: null, best: 1, underPar: 0 },
+      tour: { book: 0, hole: 0, strokes: 0, ball: null, stars: {} },
+      balls: { sel: 'basic', seen: ['basic'] },
       history: {},
       stats: { rounds: 0, aces: 0, holes: 0, bestToPar: null },
     };
@@ -415,7 +547,7 @@
     const base = newState(today);
     if (!raw || typeof raw !== 'object' || raw.v !== 1) return base;
     const s = base;
-    s.mode = raw.mode === 'ladder' ? 'ladder' : 'daily';
+    s.mode = raw.mode === 'ladder' || raw.mode === 'tour' ? raw.mode : 'daily';
     s.sound = raw.sound !== false;
     s.coached = raw.coached === true;
 
@@ -442,6 +574,26 @@
       s.ladder.underPar = intIn(l.underPar, 0, 99999, 0);
     }
 
+    const t = raw.tour;
+    if (t && typeof t === 'object') {
+      if (t.stars && typeof t.stars === 'object') {
+        for (const [k, v] of Object.entries(t.stars)) {
+          const m = /^(\d):(\d)$/.exec(k);
+          if (m && +m[1] < BOOKS.length && +m[2] < TOUR_HOLES && Number.isInteger(v) && v >= 0 && v <= 3) s.tour.stars[k] = v;
+        }
+      }
+      s.tour.book = intIn(t.book, 0, BOOKS.length - 1, 0);
+      s.tour.hole = intIn(t.hole, 0, TOUR_HOLES - 1, 0);
+      s.tour.strokes = intIn(t.strokes, 0, STROKE_CAP, 0);
+      s.tour.ball = s.tour.strokes ? cleanBall(t.ball) : null;
+    }
+    const bl = raw.balls;
+    if (bl && typeof bl === 'object') {
+      const ids = BALLS.map((b) => b.id);
+      if (Array.isArray(bl.seen)) s.balls.seen = ['basic', ...bl.seen.filter((id) => id !== 'basic' && ids.indexOf(id) >= 0)];
+      if (ids.indexOf(bl.sel) >= 0) s.balls.sel = bl.sel;
+    }
+
     if (raw.history && typeof raw.history === 'object') {
       for (const [key, rec] of Object.entries(raw.history)) {
         if (!DATE_RE.test(key) || !rec || !Number.isInteger(rec.strokes) || !Number.isInteger(rec.par)) continue;
@@ -457,6 +609,10 @@
       s.stats.holes = intIn(st.holes, 0, 1e8, 0);
       s.stats.bestToPar = Number.isInteger(st.bestToPar) && Math.abs(st.bestToPar) < 100 ? st.bestToPar : null;
     }
+    // 저장값이 열리지 않은 자리를 가리키면 처음 홀로 돌린다.
+    if (!tourHoleOpen(s, s.tour.book, s.tour.hole)) { s.tour.book = 0; s.tour.hole = 0; s.tour.strokes = 0; s.tour.ball = null; }
+    if (!ballOpen(s, s.balls.sel)) s.balls.sel = 'basic';
+    s.balls.seen = s.balls.seen.filter((id, k, a) => a.indexOf(id) === k && ballOpen(s, id));
     return s;
   }
 
@@ -466,6 +622,7 @@
   }
 
   function currentHole(state) {
+    if (state.mode === 'tour') return tourHole(state.tour.book, state.tour.hole);
     return state.mode === 'ladder' ? ladderHole(state.ladder.level) : dailyHole(state.daily.date, Math.min(state.daily.hole, HOLES_PER_DAY - 1));
   }
 
@@ -478,7 +635,7 @@
   // 한 타의 결과를 상태에 반영한다. 돌려주는 holeOut은 홀이 끝났을 때만 채워진다.
   function applyShot(state, outcome, hole) {
     const s = JSON.parse(JSON.stringify(state));
-    const cur = s.mode === 'ladder' ? s.ladder : s.daily;
+    const cur = s.mode === 'ladder' ? s.ladder : s.mode === 'tour' ? s.tour : s.daily;
     if (s.mode === 'daily' && s.daily.done) return { state: s, holeOut: null };
 
     cur.strokes += outcome.result === 'water' ? 2 : 1;
@@ -496,7 +653,22 @@
     cur.strokes = 0;
     cur.ball = null;
 
-    if (s.mode === 'ladder') {
+    if (s.mode === 'tour') {
+      const { book, hole: i } = s.tour;
+      const key = tourKey(book, i);
+      const stars = starsFor(strokes, hole.par);
+      const before = s.tour.stars[key];
+      const wasDone = bookDone(s, book);
+      const openBefore = BOOKS.map((_, b) => bookOpen(s, b));
+      s.tour.stars[key] = Math.max(before === undefined ? 0 : before, stars);
+      holeOut.tour = {
+        book, hole: i, stars, prev: before === undefined ? null : before,
+        last: i === TOUR_HOLES - 1,
+        sticker: !wasDone && bookDone(s, book),
+        opened: BOOKS.map((_, b) => b).filter((b) => !openBefore[b] && bookOpen(s, b)),
+      };
+      if (i < TOUR_HOLES - 1) s.tour.hole = i + 1;
+    } else if (s.mode === 'ladder') {
       if (strokes <= hole.par) s.ladder.underPar += 1;
       s.ladder.level += 1;
       s.ladder.best = Math.max(s.ladder.best, s.ladder.level);
@@ -562,6 +734,7 @@
   }
 
   const logic = {
+    TOUR_HOLES, BOOKS, BOOK_NEED, BALLS, SLOPE_DIR, tourHole, tourSalt, starsFor, tourKey, tourStars, bookOpen, tourHoleOpen, bookDone, ballOpen, newBalls,
     W, H, TILE, BALL_R, CUP_R, BUMPER_R, MAX_SPEED, STROKE_CAP, HOLES_PER_DAY,
     hashString, rng, generateHole, dailyHole, ladderHole, tileAt, tileOf, ladderGoal, bestBefore, LADDER_STEP,
     newBall, launch, speedFor, step, simulate,
