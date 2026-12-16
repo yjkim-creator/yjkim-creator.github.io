@@ -53,7 +53,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 body.shot .pop { animation: none; }
 
 /* ---------- 영수증 카드 ---------- */
-.sheet { position: absolute; left: 0; right: 0; bottom: 0; display: grid; justify-items: center; gap: 10px; padding: 16px 18px max(22px, env(safe-area-inset-bottom)); z-index: 5; transform: translateY(110%); transition: transform .45s cubic-bezier(.2, 1.2, .4, 1); pointer-events: none; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; padding: 16px 18px max(22px, env(safe-area-inset-bottom)); z-index: 5; transform: translateY(110%); transition: transform .45s cubic-bezier(.2, 1.2, .4, 1); pointer-events: none; }
 .sheet.open { transform: none; pointer-events: auto; }
 .logo { display: grid; justify-items: center; line-height: .9; transform: rotate(-3deg); margin-bottom: 2px; }
 .logo span { font-size: 44px; font-weight: 900; color: #fff; -webkit-text-stroke: 3px var(--cocoa); paint-order: stroke fill; text-shadow: 0 5px 0 var(--cocoa); }
@@ -174,7 +174,7 @@ li:not(.on) .mini { opacity: .55; }
 .kkna-msg { font-weight: 800; opacity: 1; color: var(--pink-deep); }
 /* 첫 화면 아래 작은 단추 줄(할 일·랭킹·광고 제거): 한 줄에 들어가게 */
 .row.tbar { width: min(100%, 340px); }
-.row.tbar .ghost { flex: 1 1 0; min-width: 0; padding: 0 4px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row.tbar .ghost { flex: 1 1 0; min-width: 0; padding: 2px 4px; font-size: 14px; line-height: 1.15; white-space: normal !important; overflow-wrap: anywhere; } /* 12-16 큰 글씨: 잘라 '…' 대신 두 줄로(광고 제거 단추는 noads.js 가 nowrap 을 직접 넣어 !important) */
 
 /* 12-02 첫 화면에서는 안 보이는 게임 중 아이콘 줄이 눌리지 않게, 한 글자만 다음 줄로 넘어가지 않게 */
 .hud:not(.show), .hud:not(.show) * { pointer-events: none !important; }
