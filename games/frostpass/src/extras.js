@@ -3,7 +3,8 @@
 // apply_extras.py 가 native.js + core.js + 기능 파일들을 이어 붙여 게임 src/extras.js 하나로 넣는다.
 //
 // 앱(네이티브)이 주는 것:
-//   Android  window.KKNative.review() / share(text) / notifyAsk() / notifyPlan(JSON 글자) / notifyOff()
+//   Android  window.KKNative.review() / share(text) / notifyAsk() / notifyPlan(JSON 글자) / notifyOff() / rate()
+//   rate('별점 남기기', 12-16)는 그 다리가 든 빌드에서만: Android KKNative.rate, iOS window.kkNativeRate 표시
 //   iOS      window.webkit.messageHandlers.kkNative.postMessage({ cmd, text, items })   ← cmd 가 꼭 있어야 새 기능으로 간다
 //            (같은 이름 kkNative 가 햅틱·Game Center 메시지에도 쓰여 모든 iOS 앱에 있다 → 아이용 앱이면 없는 것으로 본다)
 //   답       window.kkNativeCb(name, value)   예: ('notify', true)
@@ -42,6 +43,19 @@
       const a = and();
       if (a) { try { a.review(); return true; } catch (e) { return false; } }
       return post('review');
+    },
+    // '별점 남기기' 단추를 보여 줄 수 있는 빌드인지(옛 빌드·웹판·아이용은 false → 단추 숨김)
+    get canRate() {
+      if (kids()) return false;
+      const a = and();
+      if (a) return typeof a.rate === 'function';
+      return !!(ios() && window.kkNativeRate);
+    },
+    rate() {
+      if (!this.canRate) return false;
+      const a = and();
+      if (a) { try { a.rate(); return true; } catch (e) { return false; } }
+      return post('rate');
     },
     share(text) {
       if (kids()) return false;
@@ -135,21 +149,21 @@
       title: '오늘의 보너스', close: '닫기', appOnly: '보상은 앱에서 받을 수 있어요', got: (s) => `${s} 받았어요!`, fail: '지금은 받을 수 없어요. 잠시 뒤 다시 해 주세요.',
       clock: '기기 시계가 바뀐 것 같아요. 시계를 맞추면 다시 받을 수 있어요.',
       nTitle: '알림을 받을까요?', nBody: '출석 도장을 찍을 수 있을 때(저녁 7시)와 선물 상자가 가득 찼을 때만 알려 드려요. 하루 2번까지, 밤 9시~아침 9시에는 울리지 않아요.',
-      nYes: '받기', nNo: '괜찮아요', nOn: '🔔 알림 켜짐', nOff: '🔕 알림 꺼짐',
+      nYes: '받기', nNo: '괜찮아요', nOn: '🔔 알림 켜짐', nOff: '🔕 알림 꺼짐', rate: '⭐ 별점 남기기',
       pAttend: '출석 도장을 찍을 수 있어요', pAttendB: '오늘의 출석 선물이 기다리고 있어요.', pGift: '선물 상자가 가득 찼어요', pGiftB: '들러서 선물을 받아 가세요.',
     },
     en: {
       title: 'Daily Bonus', close: 'Close', appOnly: 'Rewards can be claimed in the app', got: (s) => `Got ${s}!`, fail: 'Could not claim right now. Please try again.',
       clock: 'Your device clock seems to have changed. Set it back to claim again.',
       nTitle: 'Get reminders?', nBody: 'We only remind you when your daily stamp is ready (7 pm) and when the gift box is full. At most 2 a day, never between 9 pm and 9 am.',
-      nYes: 'Yes please', nNo: 'No thanks', nOn: '🔔 Reminders on', nOff: '🔕 Reminders off',
+      nYes: 'Yes please', nNo: 'No thanks', nOn: '🔔 Reminders on', nOff: '🔕 Reminders off', rate: '⭐ Rate this game',
       pAttend: 'Your daily stamp is ready', pAttendB: "Today's check-in gift is waiting.", pGift: 'Your gift box is full', pGiftB: 'Drop by to collect it.',
     },
     ja: {
       title: '今日のボーナス', close: '閉じる', appOnly: '報酬はアプリで受け取れます', got: (s) => `${s} を受け取りました!`, fail: '今は受け取れません。少ししてからもう一度お試しください。',
       clock: '端末の時計が変わったようです。時計を戻すと受け取れます。',
       nTitle: '通知を受け取りますか?', nBody: '出席スタンプが押せるとき(夜7時)とギフトボックスがいっぱいのときだけお知らせします。1日2回まで、夜9時〜朝9時は鳴りません。',
-      nYes: '受け取る', nNo: '今はいい', nOn: '🔔 通知オン', nOff: '🔕 通知オフ',
+      nYes: '受け取る', nNo: '今はいい', nOn: '🔔 通知オン', nOff: '🔕 通知オフ', rate: '⭐ レビューを書く',
       pAttend: '出席スタンプが押せます', pAttendB: '今日の出席プレゼントが待っています。', pGift: 'ギフトボックスがいっぱいです', pGiftB: '受け取りに来てください。',
     },
   };
@@ -321,6 +335,7 @@
 .kkx button{flex:1;font:inherit;font-weight:700;font-size:15px;border:0;border-radius:12px;min-height:44px;padding:8px 10px;cursor:pointer;background:${th.line};color:${th.text}}
 .kkx button.kkx-go{background:${th.accent};color:${th.accentText}}
 .kkx button:disabled{opacity:.45;cursor:default}
+.kkx button.kkx-rate{min-height:48px}
 .kkx .kkx-li{display:flex;align-items:center;gap:8px;padding:8px 4px;border-top:1px solid ${th.line}}
 .kkx .kkx-li:first-child{border-top:0}
 .kkx .kkx-li .kkx-ic{font-size:22px;width:30px;text-align:center;flex:none}
@@ -352,8 +367,10 @@
     const tb = list.length > 1 ? `<div class="kkx-tabs" role="tablist">${list.map((k) => `<button role="tab" data-kkx="tab:${k}" class="${k === tab ? 'on' : ''}">${esc(pick(feats[k].tab))}${feats[k].ready && safe(feats[k].ready, false) ? '<i class="kkx-dot"></i>' : ''}</button>`).join('')}</div>` : '';
     const warn = rewound() ? T.clock : !usable() ? T.appOnly : '';
     const bell = has('notify') && X.native.available ? `<button data-kkx="bell">${esc(notifyOn() ? T.nOn : T.nOff)}</button>` : '';
+    // '별점 남기기'(12-16): 설정 줄(알림 켜기/끄기 옆)에 둔다. 누르면 스토어 앱 페이지만 열고 보상·유도 문구는 없다. 웹판·옛 빌드는 숨김.
+    const rate = has('review') && X.native.canRate ? `<div class="kkx-row"><button data-kkx="rate" class="kkx-rate">${esc(T.rate)}</button></div>` : '';
     root.innerHTML = `<div class="kkx-p" role="dialog" aria-label="${esc(T.title)}"><h2>🎯 ${esc(T.title)}</h2>${tb}<div class="kkx-b">${body}</div>
-<p class="kkx-msg">${esc(msg || warn)}</p><div class="kkx-row">${bell}<button data-kkx="close">${esc(T.close)}</button></div></div>`;
+<p class="kkx-msg">${esc(msg || warn)}</p>${rate}<div class="kkx-row">${bell}<button data-kkx="close">${esc(T.close)}</button></div></div>`;
     dots();
   }
   const acts = {};
@@ -376,6 +393,7 @@
       if (k === 'close') close();
       else if (k === 'tab') { tab = arg; msg = ''; paint(); }
       else if (k === 'bell') toggleNotify();
+      else if (k === 'rate') { X.native.rate(); emit('rate'); }
       else if (acts[k]) acts[k](arg, b);
     }));
     document.body.appendChild(root);
