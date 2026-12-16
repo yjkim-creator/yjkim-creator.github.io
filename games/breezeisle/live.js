@@ -33,8 +33,9 @@
   var isWeb = location.protocol === 'https:' && /\.github\.io$/.test(location.hostname);
   var platform = (isWeb ? 'web_' : 'app_') + os;
   var osName = os === 'ios' ? 'iOS' : os === 'android' ? 'Android' : 'Other';
-  // 현황판 '지금' 칸은 앱만 센다: 웹(github.io) 신호는 화면 이름 끝에 @web 을 붙여 따로 거른다(집계 때 떼어 냄).
-  var screen = isWeb ? game + '@web' : game;
+  // 현황판 '지금' 칸은 폰만 센다: PC 브라우저(github.io) 신호는 화면 이름 끝에 @web 을 붙여 따로 거른다(집계 때 떼어 냄).
+  // 원스토어판은 원스토어 앱 안에서 github.io 페이지를 그대로 열므로 폰 웹은 앱처럼 센다(2026-12-16).
+  var screen = isWeb && os === 'desktop' ? game + '@web' : game;
   var url = 'https://www.google-analytics.com/mp/collect?measurement_id=' + MID + '&api_secret=' + SECRET;
 
   var sid = 0, last = 0, hiddenAt = 0, timer = 0;
