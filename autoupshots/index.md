@@ -4,5 +4,5 @@ AutoUpshots는 운영자 본인이 소유한 YouTube 채널에 건강·여행·�
 
 일반 사용자에게 제공되는 서비스가 아니며, 운영자 본인의 Google 계정으로만 로그인합니다.
 
-- [개인정보처리방침](privacy.html)
+- [개인정보처리방침](/privacy.html)
 - 
