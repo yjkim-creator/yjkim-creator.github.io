@@ -138,7 +138,7 @@
   const hud = document.createElement('div');
   hud.className = 'hud';
   hud.innerHTML = `
-    <div class="ticket" id="ticket"><span class="who"></span><span class="bar"><i></i></span><span class="goal"></span></div>
+    <div class="ticket" id="ticket"><img class="tface" alt="" draggable="false"><span class="who"></span><span class="bar"><i></i></span><span class="goal"></span></div>
     <div class="count"><b id="count">0</b><em id="preTag"></em><small id="streak"></small></div>`;
   // 12-15 아이콘 줄(우편함·도감·소리·진동·광고 제거)은 게임 중엔 숨기고 첫 화면·결과 화면에서만 보인다
   const tools = document.createElement('div');
@@ -217,6 +217,10 @@
     const target = stageOn() ? srun.target : order.target;
     $('#ticket .who').textContent = stageOn() ? `${T.stageN(srun.stage)} · ${dev(Logic.stageSpec(srun.stage))[0]}` : T.order(cname(c));
     $('#ticket .goal').textContent = `${Math.min(h, target)} / ${target}`;
+    const tf = $('#ticket .tface');
+    const fsrc = stageOn() ? '' : `art/cust_${c.id}.webp`;
+    if (!tf.classList.contains('noart') && tf.getAttribute('src') !== fsrc) { if (fsrc) tf.setAttribute('src', fsrc); else tf.removeAttribute('src'); }
+    $('#ticket').classList.toggle('hasface', Boolean(fsrc) && !tf.classList.contains('noart'));
     $('#ticket .bar i').style.width = `${Math.min(100, (h / target) * 100)}%`;
     $('#ticket').classList.toggle('done', Boolean(r && r.delivered));
     const s = r ? r.streak : 0;
@@ -277,6 +281,7 @@
     falling = { from: y, to: world.layerY(r.layers.length), x: top.x + land.x, z: top.z + land.z, sx: top.x + off.x, sz: top.z + off.z, wx: top.x + land.x + sh.x, wz: top.z + land.z + sh.z, t: 0 };
     hint.classList.remove('show');
     Sfx.play('whoosh', { pitch: 1.6, vol: 0.5 });
+    if (window.Haptics) Haptics.buzz('tap');
   }
 
   function land() {
@@ -290,7 +295,8 @@
     const f = Logic.flavor(top.flavor);
     if (event.type === 'perfect') {
       Sfx.play('perfect', { pitch: 1 + Math.min(event.streak - 1, 8) * 0.06 });
-      if (!demo && window.Haptics) Haptics.buzz(event.streak >= 5 && event.streak % 5 === 0 ? 'big' : 'good');
+      if (!demo && window.Haptics) Haptics.buzz(event.streak >= 5 && event.streak % 5 === 0 ? 'big' : event.streak >= 3 ? 'combo' : 'good');
+      if (!demo) { hitStop = 0.07 + Math.min(event.streak, 6) * 0.01; punch = Math.min(1.6, 0.8 + event.streak * 0.12); squashK = 0.5; }
       burst(topPos, ['#ffb000', '#ffffff', f.color], 18);
       Kit3D.shake(stage, 0.08);
       pop(event.streak > 1 ? `${T.perfect} ×${event.streak}` : T.perfect, 'gold');
@@ -305,6 +311,8 @@
       world.scrap(pos, Math.max(0.12, event.d / 2), top.flavor, { x: cut.dx, z: cut.dz });
       burst(pos, [f.color, f.cream], 10);
       Kit3D.shake(stage, 0.12);
+      if (!demo && window.Haptics) Haptics.buzz('trim');
+      if (!demo) { hitStop = 0.035; punch = 0.35; squashK = 0.35; }
       squashT = 1;
     } else if (event.type === 'miss') {
       const prevTop = Logic.top(before);
@@ -313,6 +321,8 @@
       world.scrap(pos, event.r, event.flavor, { x: (event.at.x - prevTop.x) / d, z: (event.at.z - prevTop.z) / d });
       Sfx.play('hit');
       setTimeout(() => Sfx.play('lose'), 250);
+      if (!demo && window.Haptics) Haptics.buzz('fail');
+      if (!demo) { hitStop = 0.12; punch = -0.8; }
       Kit3D.shake(stage, 0.5);
       if (demo) demoRestart = 1.8;
       else if (playMode === 'stage') setTimeout(endStage, 900);
@@ -341,6 +351,9 @@
     writeSave();
   }
   let squashT = 0;
+  let squashK = 0.35; // 내려앉을 때 눌리는 세기(딱 맞음은 더 크게)
+  let hitStop = 0; // 12-19 손맛: 닿는 순간 아주 잠깐 멈춤
+  let punch = 0; // 12-19 손맛: 카메라가 살짝 다가갔다 돌아옴(음수는 물러남)
 
   function endRun() {
     if (demo || !run || mode !== 'play') return;
@@ -412,10 +425,26 @@
   }
 
   // ---------- 안내 카드 ----------
+  // 12-19 그린 그림(art/): 맛 조각·손님 얼굴·상점 아이콘. 그림을 못 받으면 맛은 색 동그라미로, 나머지는 숨긴다(.noart).
+  document.addEventListener('error', (e) => {
+    const t = e.target;
+    if (!t || t.tagName !== 'IMG' || !/\/art\//.test(t.src)) return;
+    t.classList.add('noart');
+    t.removeAttribute('src'); // 깨진 그림 표시가 남지 않게
+    if (t.classList.contains('tface')) t.closest('.ticket')?.classList.remove('hasface');
+  }, true);
+  const ui = (n) => `<img class="bi" src="art/ui_${n}.webp" alt="" draggable="false">`;
+  const fimg = (id, cls = '') => `<img class="${cls || 'sw-img'}" src="art/fl_${id}.webp" alt="" draggable="false">`;
+  const cimg = (id, cls = 'face') => `<img class="${cls}" src="art/cust_${id}.webp" alt="" draggable="false">`;
+  // 도감·상점을 처음 열 때 빈칸이 보이지 않게 그림을 미리 받아 둔다.
+  setTimeout(() => {
+    const pre = [...Logic.FLAVORS.map((f) => `art/fl_${f.id}.webp`), ...['revive', 'wide', 'slow', 'cushion', 'pre'].map((k) => `art/shop_${k}.webp`)];
+    pre.forEach((src) => { const im = new Image(); im.src = src; });
+  }, 1200);
   function swatches(ids) {
     return ids.map((id) => {
       const f = Logic.flavor(id);
-      return `<span class="sw" style="--c:${f.color};--k:${f.cream}"><i></i>${fname(f)}</span>`;
+      return `<span class="sw" style="--c:${f.color};--k:${f.cream}">${fimg(f.id)}${fname(f)}</span>`;
     }).join('');
   }
   // 결과 화면: 이번 판으로 끝난 할 일과 받은 별
@@ -434,7 +463,7 @@
     const q = Logic.questState(save, today);
     const rows = list.map((t, i) => {
       const p = Math.min(q.p[i], t.need);
-      return `<li class="${q.got[i] ? 'ok' : ''}"><div><b>${T.q[t.kind](t.need)}</b><span class="qbar"><i style="width:${(p / t.need) * 100}%"></i></span></div><em>${q.got[i] ? '✓' : `${p}/${t.need}`}<small>★${t.pay}</small></em></li>`;
+      return `<li class="${q.got[i] ? 'ok' : ''}"><img class="sicon" src="art/q_${t.kind}.webp" alt="" draggable="false"><div><b>${T.q[t.kind](t.need)}</b><span class="qbar"><i style="width:${(p / t.need) * 100}%"></i></span></div><em>${q.got[i] ? '✓' : `${p}/${t.need}`}<small>★${t.pay}</small></em></li>`;
     }).join('');
     const n = save.attend.n;
     const filled = n === 0 ? 0 : ((n - 1) % Logic.ATTEND.length) + 1;
@@ -444,7 +473,7 @@
         <header><h2>${T.quests}</h2><span>${T.holdStars(save.stage.purse)}</span></header>
         <p class="next">${q.all ? T.questAllDone : T.questAll(Logic.QUEST_BONUS)}</p>
         <ul class="shop quests">${rows}</ul>
-        <h3 class="att-h">${T.attend}</h3>
+        <h3 class="att-h"><img src="art/q_cal.webp" alt="" draggable="false">${T.attend}</h3>
         <div class="att">${cells}</div>
         <p class="next">${T.attendNote}</p>
         <button class="go" id="questClose">${T.close}</button>
@@ -473,10 +502,10 @@
     const c = Logic.customer(order.customer);
     const daily = save.daily.key === today ? save.daily : { best: 0, done: false };
     sheet.innerHTML = `
-      <div class="logo"><span>${ko ? '층층' : 'Tiertop'}</span><em>${ko ? '베이커리' : 'Bakery'}</em></div>
+      <div class="logo">${ui('cupcake').replace('bi', 'bi logo-cup')}<span>${ko ? '층층' : 'Tiertop'}</span><em>${ko ? '베이커리' : 'Bakery'}</em></div>
       <div class="receipt">
         <p class="date">${today}</p>
-        <h2>${T.order(cname(c))}</h2>
+        <h2 class="who-h">${cimg(c.id)}<span>${T.order(cname(c))}</span></h2>
         <p class="tall"><b>${order.target}</b>${ko ? '층 케이크' : '-tier cake'}${daily.done ? `<span class="stamp">${T.done}</span>` : ''}</p>
         <p class="lab">${T.flavorsOf}</p>
         <div class="sws">${swatches(order.flavors)}</div>
@@ -484,13 +513,13 @@
         <p class="next">${T.holdStars(save.stage.purse)} · ${nextLine()}</p>
         ${attendInfo ? `<p class="unlock quest">📮 ${T.attendGot(((attendInfo.day - 1) % 7) + 1, attendInfo.pay)}</p>` : ''}
       </div>
-      <button class="go" id="goBtn">${run ? T.resume : T.start}</button>
-      <button class="go alt" id="stageBtn">${T.stageBtn(nextStage())}</button>
-      <div class="row three"><button class="ghost" id="pickBtn">${T.stagePick}</button>
-      <button class="ghost" id="shopBtn">${T.shop}</button>
-      <button class="ghost" id="titleBook">${T.book}</button></div>
-      <div class="row tbar"><button class="ghost" id="questBtn">📋 ${ko ? "할 일" : "Tasks"} ${questCount()}/3</button>
-      <button class="ghost" data-rank-open>${ko ? '🏆 랭킹' : '🏆 Ranking'}</button></div>`;
+      <button class="go" id="goBtn">${ui('start')}<span>${run ? T.resume : T.start}</span></button>
+      <button class="go alt" id="stageBtn">${ui('stage')}<span>${T.stageBtn(nextStage())}</span></button>
+      <div class="row three tiles"><button class="ghost" id="pickBtn">${ui('map')}<span>${T.stagePick}</span></button>
+      <button class="ghost" id="shopBtn">${ui('shop')}<span>${T.shop}</span></button>
+      <button class="ghost" id="titleBook">${ui('book')}<span>${T.book}</span></button></div>
+      <div class="row tbar"><button class="ghost" id="questBtn">${ui('tasks')}<span>${ko ? "할 일" : "Tasks"} ${questCount()}/3</span></button>
+      <button class="ghost" data-rank-open>${ui('rank')}<span>${ko ? '랭킹' : 'Ranking'}</span></button></div>`;
     sheet.classList.add('open');
     $('#questBtn').addEventListener('click', (e) => { e.stopPropagation(); openQuests(); });
     $('#stageBtn').addEventListener('click', (e) => { e.stopPropagation(); openStage(nextStage()); });
@@ -514,7 +543,7 @@
         <p class="tall"><b>${h}</b>${ko ? '층' : ' tiers'}${info.newBest ? `<span class="stamp">${T.newBest}</span>` : ''}</p>
         <div class="stars">${[1, 2, 3].map((n) => `<i class="${n <= st ? 'on' : ''}"></i>`).join('')}</div>
         <dl><div><dt>${T.perfect}</dt><dd>${info.run.perfects}</dd></div><div><dt>${T.best}</dt><dd>${info.save.best}</dd></div><div><dt>${T.stamps}</dt><dd>${info.save.stamps}</dd></div></dl>
-        ${info.unlocked.map((f) => `<p class="unlock"><span class="sw" style="--c:${f.color};--k:${f.cream}"><i></i></span>${T.unlocked(fname(f))}</p>`).join('')}
+        ${info.unlocked.map((f) => `<p class="unlock"><span class="sw" style="--c:${f.color};--k:${f.cream}">${fimg(f.id)}</span>${T.unlocked(fname(f))}</p>`).join('')}
         ${questLines(info)}
         ${pre ? `<p class="next">${T.preNote(pre)}</p>` : ''}
         ${goalLine(info, h)}
@@ -522,9 +551,9 @@
       </div>
       ${pending && save.stage.revive > 0 ? `<button class="go" id="reviveBtn">${T.reviveUse(save.stage.revive)}</button>` : ''}
       ${pending && save.stage.revive < 1 ? `<button class="go" id="reviveBuy">${T.reviveBuy(Logic.REVIVE_COST)}</button>` : ''}
-      ${pending ? `<button class="ghost" id="giveUp">${T.giveUp}</button>` : `<button class="go" id="againBtn">${T.again}</button>`}
-      <button class="ghost" data-rank-open>${ko ? '🏆 전국 랭킹' : '🏆 Leaderboard'}</button>
-      <div class="row"><button class="ghost" id="endBook">${T.book}</button><button class="ghost" id="endMenu">${T.menu}</button></div>`;
+      ${pending ? `<button class="ghost" id="giveUp">${T.giveUp}</button>` : `<button class="go" id="againBtn">${ui('retry')}<span>${T.again}</span></button>`}
+      <button class="ghost" data-rank-open>${ui('rank')}<span>${ko ? '전국 랭킹' : 'Leaderboard'}</span></button>
+      <div class="row"><button class="ghost" id="endBook">${ui('book')}<span>${T.book}</span></button><button class="ghost" id="endMenu">${ui('home')}<span>${T.menu}</span></button></div>`;
     sheet.classList.add('open');
     if (info.unlocked.length) setTimeout(() => Sfx.play('power'), 400);
     if (info.run.delivered) Sfx.play('coin');
@@ -551,7 +580,7 @@
   }
   function themeOf(spec) {
     const c = Logic.CHAPTERS[spec.chapter];
-    return { sky: c.sky, plate: c.plate, lace: c.lace, wall: WALL[c.id] || '#ffffff' };
+    return { id: c.id, sky: c.sky, plate: c.plate, lace: c.lace, wall: WALL[c.id] || '#ffffff' };
   }
   // 장의 첫 단계를 처음 열 때는 새 장치를 먼저 알려 준다.
   function openStage(n) {
@@ -567,13 +596,14 @@
     mode = 'title';
     sheet.innerHTML = `
       <div class="receipt intro">
+        <img class="devimg" src="art/dev_${spec.device}.webp" alt="" draggable="false">
         <p class="date">${spec.n > Logic.STAGE_MAIN ? T.endless : `${T.chapter(spec.chapter + 1)} · ${ko ? c.ko : c.en}`}</p>
         <h2>${T.newDevice} · ${d[0]}</h2>
         <p class="how">${d[1]}</p>
         <p class="goal">${T.stageN(n)} · ${T.stageGoal(spec.target)}</p>
       </div>
-      <button class="go" id="introGo">${T.go}</button>
-      <button class="ghost" id="introBack">${T.menu}</button>`;
+      <button class="go" id="introGo">${ui('start')}<span>${T.go}</span></button>
+      <button class="ghost" id="introBack">${ui('home')}<span>${T.menu}</span></button>`;
     sheet.classList.add('open');
     Sfx.play('power');
     $('#introGo').addEventListener('click', (e) => { e.stopPropagation(); startStage(n); });
@@ -625,15 +655,15 @@
         ${info.committed && info.pay ? `<p class="goal">${info.bonus ? T.gotStars(info.pay * 3) : T.gotStars(info.pay)}</p>` : ''}
         ${info.adFail ? `<p class="goal">${T.adFail}</p>` : ''}
         ${questLines(info)}
-        ${(info.unlocked || []).map((f) => `<p class="unlock"><span class="sw" style="--c:${f.color};--k:${f.cream}"><i></i></span>${T.unlocked(fname(f))}</p>`).join('')}
+        ${(info.unlocked || []).map((f) => `<p class="unlock"><span class="sw" style="--c:${f.color};--k:${f.cream}">${fimg(f.id)}</span>${T.unlocked(fname(f))}</p>`).join('')}
         ${info.committed && save.stage.best ? rankLine() : ''}
       </div>
       ${pending && save.stage.revive > 0 ? `<button class="go" id="reviveBtn">${T.reviveUse(save.stage.revive)}</button>` : ''}
       ${pending && save.stage.revive < 1 ? `<button class="go" id="reviveBuy">${T.reviveBuy(Logic.REVIVE_COST)}</button>` : ''}
       ${offerBonus ? `<button class="go" id="tripleBtn">${(window.kkNoAds && window.kkNoAds.owned()) ? T.freeStars(extra) : T.moreStars(extra)}</button>` : ''}
-      ${info.committed ? `<button class="go" id="stageNext">${more ? T.nextStage : T.retry}</button>` : `<button class="ghost" id="giveUp">${T.giveUp}</button>`}
-      ${more ? `<button class="ghost" id="stageRetry">${T.retry}</button>` : ''}
-      <div class="row three"><button class="ghost" id="endPick">${T.stagePick}</button><button class="ghost" id="endShop">${T.shop}</button><button class="ghost" id="stageMenu">${T.menu}</button></div>`;
+      ${info.committed ? `<button class="go" id="stageNext">${ui(more ? 'next' : 'retry')}<span>${more ? T.nextStage : T.retry}</span></button>` : `<button class="ghost" id="giveUp">${T.giveUp}</button>`}
+      ${more ? `<button class="ghost" id="stageRetry">${ui('retry')}<span>${T.retry}</span></button>` : ''}
+      <div class="row three tiles"><button class="ghost" id="endPick">${ui('map')}<span>${T.stagePick}</span></button><button class="ghost" id="endShop">${ui('shop')}<span>${T.shop}</span></button><button class="ghost" id="stageMenu">${ui('home')}<span>${T.menu}</span></button></div>`;
     const firstPaint = !sheet.classList.contains('open');
     sheet.classList.add('open');
     if (info.unlocked && info.unlocked.length) setTimeout(() => Sfx.play('power'), 400);
@@ -744,7 +774,7 @@
       const cost = Logic.upCost(id, lv);
       if (lv < def.max) { label = `${cost} ★`; disabled = purse < cost; }
     }
-    return `<li><div><b>${title}</b><small>${desc}</small></div><button data-buy="${id}" ${disabled ? 'disabled' : ''}>${label}</button></li>`;
+    return `<li><img class="sicon" src="art/shop_${id}.webp" alt="" draggable="false"><div><b>${title}</b><small>${desc}</small></div><button data-buy="${id}" ${disabled ? 'disabled' : ''}>${label}</button></li>`;
   }
   function openShop() {
     shopOpen = true;
@@ -793,13 +823,13 @@
     for (let c = 0; c < Logic.CHAPTERS.length - 1; c += 1) {
       const ch = Logic.CHAPTERS[c];
       const d = T.devices[ch.device];
-      html += `<h3><span style="--a:${ch.sky[0]};--b:${ch.lace}"></span>${T.chapter(c + 1)} · ${ko ? ch.ko : ch.en}<small>${d[0]}</small></h3><div class="grid">`;
+      html += `<h3><span class="chimg" style="--a:${ch.sky[0]};--b:${ch.lace};background-image:url(art/th_${ch.id}.jpg),linear-gradient(var(--a) 50%,var(--b) 50%)"></span>${T.chapter(c + 1)} · ${ko ? ch.ko : ch.en}<small>${d[0]}</small></h3><div class="grid">`;
       for (let n = c * 10 + 1; n <= c * 10 + 10; n += 1) html += cell(n);
       html += '</div>';
     }
     const last = Math.max(Logic.STAGE_MAIN + 1, Math.min(Logic.STAGE_CAP, best + 1));
     const from = Math.max(Logic.STAGE_MAIN + 1, last - 19);
-    html += `<h3><span style="--a:${Logic.CHAPTERS[Logic.CHAPTERS.length - 1].sky[0]};--b:${Logic.CHAPTERS[Logic.CHAPTERS.length - 1].lace}"></span>${T.endless}<small>${T.devices.mix[0]}</small></h3><div class="grid">`;
+    html += `<h3><span class="chimg" style="--a:${Logic.CHAPTERS[Logic.CHAPTERS.length - 1].sky[0]};--b:${Logic.CHAPTERS[Logic.CHAPTERS.length - 1].lace};background-image:url(art/th_${Logic.CHAPTERS[Logic.CHAPTERS.length - 1].id}.jpg),linear-gradient(var(--a) 50%,var(--b) 50%)"></span>${T.endless}<small>${T.devices.mix[0]}</small></h3><div class="grid">`;
     for (let n = from; n <= last; n += 1) html += cell(n);
     html += '</div>';
     book.innerHTML = `
@@ -825,8 +855,8 @@
         <header><h2>${T.book}</h2><span>${open.size} / ${Logic.FLAVORS.length}</span></header>
         <p class="next">${T.total(save.totalLayers)}</p>
         <ul>${Logic.FLAVORS.map((f) => (open.has(f.id)
-          ? `<li class="on" style="--c:${f.color};--k:${f.cream}"><span class="mini"><i></i><i></i></span><b>${fname(f)}</b></li>`
-          : `<li><span class="mini"><i></i><i></i></span><b>?</b><small>${T.lockedNeed(f.need - save.totalLayers)}</small></li>`)).join('')}</ul>
+          ? `<li class="on" style="--c:${f.color};--k:${f.cream}">${fimg(f.id, 'fimg')}<b>${fname(f)}</b></li>`
+          : `<li>${fimg(f.id, 'fimg')}<b>?</b><small>${T.lockedNeed(f.need - save.totalLayers)}</small></li>`)).join('')}</ul>
         <button class="go" id="bookClose">${T.close}</button>
       </div>`;
     book.classList.add('open');
@@ -850,6 +880,8 @@
 
   // ---------- 매 프레임 ----------
   stage.onFrame((dt, time) => {
+    punch = Kit3D.damp(punch, 0, 7, dt);
+    if (hitStop > 0 && !shotMode) { hitStop -= dt; dt *= 0.06; }
     const r = cur();
     world.update(dt, time);
     if (demo && !shotMode) demoTick(dt);
@@ -902,7 +934,7 @@
       world.ringMat.opacity = close ? 1 : 0.75;
       world.centerDot.visible = true;
       world.centerDot.position.set(top.x + sh.x, ringY - 0.005, top.z + sh.z);
-      if (squashT > 0) syncCake(Math.sin(squashT * Math.PI) * 0.35);
+      if (squashT > 0) syncCake(Math.sin(squashT * Math.PI) * squashK);
     } else {
       world.hover.visible = false;
       world.bag.visible = false;
@@ -925,10 +957,11 @@
       camera.position.set(sway + 1.4, camY + dist * 0.2, dist);
       camera.lookAt(1.0, camY - dist * 0.22, 0);
     } else {
-      camera.position.set(0.5, camY + 5.2, 10.8);
+      camera.position.set(0.5, camY + 5.2 - punch * 0.35, 10.8 - punch * 0.9);
       camera.lookAt(0, camY + 1.1, 0);
     }
     stage.followSun(new THREE.Vector3(0, topY, 0));
+    world.followBackdrop(camY);
   });
 
   // ---------- 시연 ----------
@@ -983,7 +1016,7 @@
   };
 
   // 자동 검사용(주소에 #test 가 있을 때만): 상태를 읽기만 한다.
-  if (/[#&]test($|&)/.test(location.hash)) window.appTest = { get: () => ({ swingT, mode, playMode, srun, run, falling: !!falling, enter, save }) };
+  if (/[#&]test($|&)/.test(location.hash)) window.appTest = { get: () => ({ swingT, mode, playMode, srun, run, falling: !!falling, enter, save }), theme: (c) => world.setTheme(themeOf({ chapter: c })) };
 
   window.appFlush = writeSave;
   window.appBack = () => {

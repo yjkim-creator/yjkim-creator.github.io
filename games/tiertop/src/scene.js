@@ -25,12 +25,16 @@
       }
     });
     wood.wrapS = wood.wrapT = THREE.RepeatWrapping;
-    wood.repeat.set(3, 2);
-    const counter = new THREE.Mesh(new THREE.BoxGeometry(16, 1, 7), toon('#ffffff', { map: wood }));
+    wood.repeat.set(7.5, 2);
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(40, 1, 7), toon('#ffffff', { map: wood }));
     counter.position.set(0, -0.5, -0.5);
     counter.receiveShadow = true;
     scene.add(counter);
-    const trim = new THREE.Mesh(new THREE.BoxGeometry(16, 0.18, 0.25), toon('#f59ab0'));
+    // 계산대 아래 수납장: 결과 화면처럼 카메라가 물러나도 계산대 밑으로 벽이 보이지 않게
+    const cabinet = new THREE.Mesh(new THREE.BoxGeometry(40, 14, 7), toon('#f6dccb'));
+    cabinet.position.set(0, -8, -0.5);
+    scene.add(cabinet);
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(40, 0.18, 0.25), toon('#f59ab0'));
     trim.position.set(0, -0.09, 3.05);
     scene.add(trim);
 
@@ -49,6 +53,13 @@
     const back = new THREE.Mesh(new THREE.PlaneGeometry(44, 30), new THREE.MeshBasicMaterial({ map: wall, fog: true }));
     back.position.set(0, 11, -9);
     scene.add(back);
+    // 12-19 그린 배경(장마다 한 장, art/bg_<id>.js 가 data: 주소로 넣어 줌 — 앱의 file:// 에서도 WebGL 이 막히지 않게).
+    // 다 읽히기 전·실패하면 위의 코드 그림 벽을 그대로 쓴다.
+    const decor = [];
+    const paintedMat = new THREE.MeshBasicMaterial({ fog: false, toneMapped: false });
+    const painted = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), paintedMat);
+    painted.visible = false;
+    scene.add(painted);
 
     // 창문: 바깥 하늘과 구름
     const windowTex = Kit3D.canvasTexture(256, 256, (g, w, h) => {
@@ -70,15 +81,18 @@
       const win = new THREE.Mesh(new THREE.PlaneGeometry(4, 4.6), new THREE.MeshBasicMaterial({ map: windowTex }));
       win.position.set(x, 6.4, -8.95);
       scene.add(win);
+      decor.push(win);
       const sill = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.25, 0.5), toon('#ffffff'));
       sill.position.set(x, 4, -8.75);
       scene.add(sill);
+      decor.push(sill);
     }
 
     // 선반과 병
     const shelf = new THREE.Mesh(new THREE.BoxGeometry(6, 0.2, 1), toon('#b97b55'));
     shelf.position.set(0, 3.2, -8.5);
     scene.add(shelf);
+    decor.push(shelf);
     const jarColors = ['#f59ab0', '#ffd166', '#9cc47a', '#b89ad6', '#ef8f3c'];
     jarColors.forEach((c, i) => {
       const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.8, 16), toon('#ffffff', { transparent: true, opacity: 0.85 }));
@@ -89,6 +103,7 @@
       lid.position.y = 0.46;
       jar.add(fill, lid);
       scene.add(jar);
+      decor.push(jar);
     });
 
     // 깃발 장식
@@ -100,6 +115,7 @@
       flag.rotation.x = Math.PI;
       flag.position.set(x, 10.4 - Math.sin((i / 14) * Math.PI) * 0.9, -8.6);
       scene.add(flag);
+      decor.push(flag);
     }
 
     // ---------- 케이크 받침 ----------
@@ -276,7 +292,84 @@
     guest.rotation.y = -0.5;
     scene.add(guest);
     const guestParts = { kind: '' };
+    // 12-19 그린 손님(art/guest_<id>.js = data: webp 두 장, 기본·환호). 못 받으면 아래 도형 손님.
+    const guestSprite = new THREE.Group();
+    guestSprite.position.set(2.8, 0, -1.6);
+    scene.add(guestSprite);
+    const gGeo = new THREE.PlaneGeometry(1, 1);
+    gGeo.translate(0, 0.5, 0);
+    const gMat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.08, depthWrite: false, fog: false, toneMapped: false });
+    const gMesh = new THREE.Mesh(gGeo, gMat);
+    gMesh.renderOrder = 2;
+    guestSprite.add(gMesh);
+    guestSprite.visible = false;
+    const gShadow = new THREE.Mesh(new THREE.CircleGeometry(0.75, 24), new THREE.MeshBasicMaterial({ color: '#4f3127', transparent: true, opacity: 0.18, depthWrite: false }));
+    gShadow.rotation.x = -Math.PI / 2;
+    gShadow.position.set(2.8, 0.02, -1.6);
+    gShadow.scale.set(1.2, 0.55, 1);
+    scene.add(gShadow); // 그림자는 바닥에 남는다
+    gShadow.visible = false;
+    const gTex = {};
+    const gLoading = {};
+    let gWant = '';
+    let gCheer = 0;
+    function loadGuest(id) {
+      window.TT_GUEST = window.TT_GUEST || {};
+      if (gTex[id]) return Promise.resolve(gTex[id]);
+      if (!gLoading[id]) {
+        gLoading[id] = new Promise((res) => {
+          const done = () => {
+            const d = window.TT_GUEST[id];
+            if (!d) { res(null); return; }
+            const out = {};
+            const keys = ['idle', 'cheer'].filter((k) => d[k]);
+            let left = keys.length;
+            if (!left) { res(null); return; }
+            keys.forEach((k) => {
+              const img = new Image();
+              img.onload = () => {
+                const t = new THREE.Texture(img);
+                t.colorSpace = THREE.SRGBColorSpace;
+                t.anisotropy = 4;
+                t.needsUpdate = true;
+                out[k] = { tex: t, aspect: img.width / img.height };
+                if (--left === 0) res(out.idle ? (gTex[id] = out) : null);
+              };
+              img.onerror = () => { if (--left === 0) res(out.idle ? (gTex[id] = out) : null); };
+              img.src = d[k];
+            });
+          };
+          if (window.TT_GUEST[id]) { done(); return; }
+          const el = document.createElement('script');
+          el.src = `art/guest_${id}.js?v=1`;
+          el.onload = done;
+          el.onerror = () => res(null);
+          document.head.appendChild(el);
+        }).then((g) => { if (!g) delete gLoading[id]; return g; });
+      }
+      return gLoading[id];
+    }
+    function showGuestPose(pose) {
+      const g = gTex[gWant];
+      if (!g) return;
+      const p = g[pose] || g.idle;
+      if (!p) return;
+      if (gMat.map !== p.tex) { gMat.map = p.tex; gMat.needsUpdate = true; }
+      const H = 3.1;
+      gMesh.scale.set(H * p.aspect, H, 1);
+    }
     function buildGuest(id) {
+      gWant = id;
+      loadGuest(id).then((g) => {
+        if (gWant !== id) return;
+        if (!g) { guestSprite.visible = false; gShadow.visible = false; guest.visible = true; buildShapeGuest(id); return; }
+        guest.visible = false;
+        guestSprite.visible = true;
+        gShadow.visible = true;
+        showGuestPose('idle');
+      });
+    }
+    function buildShapeGuest(id) {
       if (guestParts.kind === id) return;
       guestParts.kind = id;
       while (guest.children.length) guest.remove(guest.children[0]);
@@ -373,6 +466,17 @@
       }
       guestHop = Math.max(0, guestHop - dt * 2.4);
       guestNod = Math.max(0, guestNod - dt * 1.5);
+      gCheer = Math.max(0, gCheer - dt);
+      if (guestSprite.visible) {
+        showGuestPose(gCheer > 0 ? 'cheer' : 'idle');
+        guestSprite.position.y = Math.sin(guestHop * Math.PI) * 0.55 + Math.abs(Math.sin(guestNod * 9)) * guestNod * 0.18;
+        const breathe = Math.sin(time * 2.2) * 0.018;
+        const sq = guestHop > 0 ? Math.sin(guestHop * Math.PI * 2) * 0.06 : 0;
+        guestSprite.scale.set(1 - breathe * 0.5 - sq, 1 + breathe + sq, 1);
+        gMesh.rotation.z = Math.sin(time * 1.3) * 0.025 + Math.sin(guestNod * 16) * guestNod * 0.06;
+        gShadow.scale.set(1.2 - guestSprite.position.y * 0.5, 0.55 - guestSprite.position.y * 0.2, 1);
+        gShadow.material.opacity = 0.18 - guestSprite.position.y * 0.12;
+      }
       if (guestParts.head) {
         guest.position.y = Math.sin(guestHop * Math.PI) * 0.5;
         guestParts.head.rotation.z = Math.sin(time * 1.6) * 0.06 + Math.sin(guestNod * 18) * guestNod * 0.25;
@@ -386,6 +490,7 @@
     let themeKey = '';
     function setTheme(theme) {
       const th = { ...BASE_THEME, ...(theme || {}) };
+      setBackdrop(th.id || 'kitchen');
       const k = [th.sky[0], th.sky[1], th.plate, th.lace, th.wall].join();
       if (k === themeKey) return;
       themeKey = k;
@@ -402,17 +507,116 @@
       lace.material.color.set(th.lace);
       back.material.color.set(th.wall);
     }
+    // ---------- 그린 배경 ----------
+    const ART = 'art/';
+    const texCache = {};
+    const loading = {};
+    let bgWant = '';
+    let bgShown = '';
+    function loadBgData(id) {
+      window.TT_BG = window.TT_BG || {};
+      if (window.TT_BG[id]) return Promise.resolve(window.TT_BG[id]);
+      if (!loading[id]) {
+        loading[id] = new Promise((res) => {
+          const el = document.createElement('script');
+          el.src = `${ART}bg_${id}.js?v=1`;
+          el.onload = () => res(window.TT_BG[id] || null);
+          el.onerror = () => res(null);
+          document.head.appendChild(el);
+        }).then((src) => { if (!src) delete loading[id]; return src; });
+      }
+      return loading[id];
+    }
+    function showCodeWall() {
+      painted.visible = false;
+      back.visible = true;
+      decor.forEach((m) => { m.visible = true; });
+      bgShown = '';
+    }
+    function showPainted(id, tex) {
+      fitKey = '';
+      paintedMat.map = tex;
+      paintedMat.needsUpdate = true;
+      painted.visible = true;
+      back.visible = false;
+      decor.forEach((m) => { m.visible = false; });
+      bgShown = id;
+      // 메모리: 지금 장과 기본 부엌만 GPU 에 남긴다(장당 약 5MB).
+      for (const k of Object.keys(texCache)) {
+        if (k !== id && k !== 'kitchen') { texCache[k].dispose(); delete texCache[k]; }
+      }
+      fitPainted();
+    }
+    // 그린 배경은 화면에 붙은 그림처럼: 화면 네 모서리(흔들림 여유 포함)가 뒷벽(z=-9)에 닿는 곳을 구해 그 상자를 덮는다.
+    // 화면이 그림보다 넓으면(태블릿·PC) 좌우를 거울로 이어 붙인다. 텍스처는 다시 올리지 않고 repeat·offset 만 바꾼다.
+    const corner = new THREE.Vector3();
+    const rayDir = new THREE.Vector3();
+    let fitKey = '';
+    function fitPainted() {
+      const tex = paintedMat.map;
+      if (!tex || !tex.image || !painted.visible) return;
+      camera.updateMatrixWorld();
+      const p = camera.position;
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const nx of [-1.08, 1.08]) for (const ny of [-1.08, 1.08]) {
+        corner.set(nx, ny, 0.5).unproject(camera);
+        rayDir.copy(corner).sub(p);
+        if (rayDir.z > -0.01) rayDir.z = -0.01;
+        const t = (-9 - p.z) / rayDir.z;
+        const x = p.x + rayDir.x * t;
+        const y = p.y + rayDir.y * t;
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+      const ia = tex.image.width / tex.image.height;
+      const h = y1 - y0; // 세로를 덮고, 남는 가로는 거울로
+      const w = Math.max(h * ia, x1 - x0);
+      painted.position.set((x0 + x1) / 2, (y0 + y1) / 2, -9);
+      painted.scale.set(w, h, 1);
+      const rx = w / (h * ia);
+      const k = rx.toFixed(3);
+      if (k !== fitKey) {
+        fitKey = k;
+        tex.repeat.set(rx, 1);
+        tex.offset.set(-(rx - 1) / 2, 0);
+      }
+    }
+    function setBackdrop(id) {
+      bgWant = id;
+      if (texCache[id]) { if (bgShown !== id || paintedMat.map !== texCache[id]) showPainted(id, texCache[id]); return; }
+      loadBgData(id).then((src) => {
+        if (bgWant !== id) return;
+        if (!src) { showCodeWall(); return; }
+        if (texCache[id]) { showPainted(id, texCache[id]); return; }
+        const img = new Image();
+        img.onload = () => {
+          if (texCache[id]) { if (bgWant === id) showPainted(id, texCache[id]); return; }
+          const tex = new THREE.Texture(img);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.anisotropy = 4;
+          tex.wrapS = THREE.MirroredRepeatWrapping;
+          tex.needsUpdate = true;
+          texCache[id] = tex;
+          if (bgWant === id) showPainted(id, tex);
+        };
+        img.onerror = () => { if (bgWant === id) showCodeWall(); };
+        img.src = src;
+      });
+    }
+    // 매 프레임 카메라를 옮긴 뒤 부른다.
+    function followBackdrop() { fitPainted(); }
+    setBackdrop('kitchen');
+
     function setShift(x, z) {
       stand.position.set(x, 0, z);
       cake.position.set(x, 0, z);
     }
 
     return {
-      setTheme, setShift,
+      setTheme, setShift, setBackdrop, followBackdrop,
       stage, scene, camera, cake, hover, bag, ring, ringMat, centerDot, topper, guest,
       PLATE_TOP, layerY, setLayers, paintLayer, scrap, buildGuest, update,
-      hop() { guestHop = 1; },
-      nod() { guestNod = 1; },
+      hop() { guestHop = 1; gCheer = 1.6; },
+      nod() { guestNod = 1; gCheer = Math.max(gCheer, 0.55); },
     };
   }
 
