@@ -215,3 +215,83 @@ html:lang(ko) body { word-break: keep-all; }
   .topbar .round { width: 38px; height: 38px; }
   .topbar .round svg { width: 20px; height: 20px; }
 }
+
+/* ---------- 12-19 그린 그림(art/) ---------- */
+.sw .sw-img { width: 24px; height: 24px; object-fit: contain; margin: -3px 0; }
+.unlock .sw .sw-img { width: 30px; height: 30px; }
+.paper li .fimg { width: 58px; height: 58px; object-fit: contain; filter: drop-shadow(0 2px 0 rgba(79, 49, 39, .15)); }
+.paper li:not(.on) .fimg { filter: brightness(0); opacity: .16; }
+.receipt h2.who-h { display: flex; align-items: center; gap: 8px; }
+.receipt h2.who-h .face { width: 44px; height: 44px; flex: none; object-fit: contain; border-radius: 50%; background: #fdeee6; box-shadow: inset 0 0 0 2px #f3d9cc; }
+.receipt h2.who-h span { min-width: 0; }
+.ticket { grid-template-columns: auto minmax(0, 1fr); column-gap: 6px; }
+.ticket > :not(.tface) { grid-column: 1 / -1; }
+.ticket.hasface { max-width: 190px; }
+.ticket.hasface .who { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; }
+.ticket.hasface .tface { display: block; grid-row: 1 / 4; width: 34px; height: 34px; align-self: center; object-fit: contain; border-radius: 50%; background: #fdeee6; }
+.ticket.hasface > :not(.tface) { grid-column: 2; }
+.ticket .tface { display: none; }
+.shop li .sicon { width: 44px; height: 44px; flex: none; object-fit: contain; }
+.picker h3 span.chimg { width: 46px; height: 24px; border-radius: 8px; background-size: cover; background-position: center; }
+.quests li .sicon { width: 40px; height: 40px; }
+.att-h { display: flex; align-items: center; gap: 6px; }
+.att-h img { width: 26px; height: 26px; object-fit: contain; }
+.att span { position: relative; isolation: isolate; }
+.att span.on::after { content: ''; position: absolute; inset: 3px; z-index: -1; background: url(../art/q_stamp.webp) center / contain no-repeat; opacity: .45; transform: rotate(-12deg); pointer-events: none; }
+.receipt.intro .devimg { display: block; width: 96px; height: 96px; object-fit: contain; margin: 0 auto 2px; }
+@media (max-height: 640px) { .receipt.intro .devimg { width: 72px; height: 72px; } }
+img.noart { display: none; }
+.sw-img.noart, .fimg.noart { display: inline-block; border-radius: 50%; border: 2px solid var(--cocoa); background: linear-gradient(var(--k) 0 38%, var(--c) 38%); }
+.paper li:not(.on) .fimg.noart { filter: none; opacity: .4; background: linear-gradient(#d9cfc9 0 30%, #c3b6ae 30%); }
+
+/* ---------- 12-19 단추·창 다듬기(그린 아이콘 art/ui_*.webp) ---------- */
+.go, .ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.go > span, .ghost > span { min-width: 0; }
+.bi { flex: none; width: 30px; height: 30px; object-fit: contain; margin: -6px 0; filter: drop-shadow(0 2px 0 rgba(79, 49, 39, .22)); pointer-events: none; }
+.ghost .bi { width: 24px; height: 24px; }
+.go { position: relative; overflow: hidden; background: linear-gradient(#f9b6c6, var(--pink) 55%, #ee8aa3); box-shadow: 0 5px 0 var(--cocoa), inset 0 -4px 0 rgba(226, 98, 127, .35); }
+.go::before { content: ''; position: absolute; left: 14px; right: 14px; top: 5px; height: 9px; border-radius: 9px; background: rgba(255, 255, 255, .45); pointer-events: none; }
+.go.alt { background: linear-gradient(#ffe08f, var(--butter) 55%, #f5bd45); box-shadow: 0 5px 0 var(--cocoa), inset 0 -4px 0 rgba(200, 130, 20, .25); }
+.ghost { background: linear-gradient(#fffdf8, #fbefe4); box-shadow: 0 3px 0 var(--cocoa); transition: transform .1s, box-shadow .1s; }
+.ghost:active { transform: translateY(3px); box-shadow: 0 0 0 var(--cocoa); }
+.row.three.tiles .ghost { flex-direction: column; gap: 2px; min-height: 62px; padding: 6px 4px 5px; font-size: 13px; line-height: 1.15; }
+.row.three.tiles .bi { width: 30px; height: 30px; margin: 0; }
+.row.tbar .ghost { gap: 6px; }
+.row.tbar .ghost .bi { width: 26px; height: 26px; }
+.logo { position: relative; }
+.logo .logo-cup { position: absolute; width: 44px; height: 44px; right: -40px; top: -14px; margin: 0; transform: rotate(14deg); }
+/* 창(종이) 머리: 분홍 리본 줄 */
+.paper { border-radius: 22px; background: linear-gradient(var(--paper), var(--paper)) padding-box; position: relative; }
+.paper > header, .paper > h2:first-child { position: relative; }
+.paper::before { content: ''; display: block; height: 8px; margin: -16px -16px 12px; border-radius: 19px 19px 0 0; background: repeating-linear-gradient(-45deg, var(--pink) 0 8px, #fbd0da 8px 16px); }
+.paper li { box-shadow: 0 2px 0 rgba(79, 49, 39, .08); }
+.shop button { box-shadow: 0 3px 0 var(--cocoa); }
+.shop button:active { transform: translateY(3px); box-shadow: none; }
+.st { box-shadow: 0 2px 0 rgba(79, 49, 39, .25); }
+.receipt { box-shadow: 0 6px 0 rgba(79, 49, 39, .2), 0 14px 24px rgba(79, 49, 39, .12); }
+@media (max-height: 700px) {
+  .row.three.tiles .ghost { min-height: 52px; }
+  .row.three.tiles .bi { width: 24px; height: 24px; }
+  .logo .logo-cup { width: 34px; height: 34px; right: -32px; top: -10px; }
+}
+/* 12-19 검수: 결과 화면 공유 단추(extras.js)를 같은 모양으로, 줄 하나에 셋이 들어가게 */
+.row > .ghost.kkx-share { background: linear-gradient(#fffdf8, #fbefe4); color: var(--cocoa); border: 2px solid var(--cocoa); border-radius: 14px; box-shadow: 0 3px 0 var(--cocoa); min-height: 44px; margin: 0; }
+.row:has(.kkx-share) { width: min(100%, 340px); }
+.row:has(.kkx-share) .ghost { flex: 1 1 0; min-width: 0; padding: 0 6px; font-size: 14px; white-space: nowrap; gap: 5px; }
+.row:has(.kkx-share) .ghost .bi { width: 20px; height: 20px; }
+.paper::before { flex: none; }
+html:not(:lang(ko)) .logo .logo-cup { width: 34px; height: 34px; right: -14px; top: -36px; }
+@media (max-height: 700px) {
+  .receipt .stars i { width: 20px; height: 20px; }
+  .receipt dl { margin-top: 6px; padding-top: 5px; }
+  .receipt dd { font-size: 17px; }
+  .receipt .next, .receipt .goal { margin-top: 4px; }
+  .unlock { margin-top: 5px; padding: 4px 8px; }
+  .sheet .ghost { min-height: 38px; }
+  .row.three.tiles .ghost { min-height: 48px; }
+}
+html:not(:lang(ko)) .row:has(.kkx-share) .ghost .bi { display: none; }
+/* 12-20 그린 판다가 오른쪽에 서므로 컵케이크는 로고 왼쪽 위로 */
+.logo .logo-cup { right: auto; left: -42px; top: -16px; transform: rotate(-14deg); }
+html:not(:lang(ko)) .logo .logo-cup { right: auto; left: -16px; top: -38px; }
+@media (max-height: 700px) { .logo .logo-cup { right: auto; left: -32px; top: -10px; } }

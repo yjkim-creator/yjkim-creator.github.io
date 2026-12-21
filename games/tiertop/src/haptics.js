@@ -10,13 +10,23 @@
   var me = document.currentScript;
   var ds = (me && me.dataset) || {};
   var KEY = (ds.game || 'game') + '-haptics';
-  var can = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+  // 12-19 손맛: Android 앱은 KKNative.vibe(세기 조절 가능한 진동), 그 밖에는 navigator.vibrate.
+  var nat = function () { return window.KKNative && typeof window.KKNative.vibe === 'function'; };
+  var can = nat() || (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function');
   var on = true;
   try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) { /* 기본은 켬 */ }
 
-  // 10~40ms 짧은 진동. 큰 성공만 짧은 무늬.
-  var PATTERN = { tick: 12, good: 25, big: [30, 60, 40] };
-  var GAP = { tick: 250, good: 150 };
+  // [길이ms, 세기(1~255, 0=쉼)] 짝. 짧고 또렷하게, 큰 일만 길게.
+  var PATTERN = {
+    tap: [13, 90],
+    tick: [12, 110],
+    trim: [16, 150],
+    good: [14, 255, 26, 0, 12, 170],
+    combo: [14, 255, 22, 0, 14, 230, 22, 0, 22, 255],
+    big: [40, 255, 50, 0, 34, 190, 50, 0, 70, 255],
+    fail: [70, 255, 40, 0, 120, 140],
+  };
+  var GAP = { tap: 60, tick: 90, trim: 60, good: 60, combo: 60 };
   var last = -1e9;
   var lastBig = -1e9;
 
@@ -24,17 +34,28 @@
   var WORDS = { ko: ['진동', '켜짐', '꺼짐'], ja: ['振動', 'オン', 'オフ'], en: ['Vibration', 'On', 'Off'] };
   var W = WORDS[lang] || WORDS.en;
 
+  function fire(p) {
+    if (nat()) { try { window.KKNative.vibe(p.join(',')); return true; } catch (e) { /* 아래로 */ } }
+    if (typeof navigator.vibrate !== 'function') return false;
+    var seq = [];
+    for (var i = 0; i < p.length; i += 2) {
+      var ms = p[i], amp = p[i + 1];
+      if (seq.length % 2 === (amp > 0 ? 0 : 1)) seq.push(ms); else seq[seq.length - 1] += ms;
+    }
+    try { return navigator.vibrate(seq.length === 1 ? seq[0] : seq) !== false; } catch (e) { return false; }
+  }
+
   function buzz(kind) {
     if (!can || !on || document.hidden) return false;
     var now = Date.now();
-    if (kind === 'big') {
-      if (now - lastBig < 600) return false;
+    if (kind === 'big' || kind === 'fail') {
+      if (now - lastBig < 500) return false;
       lastBig = now;
     } else {
-      if (now - last < (GAP[kind] || 150) || now - lastBig < 400) return false;
+      if (now - last < (GAP[kind] || 100) || now - lastBig < 300) return false;
     }
     last = now;
-    try { return navigator.vibrate(PATTERN[kind] || PATTERN.good) !== false; } catch (e) { return false; }
+    return fire(PATTERN[kind] || PATTERN.good);
   }
 
   var SHAPE = 'style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"';
