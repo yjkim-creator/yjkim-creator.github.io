@@ -128,3 +128,25 @@ html:lang(ja) .chips button span{word-break:break-all}
   #shopList .tx b{font-size:14px}
 }
 
+
+/* 12-17 2차: 세차 그림, 날개 그림 */
+.wash{width:min(360px,92vw);aspect-ratio:16/9;overflow:hidden}
+.wash img,.wash canvas{object-fit:cover;padding:0}
+.wash img{padding:0}
+#shopList .pv.ic .ei.wi{width:1.7em;height:1.7em}
+#shopList .pv{background-size:contain;background-repeat:no-repeat;background-position:center}
+
+/* 12-22 단색 배경 새 에셋: 주행 HUD 단추를 시안처럼 */
+#pauseBtn{background:url(btn_square.webp) center/contain no-repeat}
+#pauseBtn svg{visibility:hidden}
+.steer{border:0;background:url(btn_steer_l.webp) center/contain no-repeat;opacity:.92}
+#stR.steer{background-image:url(btn_steer_r.webp)}
+.steer svg{visibility:hidden}
+.steer.on{opacity:1;box-shadow:none;filter:drop-shadow(0 0 14px #2ee9ff) brightness(1.15)}
+#nitroBtn{width:184px;height:88px;margin-left:-92px;padding:0;border-radius:0;background:url(btn_nitro_pill.webp) center/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 0 10px rgba(255,43,214,.45))}
+#nitroBtn span{border-radius:0;background:none;font-size:24px;color:#fff}
+#nitroBtn span b{gap:10px}
+#nitroBtn svg{display:none}
+#nitroBtn.ready{box-shadow:none;filter:drop-shadow(0 0 16px rgba(255,43,214,.75))}
+#nitroBtn.on{box-shadow:none;filter:drop-shadow(0 0 22px #ff2bd6) brightness(1.15)}
+#nitroBtn span b{padding-left:34px}

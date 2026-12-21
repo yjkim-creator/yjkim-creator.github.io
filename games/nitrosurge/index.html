@@ -1866,17 +1866,58 @@ function syncTitleBadge() {
   $('garageBtn').textContent = G_TXT.btn + (dirty || COL_GOALS.some((g, i) => !store.colGot.includes(i) && colHave() >= goalN(g)) ? ' •' : '');
 }
 let dirtLeft = 1;
+
+let washMask = null;   // 차 모양 마스크(흙이 차 위에만 묻게)
+function washArt(clean) { $('gCar').src = clean ? 'art/garage_clean.webp' : 'art/garage_dirty.webp'; }
+function buildWashMask() {
+  const im = $('gCar'); if (!im.naturalWidth || washMask) return;
+  const [m, g] = cnv(320, 190); g.drawImage(im, 0, 0, 320, 190);
+  try {
+    const d = g.getImageData(0, 0, 320, 190), p = d.data, bg = [p[0], p[1], p[2]];
+    for (let i = 0; i < p.length; i += 4) {
+      const x = (i / 4) % 320, y = Math.floor(i / 4 / 320);
+      const dist = Math.abs(p[i] - bg[0]) + Math.abs(p[i + 1] - bg[1]) + Math.abs(p[i + 2] - bg[2]);
+      const inBox = x > 30 && x < 292 && y > 44 && y < 166;
+      p[i + 3] = inBox && dist > 40 ? 255 : 0; p[i] = p[i + 1] = p[i + 2] = 255;
+    }
+    g.putImageData(d, 0, 0); washMask = m;
+  } catch (e) { washMask = null; }
+}
 function paintDirt() {
   const c = $('gDirt'), g = c.getContext('2d');
+  const clean = store.wash === dayKey();
+  washArt(clean);
   g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height);
-  if (store.wash === dayKey()) { dirtLeft = 0; return; }
+  if (clean) { dirtLeft = 0; return; }
+  // 12-22: 더러운 차 그림에 이미 거품·흙이 그려져 있어, 문질러 지울 막은 아주 옅은 흙빛만 덮는다.
   let r = 9; const rnd = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
-  for (let i = 0; i < 70; i++) {
-    const x = 30 + rnd() * 260, y = 40 + rnd() * 120, rr = 10 + rnd() * 26;
-    g.fillStyle = `rgba(${90 + rnd() * 40 | 0},${62 + rnd() * 25 | 0},${35 + rnd() * 20 | 0},${0.55 + rnd() * 0.35})`;
-    g.beginPath(); g.ellipse(x, y, rr, rr * (0.5 + rnd() * 0.5), rnd() * 3, 0, Math.PI * 2); g.fill();
+  for (let i = 0; i < 26; i++) {
+    const x = 40 + rnd() * 240, y = 52 + rnd() * 104, rr = 9 + rnd() * 16;
+    const gr = g.createRadialGradient(x, y, 1, x, y, rr);
+    gr.addColorStop(0, 'rgba(' + (96 + rnd() * 30 | 0) + ',' + (64 + rnd() * 20 | 0) + ',' + (34 + rnd() * 14 | 0) + ',.16)');
+    gr.addColorStop(1, 'rgba(80,52,28,0)');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, rr * 1.3, rr, rnd() * 3, 0, Math.PI * 2); g.fill();
   }
-  dirtLeft = 1;
+  g.lineCap = 'round';
+  for (let i = 0; i < 34; i++) {
+    const x = 44 + rnd() * 232, y = 56 + rnd() * 80, len = 8 + rnd() * 26;
+    g.strokeStyle = 'rgba(' + (88 + rnd() * 30 | 0) + ',' + (58 + rnd() * 18 | 0) + ',' + (30 + rnd() * 12 | 0) + ',' + (0.10 + rnd() * 0.08) + ')';
+    g.lineWidth = 1.2 + rnd() * 2.6; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (rnd() - 0.5) * 6, y + len * 0.5, x + (rnd() - 0.5) * 8, y + len); g.stroke();
+  }
+  for (let i = 0; i < 120; i++) {
+    g.fillStyle = 'rgba(' + (100 + rnd() * 40 | 0) + ',' + (68 + rnd() * 22 | 0) + ',' + (36 + rnd() * 14 | 0) + ',' + (0.10 + rnd() * 0.10) + ')';
+    g.beginPath(); g.arc(36 + rnd() * 248, 50 + rnd() * 110, 0.8 + rnd() * 2.2, 0, Math.PI * 2); g.fill();
+  }
+  for (let i = 0; i < 9; i++) {
+    const x = 48 + rnd() * 224, y = 60 + rnd() * 92;
+    for (let k = 0; k < 4; k++) {
+      const bx = x + (rnd() - 0.5) * 14, by = y + (rnd() - 0.5) * 9, br = 1.2 + rnd() * 2.4;
+      g.fillStyle = 'rgba(240,246,255,' + (0.18 + rnd() * 0.12) + ')'; g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fill();
+    }
+  }
+  const im = $('gCar');
+  const clip = () => { buildWashMask(); if (washMask) { g.globalCompositeOperation = 'destination-in'; g.drawImage(washMask, 0, 0); g.globalCompositeOperation = 'source-over'; } dirtLeft = 1; };
+  if (im.complete && im.naturalWidth) clip(); else im.addEventListener('load', () => { washMask = null; paintDirt(); }, { once: true });
 }
 function dirtRatio() {
   const c = $('gDirt'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
@@ -1888,7 +1929,7 @@ function washDone() {
   const pay = washPay();
   store.wash = dayKey(); store.shine = dayKey(); store.coins += pay; save(); updateCoins();
   $('gCoins').textContent = store.coins.toLocaleString();
-  $('gDirt').getContext('2d').clearRect(0, 0, 320, 190);
+  $('gDirt').getContext('2d').clearRect(0, 0, 320, 190); washArt(true);
   $('gWashMsg').textContent = G_TXT.washOk(pay.toLocaleString());
   try { Snd.init(); Snd.sfx('orb'); } catch (e) { /* 소리 없음 */ } buzz(40); syncTitleBadge();
 }
@@ -1935,15 +1976,15 @@ document.addEventListener('click', (e) => {
   if (!it) return;
   if (!own.includes(it.id)) { if (store.coins < it.price) return; store.coins -= it.price; own.push(it.id); updateCoins(); $('gCoins').textContent = store.coins.toLocaleString(); }
   if (isP) store.deco.p = it.id; else store.deco.d = it.id;
-  save(); applyCar(); $('gCar').src = decoPreview(); renderDeco(); buzz(20);
+  save(); applyCar(); renderDeco(); buzz(20);
 });
 $('gPlateOk').onclick = () => {
   store.deco.plate = String($('gPlate').value || '').toUpperCase().replace(/[^A-Z0-9·-]/g, '').slice(0, 7);
-  save(); applyCar(); $('gCar').src = decoPreview(); $('gPlate').blur(); renderDeco(); buzz(20);
+  save(); applyCar(); $('gPlate').blur(); renderDeco(); buzz(20);
 };
 function openGarage() {
   $('gWashH').textContent = G_TXT.wash; $('gWashNote').textContent = G_TXT.washNote(washPay().toLocaleString());
-  $('gCar').src = decoPreview(); renderDeco();
+  renderDeco();
   paintDirt(); dirt0 = store.wash === dayKey() ? 0 : dirtRatio();
   $('gWashMsg').textContent = store.wash === dayKey() ? (store.shine === dayKey() ? G_TXT.shine : G_TXT.washed) : '';
   renderGarage();
@@ -2110,7 +2151,7 @@ function renderShop() {
     for (const u of UPGRADES) {
       const lv = store[u.key], top = upTop(u), cost = upCost(u, lv), [name, desc] = UP_TXT[u.key];
       const bar = u.inf ? '' : Array.from({ length: top }, (_, i) => `<i class="${i < lv ? 'f' : ''}"></i>`).join('');
-      const pv = u.icon ? `<div class="pv ic">${u.icon}</div>` : `<div class="pv" style="background:${wingPreview(curWing())}"></div>`;
+      const pv = u.icon ? `<div class="pv ic">${u.icon}</div>` : '<div class="pv ic"><img class="ei wi" src="art/ic_wings_gold.webp" alt=""></div>';
       L.push(`<li>${pv}<div class="tx"><b>${name} ${u.key === 'eng' ? '' : '<span class="lv">Lv ' + lv + '</span> '}${u.now(lv)}</b><small>${desc(u.next(Math.min(top, lv + 1)))}</small>${bar ? `<div class="lvbar">${bar}</div>` : ''}</div>`
         + (lv >= top ? `<button class="buy on" disabled>${TXT.max}</button>` : `<button class="buy" data-act="up" data-id="${u.key}" ${store.coins < cost ? 'disabled' : ''}>🪙 ${cost.toLocaleString()}</button>`) + '</li>');
     }
@@ -2131,7 +2172,7 @@ function renderShop() {
     const list = shopTab === 'car' ? CARS : WINGS, own = shopTab === 'car' ? store.cars : store.wings, cur = shopTab === 'car' ? store.car : store.wing;
     for (const it of list) {
       const has = own.includes(it.id), eq = cur === it.id;
-      const pv = shopTab === 'car' ? `background-image:url(${previewOf(it)})` : `background:${wingPreview(it)}`;
+      const pv = shopTab === 'car' ? `background-image:url(${previewOf(it)})` : 'background-image:url(art/ic_wings_gold.webp)';
       let btn = eq ? `<button class="buy on" disabled>${TXT.on}</button>`
         : has ? `<button class="buy use" data-act="use" data-id="${it.id}">${TXT.use}</button>`
           : `<button class="buy" data-act="buy" data-id="${it.id}" ${store.coins < it.price ? 'disabled' : ''}>🪙 ${it.price.toLocaleString()}</button>`;
@@ -2508,12 +2549,12 @@ function update(dt, realDt) {
   // 배기 불꽃
   const liftPx = airLiftPx();
   if (boostVis > 0.1 && Math.random() < 0.9) {
-    const pw = halfRoadPx * 0.52, ph = pw * SPR.player.height / SPR.player.width;
+    const pw = halfRoadPx * 0.80, ph = pw * SPR.player.height / SPR.player.width;
     for (const sx of [-1, 1]) particles.push({ x: HW + steer * pw * 0.05 + sx * SPR.exhaust.dx * pw, y: carBaseY - liftPx - SPR.exhaust.dy * ph, vx: (Math.random() - 0.5) * 60 + sx * 20, vy: 160 + Math.random() * 120, life: 0.35, max: 0.35, s: pw * 0.035, c: 'rgb(' + curPart('ex').fl[Math.random() < 0.5 ? 0 : 1] + ')', g: 0 });
   }
   // 날개 끝에서 흘러내리는 빛
   if (wingVis > 0.5) {
-    const pw = halfRoadPx * 0.52, ph = pw * SPR.player.height / SPR.player.width, sc = 1 - airVis * 0.16;
+    const pw = halfRoadPx * 0.80, ph = pw * SPR.player.height / SPR.player.width, sc = 1 - airVis * 0.16;
     for (const sx of [-1, 1]) {
       if (Math.random() > 0.55) continue;
       const tip = wingTip(pw, ph, sx);
@@ -2559,6 +2600,28 @@ function palette(A, B, t) {
   }
   return P;
 }
+// 젖은 아스팔트: 차선·갓길 네온이 앞쪽으로 길게 번지고, 길가 네온 불빛이 세로 줄무늬로 비친다.
+function drawWet(s, P) {
+  const a = s.p1, b = s.p2; if (a.sy - b.sy < 0.5) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const fade = s.fade;
+  for (let k = 1; k < 3; k++) {
+    const x1 = a.sx - a.sw + 2 * a.sw * k / 3, x2 = b.sx - b.sw + 2 * b.sw * k / 3;
+    const w1 = a.sw * 0.05, w2 = b.sw * 0.05;
+    ctx.globalAlpha = 0.34 * fade; ctx.fillStyle = P.lane[s.fi];
+    quad(x1 - w1, a.sy, x1 + w1, a.sy, x2 + w2, b.sy, x2 - w2, b.sy);
+  }
+  for (const sd of [-1, 1]) {
+    const x1 = a.sx + sd * a.sw * 1.0, x2 = b.sx + sd * b.sw * 1.0, w1 = a.sw * 0.07, w2 = b.sw * 0.07;
+    ctx.globalAlpha = 0.42 * fade; ctx.fillStyle = P.rail[s.fi];
+    quad(x1 - w1, a.sy, x1 + w1, a.sy, x2 + w2, b.sy, x2 - w2, b.sy);
+    // 갓길 바깥 네온 반사 줄
+    const o1 = a.sx + sd * a.sw * 1.32, o2 = b.sx + sd * b.sw * 1.32, q1 = a.sw * 0.05, q2 = b.sw * 0.05;
+    ctx.globalAlpha = 0.26 * fade; ctx.fillStyle = sd < 0 ? '#2ee9ff' : '#ff2bd6';
+    quad(o1 - q1, a.sy, o1 + q1, a.sy, o2 + q2, b.sy, o2 - q2, b.sy);
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
 function drawSeg(s, P, fi) {
   const a = s.p1, b = s.p2, band = s.band;
   ctx.fillStyle = P.g[band][fi]; ctx.fillRect(0, b.sy, W, a.sy - b.sy + 1);
@@ -2591,6 +2654,9 @@ function drawSprite(img, sc, x, y, w, offX) {
   const dh = dw * img.height / img.width, dx = x + dw * offX;
   if (dx > W || dx + dw < 0 || y - dh > H) return;
   ctx.drawImage(img, dx, y - dh, dw, dh);
+  if (quality < 2 && y < H && y > HZ) {   // 젖은 노면에 비친 모습
+    ctx.save(); ctx.globalAlpha *= 0.34; ctx.translate(0, y); ctx.scale(1, -0.6); ctx.drawImage(img, dx, -dh, dw, dh); ctx.restore();
+  }
 }
 // 아이템: 바닥 빛 + 빛기둥 위에 원판을 띄우고, 바깥 링만 세로축으로 돌린다. u는 도로 반폭(px).
 function drawToken(tk, u, x, y, seed) {
@@ -2651,8 +2717,15 @@ function drawBackground(A, B, t, P) {
     const sgr = ctx.createLinearGradient(0, cy - r, 0, cy + r);
     sgr.addColorStop(0, rgb(C.sunTop)); sgr.addColorStop(1, rgb(C.sunBot));
     ctx.fillStyle = sgr; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = sg;
-    for (let i = 0; i < 8; i++) { const y = cy + r * (0.02 + i * 0.13); ctx.fillRect(cx - r - 2, y, r * 2 + 4, 1.5 + i * 1.5); }
+    if (ART.sun_striped && sun > 0.9 && A === ZONES[0] && t < 0.01) {   // 12-22: 시안의 줄무늬 노을 해
+      const im = ART.sun_striped, d = r * 2.1; ctx.drawImage(im, cx - d / 2, cy - d / 2 - r * 0.3, d, d);
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy - r * 0.3, r * 1.0, 0, Math.PI * 2); ctx.clip();   // 12-22: 시안처럼 굵은 줄무늬
+      for (let i = 0; i < 6; i++) { const yy = cy - r * 0.3 + r * (-0.42 + i * 0.15); ctx.fillStyle = ['#f4627e','#f24f86','#ee3d92','#e8339c','#e02aa4','#d826a8'][i]; ctx.fillRect(cx - r * 1.1, yy, r * 2.2, r * (0.03 + i * 0.014)); }
+      ctx.restore();
+    } else {
+      ctx.fillStyle = sg;
+      for (let i = 0; i < 8; i++) { const y = cy + r * (0.02 + i * 0.13); ctx.fillRect(cx - r - 2, y, r * 2 + 4, 1.5 + i * 1.5); }
+    }
     ctx.globalAlpha = 1;
   }
   for (const [Z, al] of [[A, 1 - t], [B, t]]) {
@@ -2721,7 +2794,7 @@ function hslRgb(h) {   // 채도 1·밝기 0.55 무지개 색 → 'r,g,b'
   return f(0) + ',' + f(8) + ',' + f(4);
 }
 function drawPlayer() {
-  const img = SPR.player, pw = halfRoadPx * 0.52, ph = pw * img.height / img.width;
+  const img = SPR.player, pw = halfRoadPx * 0.80, ph = pw * img.height / img.width;
   const pct = speed / maxSpeed;
   const bounce = Math.sin(T * 31) * Math.min(1, pct) * 0.8 + (Math.abs(playerX) > 1.05 && airT <= 0 ? (Math.random() - 0.5) * 4 : 0);
   const x = HW + steer * pw * 0.05, groundY = carBaseY + bounce + airDropPx(), y = carBaseY + bounce - airLiftPx();
@@ -2776,6 +2849,7 @@ function drawPlayer() {
   }
   ctx.globalCompositeOperation = 'source-over';
   ctx.drawImage(img, -pw / 2, -ph, pw, ph);
+  if (airVis < 0.5) { ctx.save(); ctx.globalAlpha = 0.36 * (1 - airVis * 2); ctx.scale(1, -0.5); ctx.drawImage(img, -pw / 2, -ph, pw, ph); ctx.restore(); }
   if (boostVis > 0.02) {
     ctx.globalCompositeOperation = 'lighter';
     for (const sx of [-1, 1]) {
@@ -2839,7 +2913,7 @@ function render() {
   }
   for (let n = DRAW - 1; n > 0; n--) {
     const s = order[n];
-    if (s.vis) { drawSeg(s, P, s.fi); if (s.pad) drawPad(s); }
+    if (s.vis) { drawSeg(s, P, s.fi); drawWet(s, P); if (s.pad) drawPad(s); }
     if (!s.front) continue;
     const a = s.p1, b = s.p2;
     if (s.fade < 1) ctx.globalAlpha = s.fade;
@@ -2854,6 +2928,11 @@ function render() {
       drawSprite(c.img, sc, lerp(a.sx, b.sx, p) + sc * c.x * ROADW * U, lerp(a.sy, b.sy, p), c.w, -0.5);
     }
     ctx.globalAlpha = 1;
+  }
+  { // 젖은 노면 광택
+    const wg = ctx.createLinearGradient(0, HZ, 0, H);
+    wg.addColorStop(0, rgb(P.C.skyBot, 0.22)); wg.addColorStop(0.45, 'rgba(120,60,160,.08)'); wg.addColorStop(1, 'rgba(255,60,200,.05)');
+    ctx.fillStyle = wg; ctx.fillRect(0, HZ, W, H - HZ);
   }
   drawPlayer();
 
@@ -3030,7 +3109,7 @@ resize();
 // ── 12-17 새 디자인: AI 그림(art/*.webp). 코드 그림을 먼저 그려 두고, 그림이 오면 같은 캔버스에 덮어 그린다(못 오면 코드 그림 그대로) ──
 const ART = {};
 const ART_NAMES = ['player', 'car_red', 'car_taxi', 'car_white', 'car_blue', 'car_orange', 'car_van', 'car_suv', 'car_teal', 'truck_white', 'truck_neon',
-  'tk_bolt', 'tk_heart', 'tk_wing', 'pole_pink', 'pole_cyan', 'palm_pink', 'palm_cyan', 'chev_l', 'chev_r', 'ramp', 'city', 'mtn'];
+  'tk_bolt', 'tk_heart', 'tk_wing', 'pole_pink', 'pole_cyan', 'palm_pink', 'palm_cyan', 'chev_l', 'chev_r', 'ramp', 'city', 'mtn', 'cityfront', 'neonframe_a', 'neonframe_b', 'sun_striped'];
 function artInto(c, im, w, h, under, stretch) {
   c.width = Math.round(w); c.height = Math.round(h);
   const g = c.getContext('2d');
@@ -3055,8 +3134,10 @@ function artStrip(im, tw, h, tint, k, flip) {
 function artBackgrounds(tw) {
   if (!ART.city || !ART.mtn) return false;
   ZONES.forEach((z) => {
-    const im = z.kind === 'city' ? ART.city : ART.mtn;
-    z.layers = [artStrip(im, tw, U * (z.kind === 'city' ? 0.66 : 0.5), z.m1, 0.28, false), artStrip(im, tw, U * (z.kind === 'city' ? 0.44 : 0.34), z.m2, 0.55, true)];
+    const front = z === ZONES[0] && ART.city;
+    const im = front ? ART.city : z.kind === 'city' ? ART.city : ART.mtn;
+    const city = z.kind === 'city' || front;
+    z.layers = [artStrip(im, tw, U * (city ? 0.66 : 0.5) * (front ? 0.8 : 1), z.m1, front ? 0.12 : 0.28, false), artStrip(im, tw, U * (city ? 0.44 : 0.34) * (front ? 0.8 : 1), z.m2, front ? 0.3 : 0.55, true)];   // 12-22: 선셋 구역은 시안처럼 낮은 스카이라인 → 줄무늬 해가 보이게
   });
   return true;
 }
@@ -3090,6 +3171,12 @@ function applyArt() {
   if (ART.chev_l) swap(SPR.chevL, ART.chev_l, ART.chev_l.width, ART.chev_l.height, false);
   if (ART.chev_r) swap(SPR.chevR, ART.chev_r, ART.chev_r.width, ART.chev_r.height, false);
   if (ART.ramp) artInto(SPR.ramp, ART.ramp, 240, 120, null, true);
+  if (ART.neonframe_a) {
+    SPR.frames = [ART.neonframe_a, ART.neonframe_b || ART.neonframe_a].map((im) => { const [c] = cnv(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); return c; });
+    SPR.framesL = SPR.frames.map(artMirror);
+    const L = segments.length;
+    for (let i = 14; i < L; i += 16) { const side = (i / 16 | 0) % 2 ? 1 : -1; segments[i].sprites.push({ img: side < 0 ? SPR.framesL[(i / 16 | 0) % 2] : SPR.frames[(i / 16 | 0) % 2], x: side * 1.75, w: 0.42 }); }
+  }
   // 길가 그림: 높이는 예전과 같게(폭 배율), 왼쪽 길가는 좌우를 뒤집어 길 쪽을 보게
   for (const s of segments) for (const sp of s.sprites) {
     const f = fix.get(sp.img); if (!f) continue;
