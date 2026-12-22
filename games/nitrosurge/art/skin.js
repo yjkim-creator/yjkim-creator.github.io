@@ -2,9 +2,9 @@
 (function () {
   'use strict';
   var A = 'art/';
-  var MAP = { '🪙': 'ic_coin', '🏆': 'ic_trophy', '🛒': 'ic_cart', '📋': 'ic_mission', '🪪': 'ic_license', '🎁': 'ic_gift', '📮': 'ic_mail',
+  var MAP = { '🪙': 'ic_coin', '🏆': 'nav_trophy', '🛒': 'nav_shop', '📋': 'nav_missions', '🧽': 'nav_garage', '🪪': 'ic_license', '🎁': 'ic_gift', '📮': 'ic_mail',
     '⚡': 'tk_bolt', '🛡️': 'ic_shield', '🛡': 'ic_shield', '💠': 'ic_shield', '🔧': 'ic_wrench', '🚀': 'ic_rocket', '💨': 'ic_wind', '🛞': 'ic_tire',
-    '🔥': 'ic_exhaust', '💡': 'ic_neon', '🔊': 'ic_sound', '🎵': 'ic_music', '📳': 'ic_vib', '🔒': 'ic_lock', '📅': 'ic_calendar', '⭐': 'ic_star', '🌐': 'ic_globe', '⚙️': 'ic_gear' };
+    '🔥': 'ic_exhaust', '💡': 'ic_neon', '🔊': 'sys_audio', '🎵': 'ic_music', '📳': 'ic_vib', '🔒': 'ic_lock', '📅': 'ic_calendar', '⭐': 'ic_star', '🌐': 'ic_globe', '⚙️': 'sys_gear' };   // 12-22 3팩 메뉴·시스템 아이콘
   var keys = Object.keys(MAP).sort(function (a, b) { return b.length - a.length; });
   var RE = new RegExp('(' + keys.join('|') + ')\uFE0F?', 'g');
   var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, OPTION: 1, CANVAS: 1, TITLE: 1 };

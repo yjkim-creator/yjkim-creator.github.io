@@ -150,3 +150,33 @@ html:lang(ja) .chips button span{word-break:break-all}
 #nitroBtn.ready{box-shadow:none;filter:drop-shadow(0 0 16px rgba(255,43,214,.75))}
 #nitroBtn.on{box-shadow:none;filter:drop-shadow(0 0 22px #ff2bd6) brightness(1.15)}
 #nitroBtn span b{padding-left:34px}
+
+/* 12-22 2·3팩: 화면별 배경, 스티커 칩 그림, 신기록 띠 */
+#title{background:linear-gradient(to bottom,rgba(4,6,26,.1),rgba(4,6,26,0) 35%,rgba(4,6,26,.5) 68%,rgba(4,6,26,.86)),url(bg_title.webp) center 60%/cover no-repeat}
+#shop{background:linear-gradient(rgba(4,6,26,.82),rgba(4,6,26,.9)),url(bg_shop.webp) center/cover no-repeat}
+#garage{background:linear-gradient(rgba(4,6,26,.8),rgba(4,6,26,.9)),url(bg_garage.webp) center/cover no-repeat}
+#missions{background:linear-gradient(rgba(4,6,26,.84),rgba(4,6,26,.92)),url(bg_highway_synthwave.webp) center/cover no-repeat}
+#license{background:linear-gradient(rgba(4,6,26,.84),rgba(4,6,26,.92)),url(bg_highway_desert.webp) center/cover no-repeat}
+.chips button i.art{border:0;border-radius:0;background:none;box-shadow:none;width:34px;height:34px}
+.chips button i.art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 4px rgba(0,0,0,.7))}
+.nb{background:url(ban_record.webp) center/100% 100% no-repeat;padding:18px 34px 12px;color:#fff;text-shadow:0 0 8px #2ee9ff,0 2px 0 #1a0640;border-radius:0}
+
+/* 12-22 큰 단추(START·RETRY 등): 그림 원본 오른끝이 잘려 있어 그림 대신 CSS 로 그린 크롬 테두리 알약 단추 */
+.btn:not(.ghost):not(#dblBtn){border-image:none;border:3px solid transparent;border-radius:999px;padding:12px 28px;
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 45%,rgba(90,0,40,.18)) padding-box,linear-gradient(90deg,#6a2cff,#c32bff 18%,#ff2bd6 42%,#ff2d6a 72%,#ff8a1c) padding-box,linear-gradient(180deg,#ffffff,#9aa0b8 40%,#f2f4ff 55%,#5d627a) border-box;
+  box-shadow:inset 0 0 0 1.5px rgba(255,170,240,.55),inset 0 -5px 10px rgba(110,0,50,.35),0 0 16px rgba(255,43,214,.5),0 3px 0 rgba(20,0,30,.6)}
+.btn.big:not(.ghost){padding:16px 30px}
+/* 12-22 오늘의 보너스(룰렛·업적·선물)·공지 창·공유 단추를 네온 디자인에 맞춤 */
+html body .kkx .kkx-p,html body .kkib .kkib-p{background:linear-gradient(170deg,#121a4a,#070a24 60%,#14062e);border:2px solid rgba(46,233,255,.65);border-radius:16px;box-shadow:0 0 26px rgba(46,233,255,.35),0 0 60px rgba(255,43,214,.18),inset 0 0 26px rgba(255,43,214,.14)}
+html body .kkx h2,html body .kkib h2{font:900 italic 20px/1.2 system-ui,sans-serif;letter-spacing:1px;color:#fff;text-shadow:0 0 10px rgba(46,233,255,.85),0 2px 0 #2a0a50}
+html body .kkx .kkx-sub{color:#a9e9ff}
+html body .kkx button,html body .kkib button{background:linear-gradient(rgba(16,24,66,.95),rgba(6,9,30,.95));border:1.5px solid rgba(46,233,255,.5);color:#e9fbff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 8px rgba(46,233,255,.2);font-style:italic;letter-spacing:.5px}
+html body .kkx .kkx-tabs button.on,html body .kkib .kkib-tabs button.on{background:linear-gradient(90deg,#ff2bd6,#8a5cff);border-color:#ff9bf0;color:#fff;box-shadow:0 0 14px rgba(255,43,214,.6)}
+html body .kkx button.kkx-go,html body .kkib button.kkib-go{background:linear-gradient(90deg,#ff2bd6,#ff4f7b 55%,#ff8a1c);border:1.5px solid #ffc2f3;color:#fff;font-weight:900;text-shadow:0 1px 0 rgba(80,0,40,.6);box-shadow:0 0 16px rgba(255,43,214,.6),inset 0 1px 0 rgba(255,255,255,.35)}
+html body .kkx .kkx-li,html body .kkib li{border-color:rgba(46,233,255,.18)}
+html body .kkx .kkx-bar{background:#0c1236}
+html body .kkx .kkx-bar i{background:linear-gradient(90deg,#ff2bd6,#8a5cff,#2ee9ff)}
+html body .kkx .kkx-note,html body .kkx .kkx-li .kkx-tx small,html body .kkib .kkib-row small{color:#9fc7e8}
+html body .kkx .kkx-wheel{background:radial-gradient(circle,rgba(0,0,0,0) 52%,rgba(0,0,0,.35) 100%),conic-gradient(#ff2bd6 0 45deg,#141c58 45deg 90deg,#b51fd6 90deg 135deg,#141c58 135deg 180deg,#ff2bd6 180deg 225deg,#141c58 225deg 270deg,#b51fd6 270deg 315deg,#141c58 315deg 360deg)!important;border:4px solid #2ee9ff!important;box-shadow:0 0 22px rgba(46,233,255,.7),inset 0 0 18px rgba(46,233,255,.35)}
+html body .kkx .kkx-wheel span{text-shadow:0 1px 2px rgba(0,0,0,.8)}
+html body .kkx-share{background:linear-gradient(rgba(16,24,66,.95),rgba(6,9,30,.95));border:1.5px solid #2ee9ff;border-radius:22px;color:#e9fbff;font-style:italic;font-weight:900;letter-spacing:1px;box-shadow:0 0 12px rgba(46,233,255,.45),inset 0 1px 0 rgba(255,255,255,.15);padding:8px 22px}

@@ -372,7 +372,7 @@ else window.addEventListener("load", () => setTimeout(startOnestore, 800));
 <!-- 12-02 줄바꿈: 한국어는 낱말 단위, 일본어는 구 단위로 끊고 한 글자만 다음 줄로 넘기지 않는다 -->
 <script>(function(){try{var e=document.documentElement,n=navigator.language||'';if(!e.getAttribute('data-kk-lang')){e.lang=/^ko/i.test(n)?'ko':/^ja/i.test(n)?'ja':'en';e.setAttribute('data-kk-lang','1');}}catch(x){}})();</script>
 <style>body{text-wrap:pretty}html:lang(ko) body{word-break:keep-all}html:lang(ja) body{word-break:auto-phrase}</style>
-<link rel="stylesheet" href="art/skin.css?v=1">
+<link rel="stylesheet" href="art/skin.css?v=3">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -633,9 +633,9 @@ const upTop = (u) => (u.inf ? Infinity : u.cost.length);
 // 자동차: 기본 하이퍼카의 보라 몸체만 다른 색으로 바꾼다(hue 이동, 채도·밝기 배율).
 const CARS = [
   { id: 'ntr', price: 0, ab: {}, d: { ko: '기본 차', en: 'Standard car', ja: '標準車' }, hue: 0, sat: 1, lit: 1, name: { ko: 'NTR·01 바이올렛', en: 'NTR-01 Violet', ja: 'NTR-01 バイオレット' } },
-  { id: 'blaze', price: 10000, ab: { near: 0.5 }, d: { ko: '니어미스 니트로 +50%', en: 'Near-miss nitro +50%', ja: 'ニアミスのニトロ +50%' }, hue: 0.27, sat: 1.1, lit: 1.05, name: { ko: '블레이즈 레드', en: 'Blaze Red', ja: 'ブレイズレッド' } },
+  { id: 'blaze', price: 10000, ab: { near: 0.5 }, d: { ko: '니어미스 니트로 +50%', en: 'Near-miss nitro +50%', ja: 'ニアミスのニトロ +50%' }, art: 'car_crimson', ex: [0.17, 0.2], c0: 0.99, lo: 0.92, hi: 1.05, hue: 0.27, sat: 1.1, lit: 1.05, name: { ko: '블레이즈 레드', en: 'Blaze Red', ja: 'ブレイズレッド' } },
   { id: 'volt', price: 30000, ab: { orb: 0.3, near: 0.5 }, d: { ko: '니트로 아이템 2배 · 니어미스 니트로 +50%', en: 'Nitro pickups x2 · near-miss nitro +50%', ja: 'ニトロアイテム2倍・ニアミスのニトロ +50%' }, hue: -0.35, sat: 1, lit: 1.05, name: { ko: '볼트 그린', en: 'Volt Green', ja: 'ボルトグリーン' } },
-  { id: 'frost', price: 80000, ab: { hp: 1, guard: 1.5, orb: 0.3 }, d: { ko: '하트 +1 · 충돌 뒤 무적 +1.5초 · 니트로 아이템 2배', en: '+1 heart · +1.5s safe time after a crash · nitro pickups x2', ja: 'ハート+1・衝突後の無敵 +1.5秒・ニトロアイテム2倍' }, hue: -0.19, sat: 0.9, lit: 1.2, name: { ko: '프로스트 블루', en: 'Frost Blue', ja: 'フロストブルー' } },
+  { id: 'frost', price: 80000, ab: { hp: 1, guard: 1.5, orb: 0.3 }, d: { ko: '하트 +1 · 충돌 뒤 무적 +1.5초 · 니트로 아이템 2배', en: '+1 heart · +1.5s safe time after a crash · nitro pickups x2', ja: 'ハート+1・衝突後の無敵 +1.5秒・ニトロアイテム2倍' }, art: 'car_cyber', ex: [0.16, 0.2], c0: 0.61, lo: 0.52, hi: 0.7, hue: -0.19, sat: 0.9, lit: 1.2, name: { ko: '프로스트 블루', en: 'Frost Blue', ja: 'フロストブルー' } },
   { id: 'gold', price: 200000, ab: { coin: 0.5, hp: 1, drain: 0.25, spd: 0.06 }, d: { ko: '코인 +50% · 하트 +1 · 니트로 소모 -25% · 최고 속도 +6%', en: '+50% coins · +1 heart · nitro use -25% · top speed +6%', ja: 'コイン +50%・ハート+1・ニトロ消費 -25%・最高速度 +6%' }, hue: 0.39, sat: 1.15, lit: 1.3, name: { ko: '골드 러시', en: 'Gold Rush', ja: 'ゴールドラッシュ' } },
   { id: 'shadow', price: 500000, ab: { coin: 1, hp: 2, drain: 0.4, spd: 0.15, guard: 1.5, orb: 0.3 }, d: { ko: '코인 2배 · 하트 +2 · 니트로 소모 -40% · 최고 속도 +15% · 무적 +1.5초', en: 'Coins x2 · +2 hearts · nitro use -40% · top speed +15% · +1.5s safe time', ja: 'コイン2倍・ハート+2・ニトロ消費 -40%・最高速度 +15%・無敵 +1.5秒' }, hue: 0, sat: 0.12, lit: 0.85, name: { ko: '카본 섀도', en: 'Carbon Shadow', ja: 'カーボンシャドウ' } },
   // 2026-12-15 전설 차: 방패(shield) = 한 판에 N번 부딪혀도 하트가 안 줄어든다
@@ -1155,7 +1155,8 @@ function skinCar(src, car) {
     const s = dd / (1 - Math.abs(2 * l - 1));
     let h = mx === r ? ((gg - b) / dd) % 6 : mx === gg ? (b - r) / dd + 2 : (r - gg) / dd + 4;
     h /= 6; if (h < 0) h += 1;
-    if (h < 0.62 || h > 0.8) continue;
+    const lo = car.lo || 0.62, hi = car.hi || 0.8;   // 12-22: 차마다 몸체 색 범위가 다르다(2팩 슈퍼카)
+    if (hi > 1 ? (h < lo && h > hi - 1) : (h < lo || h > hi)) continue;
     const h2 = ((h + car.hue) % 1 + 1) % 1, s2 = Math.min(1, s * car.sat), l2 = Math.min(1, l * car.lit);
     const q = (1 - Math.abs(2 * l2 - 1)) * s2, x = q * (1 - Math.abs((h2 * 6) % 2 - 1)), m = l2 - q / 2;
     const k = Math.floor(h2 * 6) % 6;
@@ -1238,7 +1239,23 @@ function decorate(src) {
   }
   return c;
 }
-function applyCar() { const pt = curPaint(); SPR.player = decorate(skinCar(SPR.playerBase, pt.skin || CARS.find((c) => c.id === store.car))); }
+// 12-22: 2팩 슈퍼카 그림이 있는 차는 그 그림을 바탕으로 쓰고, 도색은 그 차 몸체 색을 기준으로 옮긴다.
+const carBases = {};
+function carBase(car) {
+  let im = null; try { im = car && car.art && ART[car.art]; } catch (e) { /* 처음 그릴 때는 ART 가 아직 없다 */ }
+  if (!im) return SPR.playerBase;
+  if (!carBases[car.id]) { const [c] = cnv(520, 300); artInto(c, im, 520, 300, (g) => { g.fillStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.ellipse(260, 292, 250, 12, 0, 0, Math.PI * 2); g.fill(); }); carBases[car.id] = c; }
+  return carBases[car.id];
+}
+function carSkin(car, pt) {
+  if (car && car.art && carBase(car) !== SPR.playerBase) return pt && pt.skin ? { hue: pt.skin.hue + 0.71 - car.c0, sat: pt.skin.sat, lit: pt.skin.lit, lo: car.lo, hi: car.hi } : null;
+  return (pt && pt.skin) || car;
+}
+function applyCar() {
+  const pt = curPaint(), car = CARS.find((c) => c.id === store.car), base = carBase(car);
+  if (car && car.ex && base !== SPR.playerBase) SPR.exhaust = { dx: car.ex[0], dy: car.ex[1] }; else if (SPR.exhaustDef) SPR.exhaust = SPR.exhaustDef;   // 차마다 배기구 자리
+  SPR.player = decorate(skinCar(base, carSkin(car, pt)));
+}
 function buildSprites() {
   SPR.playerBase = makePlayer();
   applyCar();
@@ -1962,7 +1979,7 @@ function renderDeco() {
   $('gPlateH').textContent = G_TXT.plate; $('gPlateOk').textContent = G_TXT.plateOk;
   const chip = (kind, it, own, on, sw) => `<button data-k="${kind}" data-id="${it.id}" class="${on ? 'on' : ''}" ${!own && store.coins < it.price ? 'disabled' : ''}>${sw}<span>${it.name[LANG]}</span><small>${on ? '✓' : own ? G_TXT.own : it.price ? '🪙' + it.price.toLocaleString() : G_TXT.free}</small></button>`;
   $('gPaints').innerHTML = PAINTS.map((it) => chip('p', it, store.paints.includes(it.id), store.deco.p === it.id, `<i style="background:${it.sw || 'conic-gradient(#a77bff,#ff2bd6,#00e5ff,#a77bff)'}"></i>`)).join('');
-  $('gDecals').innerHTML = DECALS.map((it) => chip('d', it, store.decals.includes(it.id), store.deco.d === it.id, `<i>${it.ic}</i>`)).join('');
+  $('gDecals').innerHTML = DECALS.map((it) => chip('d', it, store.decals.includes(it.id), store.deco.d === it.id, it.id === 'd0' || it.id === 'd5' ? `<i>${it.ic}</i>` : `<i class="art"><img src="art/dc_${it.id}.webp" alt=""></i>`)).join('');
   if (document.activeElement !== $('gPlate')) $('gPlate').value = store.deco.plate;
 }
 function decoPreview() {
@@ -2133,7 +2150,7 @@ let shopTab = 'up', shopFrom = 'title';
 const carPreview = {};
 function previewOf(car) {
   if (!carPreview[car.id]) {
-    const src = skinCar(SPR.playerBase, car), [c, g] = cnv(148, 88);
+    const src = skinCar(carBase(car), carSkin(car, null)), [c, g] = cnv(148, 88);
     const k = Math.min(148 / src.width, 88 / src.height);
     g.drawImage(src, (148 - src.width * k) / 2, (88 - src.height * k) / 2, src.width * k, src.height * k);
     carPreview[car.id] = c.toDataURL();
@@ -2143,6 +2160,7 @@ function previewOf(car) {
 function wingPreview(w) {
   return `linear-gradient(100deg,rgba(${w.c[0]},1),rgba(${w.c[1]},.9) 55%,rgba(${w.c[2]},.6)),#0b0420`;
 }
+const UP_ART = { tank: 'pu_battery', hp: 'pu_shield', cb: 'pu_magnet', eng: 'pu_toolbox', nm: 'pu_star', sh: 'pu_gem' };   // 12-22 2팩 아이템 그림
 function renderShop() {
   document.querySelectorAll('#shop .tabs button').forEach((b) => { b.textContent = TXT[b.dataset.tab]; b.classList.toggle('on', b.dataset.tab === shopTab); });
   updateCoins();
@@ -2151,7 +2169,7 @@ function renderShop() {
     for (const u of UPGRADES) {
       const lv = store[u.key], top = upTop(u), cost = upCost(u, lv), [name, desc] = UP_TXT[u.key];
       const bar = u.inf ? '' : Array.from({ length: top }, (_, i) => `<i class="${i < lv ? 'f' : ''}"></i>`).join('');
-      const pv = u.icon ? `<div class="pv ic">${u.icon}</div>` : '<div class="pv ic"><img class="ei wi" src="art/ic_wings_gold.webp" alt=""></div>';
+      const ua = UP_ART[u.key], pv = ua ? `<div class="pv ic"><img class="ei wi" src="art/${ua}.webp" alt=""></div>` : u.icon ? `<div class="pv ic">${u.icon}</div>` : '<div class="pv ic"><img class="ei wi" src="art/ic_wings_gold.webp" alt=""></div>';
       L.push(`<li>${pv}<div class="tx"><b>${name} ${u.key === 'eng' ? '' : '<span class="lv">Lv ' + lv + '</span> '}${u.now(lv)}</b><small>${desc(u.next(Math.min(top, lv + 1)))}</small>${bar ? `<div class="lvbar">${bar}</div>` : ''}</div>`
         + (lv >= top ? `<button class="buy on" disabled>${TXT.max}</button>` : `<button class="buy" data-act="up" data-id="${u.key}" ${store.coins < cost ? 'disabled' : ''}>🪙 ${cost.toLocaleString()}</button>`) + '</li>');
     }
@@ -2161,7 +2179,7 @@ function renderShop() {
       for (const it of PARTS[k]) {
         const has = store.parts[k].includes(it.id), eq = store.peq[k] === it.id;
         const sw = k === 'ex' ? `background:linear-gradient(90deg,rgb(${it.fl[0]}),rgb(${it.fl[1]}))` : k === 'neon' ? (it.glow === 'rainbow' ? 'background:linear-gradient(90deg,#f33,#fd3,#3f6,#3cf,#a3f)' : `background:radial-gradient(ellipse at 50% 60%,rgb(${it.glow}),#0b0420 70%)`) : '';
-        const pv = k === 'tire' ? `<div class="pv ic">${PART_ICON.tire}</div>` : `<div class="pv" style="${sw}"></div>`;
+        const pv = k !== 'neon' ? `<div class="pv ic"><img class="ei wi" src="art/pt_${it.id}.webp" alt=""></div>` : k === 'tire' ? `<div class="pv ic">${PART_ICON.tire}</div>` : `<div class="pv" style="${sw}"></div>`;
         const btn = eq ? `<button class="buy on" disabled>${TXT.on}</button>`
           : has ? `<button class="buy use" data-act="puse" data-t="${k}" data-id="${it.id}">${TXT.use}</button>`
             : `<button class="buy" data-act="pbuy" data-t="${k}" data-id="${it.id}" ${store.coins < it.price ? 'disabled' : ''}>🪙 ${it.price.toLocaleString()}</button>`;
@@ -2172,7 +2190,7 @@ function renderShop() {
     const list = shopTab === 'car' ? CARS : WINGS, own = shopTab === 'car' ? store.cars : store.wings, cur = shopTab === 'car' ? store.car : store.wing;
     for (const it of list) {
       const has = own.includes(it.id), eq = cur === it.id;
-      const pv = shopTab === 'car' ? `background-image:url(${previewOf(it)})` : 'background-image:url(art/ic_wings_gold.webp)';
+      const pv = shopTab === 'car' ? `background-image:url(${previewOf(it)})` : `background-image:url(art/wing_${it.id}.webp)`;
       let btn = eq ? `<button class="buy on" disabled>${TXT.on}</button>`
         : has ? `<button class="buy use" data-act="use" data-id="${it.id}">${TXT.use}</button>`
           : `<button class="buy" data-act="buy" data-id="${it.id}" ${store.coins < it.price ? 'disabled' : ''}>🪙 ${it.price.toLocaleString()}</button>`;
@@ -2761,6 +2779,13 @@ const WING_FEATHERS = [[0.84, 0.3], [0.62, 0.46], [0.38, 0.56], [0.14, 0.52]];  
 const WING_NOTCHES = [[0.74, 0.1], [0.5, 0.2], [0.26, 0.28]];                     // 깃 사이 파인 곳
 function drawWings(pw, ph) {
   const e = wingVis * wingVis * (3 - 2 * wingVis);
+  let wim = null; try { wim = ART['wing_' + curWing().id]; } catch (e) { /* 그림 전 */ }
+  if (wim) {   // 12-22: 날개 그림(펼쳐지며 커진다)
+    const op = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'source-over';
+    const w = pw * 1.55 * (0.3 + 0.7 * e), h = w * wim.height / wim.width;
+    ctx.drawImage(wim, -w / 2, -ph * 0.62 - h * 0.62, w, h);
+    ctx.globalCompositeOperation = op; return;
+  }
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (const s of [-1, 1]) {
     const rx = s * pw * 0.3, ry = -ph * 0.62, [tx, ty] = wingTip(pw, ph, s);
@@ -3109,7 +3134,8 @@ resize();
 // ── 12-17 새 디자인: AI 그림(art/*.webp). 코드 그림을 먼저 그려 두고, 그림이 오면 같은 캔버스에 덮어 그린다(못 오면 코드 그림 그대로) ──
 const ART = {};
 const ART_NAMES = ['player', 'car_red', 'car_taxi', 'car_white', 'car_blue', 'car_orange', 'car_van', 'car_suv', 'car_teal', 'truck_white', 'truck_neon',
-  'tk_bolt', 'tk_heart', 'tk_wing', 'pole_pink', 'pole_cyan', 'palm_pink', 'palm_cyan', 'chev_l', 'chev_r', 'ramp', 'city', 'mtn', 'cityfront', 'neonframe_a', 'neonframe_b', 'sun_striped'];
+  'tk_bolt', 'tk_heart', 'tk_wing', 'pole_pink', 'pole_cyan', 'palm_pink', 'palm_cyan', 'chev_l', 'chev_r', 'ramp', 'city', 'mtn', 'cityfront', 'neonframe_a', 'neonframe_b', 'sun_striped',
+  'car_crimson', 'car_cyber', 'car_police', 'truck_cargo', 'wing_gold', 'wing_neon', 'wing_flame', 'wing_angel', 'wing_venom'];   // 12-22 2팩·날개
 function artInto(c, im, w, h, under, stretch) {
   c.width = Math.round(w); c.height = Math.round(h);
   const g = c.getContext('2d');
@@ -3148,12 +3174,13 @@ function applyArt() {
     if (mir === 2) { const m = artMirror(old), g = old.getContext('2d'); g.clearRect(0, 0, old.width, old.height); g.drawImage(m, 0, 0); }   // 가로등: 오른쪽 길가는 팔이 길(왼쪽)을 보게
     fix.set(old, [old, mir ? artMirror(old) : old, a0 / (old.height / old.width)]);
   };
+  for (const k in carPreview) delete carPreview[k];   // 그림이 오기 전에 만든 상점 미리보기 버리기
   if (ART.player) {
     artInto(SPR.playerBase, ART.player, 520, 300, (g) => { g.fillStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.ellipse(260, 292, 250, 12, 0, 0, Math.PI * 2); g.fill(); });
-    SPR.exhaust = { dx: 0.075, dy: 0.2 };
-    applyCar();
+    SPR.exhaustDef = SPR.exhaust = { dx: 0.075, dy: 0.2 };
   }
-  const pick = { sedan: ['car_red', 'car_taxi', 'car_white', 'car_teal', 'car_taxi', 'car_red'], sport: ['car_blue', 'car_orange', 'car_teal', 'car_orange', 'car_blue', 'car_white'], van: ['car_van', 'car_suv', 'car_van'], truck: ['truck_white', 'truck_neon', 'truck_white'] };
+  applyCar();   // 12-22: 슈퍼카 그림만 와도 바로 바꿔 그린다
+  const pick = { sedan: ['car_red', 'car_taxi', 'car_white', 'car_teal', 'car_taxi', 'car_red'], sport: ['car_blue', 'car_orange', 'car_police', 'car_teal', 'car_blue', 'car_police'], van: ['car_van', 'car_suv', 'car_van'], truck: ['truck_white', 'truck_neon', 'truck_cargo'] };
   const kinds = ['sedan', 'sedan', 'sedan', 'sedan', 'sedan', 'sedan', 'sport', 'sport', 'sport', 'sport', 'sport', 'sport', 'van', 'van', 'van', 'truck', 'truck', 'truck'];
   const used = { sedan: 0, sport: 0, van: 0, truck: 0 };
   SPR.cars.forEach((t, i) => { const k = kinds[i] || 'sedan', im = ART[pick[k][used[k]++ % pick[k].length]]; if (im) artInto(t.img, im, im.width, im.height); });
@@ -3223,7 +3250,7 @@ loop();
 <script>window.KKX && KKX.setup && KKX.setup(Object.assign({"game": "nitrosurge", "kids": false, "features": ["achieve", "roulette", "giftbox", "share", "notify", "review"], "title": {"ko": "Nitro Surge", "en": "Nitro Surge", "ja": "Nitro Surge"}, "unit": {"ko": "코인", "en": "coins", "ja": "コイン"}, "icon": "🪙", "theme": {"bg": "rgba(8,0,20,.78)", "panel": "#1a0630", "text": "#ffffff", "mute": "#ffb3f0", "accent": "#ff2bd6", "accentText": "#ffffff", "line": "rgba(255,255,255,.14)", "font": "system-ui,sans-serif"}, "where": "corner", "corner": "tr", "offset": {"top": 62, "right": 10}, "achieve": {"pay": [300, 600, 1200], "list": [{"key": "play", "tiers": [10, 50, 200], "icon": "🏁", "src": "cnt", "text": {"ko": "{n}번 달리기", "en": "Race {n} times", "ja": "{n}回走る"}}, {"key": "score", "tiers": [2000, 10000, 30000], "icon": "🏆", "src": "best", "text": {"ko": "한 판 {n}점", "en": "Score {n} in one run", "ja": "1回で{n}点"}}, {"key": "near", "tiers": [50, 300, 1000], "icon": "⚡", "src": "cnt", "text": {"ko": "아슬아슬 {n}번", "en": "{n} near misses", "ja": "ニアミス{n}回"}}, {"key": "km", "tiers": [2, 5, 10], "icon": "🛣️", "src": "best", "text": {"ko": "한 판 {n}km", "en": "Drive {n} km in one run", "ja": "1回で{n}km"}}, {"key": "days", "tiers": [3, 7, 30], "icon": "📅", "src": "cnt", "text": {"ko": "{n}일 들르기", "en": "Visit on {n} days", "ja": "{n}日あそぶ"}}, {"key": "spins", "tiers": [5, 30], "icon": "🎡", "src": "cnt", "text": {"ko": "룰렛 {n}번 돌리기", "en": "Spin the wheel {n} times", "ja": "ルーレットを{n}回"}}, {"key": "gifts", "tiers": [5, 30], "icon": "🎁", "src": "cnt", "text": {"ko": "선물 상자 {n}번 열기", "en": "Open the gift box {n} times", "ja": "ギフトボックスを{n}回開ける"}}]}, "roulette": {"slices": [{"n": 100, "w": 24}, {"n": 200, "w": 14}, {"n": 100, "w": 24}, {"n": 300, "w": 6}, {"n": 150, "w": 16}, {"n": 200, "w": 12}, {"n": 500, "w": 3}, {"n": 1500, "w": 1}], "ads": 3}, "giftbox": {"cap": 8, "min": 10, "rate": 60}, "share": {"near": "#coinRow", "where": "beforeend", "key": "score", "msg": {"ko": "Nitro Surge에서 {n}점을 냈어요! 🏁", "en": "I scored {n} in Nitro Surge! 🏁", "ja": "Nitro Surgeで{n}点! 🏁"}, "url": "https://yjkim-creator.github.io/games/nitrosurge/"}}, { grant: function(n){return window.kkGift?kkGift(n):false;}, home: function(){var b=document.getElementById('playBtn');return !!(b&&b.offsetParent);} }));</script>
 <!-- /kk-extras -->
 <!-- kk-menu -->
-<script src="art/skin.js?v=1"></script>
+<script src="art/skin.js?v=2"></script>
 <script src="src/menu.js?v=1"></script>
 <script>window.kkMenu && kkMenu.setup({"make": {"at": "tr", "top": 10, "side": 10}, "absorb": "[data-kkx-open]|[data-kkib-open]", "theme": {"panel": "#1a0630", "text": "#ffffff", "accent": "#ff2bd6", "line": "rgba(255,255,255,.14)", "font": "system-ui,sans-serif"}});</script>
 <!-- /kk-menu -->
