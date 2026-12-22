@@ -180,3 +180,15 @@ html body .kkx .kkx-note,html body .kkx .kkx-li .kkx-tx small,html body .kkib .k
 html body .kkx .kkx-wheel{background:radial-gradient(circle,rgba(0,0,0,0) 52%,rgba(0,0,0,.35) 100%),conic-gradient(#ff2bd6 0 45deg,#141c58 45deg 90deg,#b51fd6 90deg 135deg,#141c58 135deg 180deg,#ff2bd6 180deg 225deg,#141c58 225deg 270deg,#b51fd6 270deg 315deg,#141c58 315deg 360deg)!important;border:4px solid #2ee9ff!important;box-shadow:0 0 22px rgba(46,233,255,.7),inset 0 0 18px rgba(46,233,255,.35)}
 html body .kkx .kkx-wheel span{text-shadow:0 1px 2px rgba(0,0,0,.8)}
 html body .kkx-share{background:linear-gradient(rgba(16,24,66,.95),rgba(6,9,30,.95));border:1.5px solid #2ee9ff;border-radius:22px;color:#e9fbff;font-style:italic;font-weight:900;letter-spacing:1px;box-shadow:0 0 12px rgba(46,233,255,.45),inset 0 1px 0 rgba(255,255,255,.15);padding:8px 22px}
+
+/* 12-22 광고 제거 창(.kkns): 흰 카드 위 어두운 줄 그림에 어두운 글씨라 안 보이던 것 → 네온 창 */
+html body .kkns{background:rgba(3,2,14,.72)}
+html body .kkns .kkns-card{background:linear-gradient(170deg,#121a4a,#070a24 60%,#14062e);color:#e9fbff;border:2px solid rgba(46,233,255,.65);border-radius:16px;box-shadow:0 0 26px rgba(46,233,255,.35),0 0 60px rgba(255,43,214,.18),inset 0 0 26px rgba(255,43,214,.14)}
+html body .kkns .kkna{border:1.5px solid rgba(46,233,255,.35);border-image:none;border-radius:12px;background:rgba(10,14,44,.7);padding:12px}
+html body .kkns .kkna-tx b{color:#fff;font-style:italic;text-shadow:0 0 10px rgba(46,233,255,.8)}
+html body .kkns .kkna-tx small,html body .kkns .kkna-keep,html body .kkns .kkna-tip{color:#a9cfe8;opacity:1}
+html body .kkns .kkna-buy{background:linear-gradient(90deg,#ff2bd6,#ff4f7b 55%,#ff8a1c);border:1.5px solid #ffc2f3;color:#fff;box-shadow:0 0 14px rgba(255,43,214,.55)}
+html body .kkns .kkna-buy:disabled{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
+html body .kkns .kkna-restore{color:#2ee9ff}
+html body .kkns .kkna-msg{color:#ffd6f6}
+html body .kkns .kkns-close{background:linear-gradient(rgba(16,24,66,.95),rgba(6,9,30,.95));border:1.5px solid rgba(46,233,255,.5);color:#e9fbff;font-style:italic;letter-spacing:.5px}
