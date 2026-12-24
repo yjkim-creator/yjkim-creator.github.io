@@ -22,7 +22,7 @@ window.DinoPlay = (() => {
           <button class="card" id="play-pairs"><div class="art">${A.egg(dino().species)}</div>짝 맞추기<small>같은 공룡을 찾아요</small></button>
           <button class="card" id="play-quiz"><div class="art">${A.dino({ species: 'raptor', stage: 'adult', color: 'sun' }, { mini: true })}</div>공룡 퀴즈<small>맞아요, 아니에요?</small></button>
           <button class="card" id="play-duel"><div class="art">${A.dino({ species: 'trex', stage: 'adult', color: 'coral' }, { mini: true })}</div>공룡 대결<small>버튼 연타 힘겨루기</small></button>
-          <button class="card" id="play-pvp"><div class="art">${A.dino({ species: 'tricera', stage: 'adult', color: 'sun' }, { mini: true })}</div>팀 대전<small>친구와 기술 대결</small></button>
+          <button class="card" id="play-pvp"><div class="art">${A.dino({ species: 'tricera', stage: 'adult', color: 'fern' }, { mini: true })}</div>팀 대전<small>친구와 기술 대결</small></button>
         </div></div>`);
       $('#play-pvp', sheet).addEventListener('click', Adv.openPvp);
       $('#play-duel', sheet).addEventListener('click', openDuelSetup);
@@ -40,7 +40,7 @@ window.DinoPlay = (() => {
       snd.play.happy();
       closeSheet();
       openSheet(`<div class="sheet-in hatch">
-        <h2 style="font:30px var(--display)">${title}</h2>
+        <h2 class="ribbon">${title}</h2>
         ${body}
         <p class="lede">별 ${stars}개를 받았어요!</p>
         <button class="big" data-close>좋아요</button></div>`);

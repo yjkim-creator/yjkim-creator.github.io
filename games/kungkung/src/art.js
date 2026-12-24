@@ -1,6 +1,9 @@
-// 모든 그림을 코드로 그린다. 이미지 파일이 없어 오프라인에서도 바로 뜬다.
+// 공룡 6종과 알, 먹이는 그림 파일(src/img, 자리 정보는 art-img.js), 나머지는 코드로 그린다. 모두 앱 안에 들어 있어 오프라인에서도 뜬다.
 window.DinoArt = (() => {
-  const { COLORS, SPECIES } = window.DinoData;
+  const { COLORS } = window.DinoData;
+  const IMG = window.DinoImg;
+  const DIR = 'src/img/';
+  const pic = (name, cls = 'pic') => `<img class="${cls}" src="${DIR}${name}.webp" alt="" draggable="false">`;
 
   const eyes = (x, y, base = 13) => {
     const r = base * 1.22;
@@ -288,7 +291,35 @@ window.DinoArt = (() => {
     crown: `<g class="s"><path fill="#FFD23F" d="M-40 6L-46 -40L-20 -16L0 -50L20 -16L46 -40L40 6Q0 16 -40 6Z"/><circle fill="#FF6B4A" cx="0" cy="-8" r="7"/><circle fill="#3CC4C9" cx="-24" cy="-4" r="5"/><circle fill="#3CC4C9" cx="24" cy="-4" r="5"/></g>`,
   };
 
+  // 그림 공룡. 예전 SVG 와 같은 viewBox·발 높이를 써서 크기와 자리 규칙이 그대로 맞는다.
+  // 눈꺼풀(깜빡임·잠), 눈물(슬픔), 흙, 모자는 그림 위에 얹는다.
+  function painted(d, mini) {
+    const stage = d.stage === 'adult' ? 'adult' : 'baby';
+    const m = IMG.dino[`${d.species}-${stage}`];
+    const color = d.color in COLORS ? d.color : 'fern';
+    const p = COLORS[color];
+    const [x, y, w, h] = m.box;
+    const [hx, hy, hs, hr] = m.hat;
+    const [bx, by, bw, bh] = m.head;
+    const hat = d.hat && HATS[d.hat] ? `<g transform="translate(${hx} ${hy}) rotate(${hr}) scale(${hs})">${HATS[d.hat]}</g>` : '';
+    const lids = m.eyes.map(([ex, ey, rx, ry]) => `<ellipse cx="${ex}" cy="${ey}" rx="${rx + 1.5}" ry="${ry + 1.5}" fill="${m.lid[color]}"/>
+      <path class="line" d="M${ex - rx * .8} ${ey + ry * .1}q${rx * .8} ${ry * .7} ${rx * 1.6} 0"/>`).join('');
+    const [ex, ey, rx, ry] = m.eyes[0];
+    const fly = d.species === 'ptero' && stage === 'adult';
+    return `<svg class="dino-svg painted stage-${d.stage} sp-${d.species}${fly ? ' fly' : ''}${mini ? ' mini' : ''}" viewBox="-14 -24 340 300" aria-hidden="true" style="--ln:${p.ln}">
+      <ellipse class="d-shadow" cx="158" cy="262" rx="${fly ? 70 : 112}" ry="10"/>
+      <g class="d-paint">
+        <image href="${DIR}${d.species}-${stage}-${color}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>
+        <g class="eye-closed">${lids}</g>
+        <path class="tear" d="M${ex - rx * .2} ${ey + ry * 1.15}q-7 10 0 14q7 -4 0 -14Z"/>
+        ${dirt(x + w * .5, y + h * .58)}${hat}
+        <rect class="d-head" x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="none"/>
+      </g>
+    </svg>`;
+  }
+
   function dino(d, { mini = false } = {}) {
+    if (IMG.dino[`${d.species}-adult`]) return painted(d, mini);
     const p = COLORS[d.color] || COLORS.fern;
     const b = BUILD[d.species]();
     const headScale = d.stage === 'baby' ? 1.26 : d.stage === 'kid' ? 1.12 : 1;
@@ -316,8 +347,7 @@ window.DinoArt = (() => {
   }
 
   function egg(speciesId, crack = 0) {
-    const sp = SPECIES.find((s) => s.id === speciesId);
-    const p = COLORS[sp.color];
+    const [x, y, w, h] = IMG.eggs[speciesId];
     const cracks = [
       'M100 30L88 58L106 72L92 96',
       'M52 120L78 132L70 158L94 170',
@@ -325,11 +355,8 @@ window.DinoArt = (() => {
       'M92 96L112 112L104 134L126 122',
     ];
     return `<svg class="egg-svg" viewBox="0 0 200 240" aria-hidden="true">
-      <linearGradient id="egg-${speciesId}${crack}" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="0.45" stop-color="${p.c2}"/><stop offset="1" stop-color="${p.c1}"/></linearGradient>
       <ellipse cx="100" cy="226" rx="74" ry="10" fill="#000" opacity=".2"/>
-      <path fill="url(#egg-${speciesId}${crack})" d="M100 8C150 8 186 92 186 142C186 196 148 232 100 232C52 232 14 196 14 142C14 92 50 8 100 8Z"/>
-      <g fill="${p.c3}" opacity=".7"><circle cx="70" cy="72" r="15"/><circle cx="134" cy="84" r="20"/><circle cx="56" cy="150" r="18"/>
-      <circle cx="126" cy="170" r="24"/><circle cx="92" cy="122" r="10"/></g>
+      <image href="${DIR}egg-${speciesId}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>
       ${cracks.slice(0, crack).map((d) => `<path class="line crack" d="${d}"/>`).join('')}
     </svg>`;
   }
@@ -340,7 +367,8 @@ window.DinoArt = (() => {
     fern: `<path class="line" d="M32 60Q30 34 40 8"/><g class="s-thin" fill="#58B947"><ellipse cx="20" cy="44" rx="11" ry="6" transform="rotate(20 20 44)"/><ellipse cx="44" cy="44" rx="11" ry="6" transform="rotate(-25 44 44)"/><ellipse cx="22" cy="28" rx="10" ry="5" transform="rotate(25 22 28)"/><ellipse cx="48" cy="26" rx="10" ry="5" transform="rotate(-30 48 26)"/><ellipse cx="30" cy="14" rx="8" ry="4" transform="rotate(30 30 14)"/></g>`,
     berry: `<path class="line thin" d="M32 16Q30 8 40 4"/><path class="s-thin" fill="#58B947" d="M32 14Q42 6 50 14Q40 20 32 14Z"/><g class="s-thin" fill="#E0483E"><circle cx="20" cy="30" r="12"/><circle cx="44" cy="30" r="12"/><circle cx="32" cy="48" r="12"/></g>`,
   };
-  const food = (id) => `<svg class="food-svg" viewBox="0 0 64 64" aria-hidden="true">${FOODS[id]}</svg>`;
+  const FOOD_IMG = { fern: 'food-fern', berry: 'food-berry', meat: 'food-meat', fish: 'food-fish' };
+  const food = (id) => (FOOD_IMG[id] ? pic(FOOD_IMG[id], 'food-svg') : `<svg class="food-svg" viewBox="0 0 64 64" aria-hidden="true">${FOODS[id]}</svg>`);
 
   const FOSSILS = {
     ammonite: `<circle class="fossil" cx="100" cy="100" r="74"/><path class="line" d="M100 100a12 12 0 0 1 22 8a30 30 0 0 1 -50 8a46 46 0 0 1 60 -66a62 62 0 0 1 -22 110"/>`,
@@ -357,5 +385,5 @@ window.DinoArt = (() => {
 
   const rock = '<svg viewBox="0 0 64 64" aria-hidden="true"><path class="s" fill="#A9A3B8" d="M6 60Q4 34 22 20Q40 6 54 26Q62 42 60 60Z"/><path class="line thin" d="M24 34q6 -6 12 -2"/></svg>';
 
-  return { installGradients, dino, egg, food, fossil, rock, hat:(id) => `<svg class="hat-svg" viewBox="-75 -80 150 105" aria-hidden="true">${HATS[id]}</svg>`, heart, star };
+  return { installGradients, pic, dino, egg, food, fossil, rock, hat:(id) => `<svg class="hat-svg" viewBox="-75 -80 150 105" aria-hidden="true">${HATS[id]}</svg>`, heart, star };
 })();

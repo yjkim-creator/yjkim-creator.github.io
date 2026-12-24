@@ -76,7 +76,7 @@ window.DinoData = {
       fact: '바나나만 한 이빨이 60개쯤 있었어요. 앞발은 아주 작았지만 무는 힘은 최고였어요.',
     },
     {
-      id: 'tricera', name: '트리케라톱스', type: 'earth', stats: [125, 22, 28, 13], learn: [[1, 'rock'], [1, 'tail'], [4, 'guard'], [9, 'quake']], color: 'sun', diet: ['fern', 'berry'], dietLabel: '초식공룡',
+      id: 'tricera', name: '트리케라톱스', type: 'earth', stats: [125, 22, 28, 13], learn: [[1, 'rock'], [1, 'tail'], [4, 'guard'], [9, 'quake']], color: 'fern', diet: ['fern', 'berry'], dietLabel: '초식공룡',
       lengthM: 9, era: '백악기 후기', age: '약 6,800만 년 전',
       fact: '이름은 뿔이 세 개 달린 얼굴이라는 뜻이에요. 커다란 목 방패로 몸을 지켰어요.',
     },
@@ -86,17 +86,17 @@ window.DinoData = {
       fact: '목이 아주 길어서 높은 나무의 잎도 먹을 수 있었어요. 하루 종일 먹었을 거예요.',
     },
     {
-      id: 'stego', name: '스테고사우루스', unlock: 'beach', type: 'grass', stats: [115, 25, 27, 14], learn: [[1, 'leaf'], [1, 'tail'], [4, 'guard'], [9, 'vine']], color: 'fern', diet: ['fern', 'berry'], dietLabel: '초식공룡',
+      id: 'stego', name: '스테고사우루스', unlock: 'beach', type: 'grass', stats: [115, 25, 27, 14], learn: [[1, 'leaf'], [1, 'tail'], [4, 'guard'], [9, 'vine']], color: 'sun', diet: ['fern', 'berry'], dietLabel: '초식공룡',
       lengthM: 9, era: '쥐라기 후기', age: '약 1억 5,000만 년 전',
       fact: '등에 큰 골판이, 꼬리 끝에 뾰족한 가시가 있었어요. 몸집에 비해 뇌는 작았어요.',
     },
     {
-      id: 'ankylo', name: '안킬로사우루스', unlock: 'volcano', type: 'earth', stats: [115, 22, 34, 11], learn: [[1, 'rock'], [1, 'tail'], [4, 'guard'], [9, 'quake']], color: 'berry', diet: ['fern', 'berry'], dietLabel: '초식공룡',
+      id: 'ankylo', name: '안킬로사우루스', unlock: 'volcano', type: 'earth', stats: [115, 22, 34, 11], learn: [[1, 'rock'], [1, 'tail'], [4, 'guard'], [9, 'quake']], color: 'sun', diet: ['fern', 'berry'], dietLabel: '초식공룡',
       lengthM: 7, era: '백악기 후기', age: '약 6,800만 년 전',
       fact: '온몸이 단단한 갑옷으로 덮여 있었어요. 꼬리 끝의 곤봉을 휘둘러 몸을 지켰어요.',
     },
     {
-      id: 'ptero', name: '프테라노돈', type: 'sky', stats: [95, 27, 17, 26], learn: [[1, 'wing'], [1, 'splash'], [4, 'gust'], [9, 'dive']], color: 'lagoon', diet: ['fish'], dietLabel: '물고기를 먹는 익룡',
+      id: 'ptero', name: '프테라노돈', type: 'sky', stats: [95, 27, 17, 26], learn: [[1, 'wing'], [1, 'splash'], [4, 'gust'], [9, 'dive']], color: 'berry', diet: ['fish'], dietLabel: '물고기를 먹는 익룡',
       lengthM: 6, era: '백악기 후기', age: '약 8,500만 년 전', lengthWord: '날개 길이',
       fact: '사실 공룡이 아니라 하늘을 나는 파충류인 익룡이에요. 바다 위를 날며 물고기를 잡았어요.',
     },

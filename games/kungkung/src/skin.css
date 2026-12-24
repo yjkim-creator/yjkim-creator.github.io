@@ -1,0 +1,240 @@
+/* 12-22 새 디자인: 깃허브 art_packs 의 나무·크림색 UI 와 그림 배경. style.css 뒤에 불러와 덮어쓴다. */
+:root {
+  --ink: #4A2A12;
+  --night: #F7DDAA;
+  --panel: linear-gradient(180deg, #FFF6E0, #FBE3B4);
+  --panel-solid: #FBE8C2;
+  --panel-edge: #B4763A;
+  --surface: rgba(255, 252, 240, .78);
+  --gold: linear-gradient(180deg, #FFE27A 0%, #FFCE3D 55%, #F5B21E 100%);
+  --gold-edge: #A8690E;
+  --gold-text: #A34A12;
+  --lift: inset 0 2px 0 rgba(255, 255, 255, .8), 0 4px 10px rgba(80, 45, 10, .28);
+  --gold-lift: inset 0 2px 0 rgba(255, 255, 255, .7), 0 0 0 2px #A8690E, 0 4px 0 1px #8F5308, 0 8px 12px rgba(80, 45, 10, .3);
+  --cream: #FFFBEF;
+  --txt: #4A2A12;
+  --txt-dim: #7A5631;
+  --amber: #C65A12;
+  --coral: #F0643C;
+  --fern: #2FA84A;
+  --lagoon: #35A8EE;
+  color-scheme: light;
+}
+.pic { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+
+/* 그림 공룡 */
+.painted .d-paint { transform-box: view-box; transform-origin: 46% 90%; }
+.painted .tear { display: none; fill: #6CC8FF; stroke: #2C86C6; stroke-width: 1.6; }
+.sad .painted .tear { display: inline; animation: tear 1.8s ease-in infinite; }
+.sleeping .painted .tear, .eating .painted .tear, .cheer .painted .tear { display: none; }
+.walking .painted .d-paint, #runner .painted .d-paint { animation: waddle .5s ease-in-out infinite; }
+#runner .painted .d-paint { animation-duration: .3s; }
+.eating .painted .d-paint { animation: nod .3s ease-in-out 4; }
+.shake .painted .d-paint { animation: waddle .3s ease-in-out 3; }
+.painted.fly .d-paint { animation: hover 2.4s ease-in-out infinite; }
+.sleeping .painted.fly .d-paint { animation: none; }
+@keyframes waddle { 25% { transform: rotate(-3.5deg) translateY(-3px); } 75% { transform: rotate(3.5deg) translateY(-3px); } }
+@keyframes nod { 50% { transform: rotate(5deg) translateY(4px); } }
+@keyframes hover { 50% { transform: translateY(-9px) rotate(-1.5deg); } }
+@keyframes tear { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(26px); opacity: 0; } }
+
+/* 배경은 모두 그림. 화산·눈섬·노을은 묶음 배경의 색을 바꿔 만든 것(tools/bake_art.py) */
+.scape::before { content: ''; position: absolute; inset: 0; background: center 100% / cover no-repeat; }
+.scape.theme-beach::before { background-image: url(img/bg-beach.webp); }
+.scape.theme-jungle::before { background-image: url(img/bg-jungle.webp); }
+.scape.theme-volcano::before { background-image: url(img/bg-volcano.webp); }
+.scape.theme-snow::before { background-image: url(img/bg-snow.webp); }
+.scape.theme-sunset::before { background-image: url(img/bg-sunset.webp); }
+.scape.bath::before { background-image: url(img/bg-beach.webp); }
+.scape.night::before { background-image: url(img/bg-night.webp); }
+.scape::after { background: linear-gradient(rgba(20, 60, 90, .16), transparent 18%, transparent 78%, rgba(60, 35, 10, .22)); box-shadow: none; }
+
+/* 위쪽 표시 */
+#nameplate, .chip, #coinbar, .bar-card { border: 2.5px solid var(--panel-edge); }
+.icon-btn { border: 2.5px solid var(--panel-edge); color: #8A4E1C; --ln: #8A4E1C; }
+.icon-btn:disabled { opacity: .45; }
+.img-btn { background: none; border: 0; box-shadow: none; filter: drop-shadow(0 3px 3px rgba(80, 45, 10, .35)); }
+#hud { gap: 6px; }
+#growth { height: 8px; background: #E9C993; box-shadow: inset 0 1px 2px rgba(110, 65, 20, .45); }
+#growth-fill { background: linear-gradient(#7CD0FF, #2C9BEA); }
+#btn-mission svg { color: #8A4E1C; }
+#btn-mission.ready, #btn-mission.ready svg { color: #4A2A12; }
+#coinbar b { background: none; color: #A34A12; -webkit-text-fill-color: #A34A12; }
+#bubble { margin-top: 12px; border: 2.5px solid var(--panel-edge); background: #FFFBEF; box-shadow: 0 6px 14px rgba(80, 45, 10, .3); }
+.skill { background: radial-gradient(circle at 50% 30%, #FFFBEF, #F8DCA4 78%); box-shadow: 0 0 0 2.5px var(--panel-edge), var(--lift); }
+.skill:disabled { box-shadow: 0 0 0 2.5px #C9A271, var(--lift); }
+.skill i { background: conic-gradient(rgba(74, 42, 18, .62) calc(var(--cd, 0) * 1%), transparent 0); text-shadow: 0 1px 3px #4A2A12; }
+.gold-egg { filter: drop-shadow(0 0 6px #fff); }
+
+/* 아래 돌보기 단추 */
+#actions { background: linear-gradient(180deg, #E9B673, #D2924B); border: 3px solid #8F5526; box-shadow: inset 0 2px 0 rgba(255, 236, 196, .8), 0 8px 18px rgba(80, 45, 10, .4); }
+.act { color: #4A2A12; }
+.ring { background: conic-gradient(var(--col) calc(var(--p) * 1%), #B98148 0); }
+.ring::before { inset: 5px; background: radial-gradient(circle at 50% 30%, #FFFDF4, #FBE6BC 78%); box-shadow: inset 0 -2px 0 rgba(150, 95, 35, .25); }
+.ring .pic { position: relative; width: 64%; height: 64%; }
+.act.mid .ring { --col: #F5A81E; }
+.main-btn { background: radial-gradient(circle at 50% 28%, #FFFDF4, #FFDC86 80%); box-shadow: 0 0 0 4px #F0643C, 0 0 0 6px #8F2F14, 0 7px 10px rgba(80, 45, 10, .4); }
+.main-btn .pic { width: 78%; height: 78%; }
+.act-main { color: #5A1A06; }
+#tray, #bath-bar { border: 3px solid var(--panel-edge); box-shadow: 0 8px 18px rgba(80, 45, 10, .35); }
+#tray .icon-btn, #bath-bar .icon-btn { width: 42px; height: 42px; }
+.food-svg { display: block; object-fit: contain; }
+.meter { background: #E3BE86; box-shadow: inset 0 1px 2px rgba(110, 65, 20, .4); }
+#sponge { width: 104px; height: 88px; margin: -44px 0 0 -52px; background: none; box-shadow: none; border-radius: 0; filter: drop-shadow(0 5px 5px rgba(20, 50, 80, .3)); }
+
+/* 창 */
+#sheet { background: linear-gradient(rgba(255, 246, 222, .9), rgba(253, 232, 188, .94)), url(img/bg-meadow.webp) center / cover fixed; }
+.sheet-head h2 {
+  flex: 1; padding: 9px 14px; border-radius: 12px; color: #5A2E0E; text-shadow: 0 1px 0 rgba(255, 240, 210, .7);
+  background: url(img/plank.webp) center / 100% 100%; font-size: 22px;
+}
+.sheet-head h2[style] { flex: 0 1 auto; padding: 7px 18px; }
+.ribbon {
+  align-self: center; width: min(100%, 430px); min-height: 96px; display: grid; place-items: center; padding: 6px 19% 24px; box-sizing: border-box;
+  font: clamp(17px, 5.2vw, 21px)/1.18 var(--display); word-break: keep-all; text-wrap: balance; text-align: center; color: #5A2E0E;
+  background: url(img/ribbon-gold.webp) center / 100% 100% no-repeat;
+}
+.big, .big.ghost, .quiz-btns .big, .quiz-btns .big + .big {
+  --a: #FF9A62; --b: #F8622F; --e: #9B3110; --t: #7A2408;
+  background: linear-gradient(rgba(255, 255, 255, .55), rgba(255, 255, 255, .12)) center 5px / calc(100% - 26px) 9px no-repeat, linear-gradient(var(--a), var(--b)); 
+  border: 3px solid var(--e); border-radius: 30px; min-height: 58px; padding: 10px 24px 12px; color: #fff; text-shadow: 0 2px 0 var(--e), 0 0 5px var(--e);
+  box-shadow: inset 0 -5px 0 rgba(90, 20, 0, .22), 0 4px 0 var(--t), 0 7px 12px rgba(80, 45, 10, .28);
+}
+.big:active { transform: translateY(3px); box-shadow: inset 0 -3px 0 rgba(90, 20, 0, .22), 0 1px 0 var(--t); }
+.big.ghost { --a: #FFE27A; --b: #F9BE32; --e: #A8690E; --t: #80500A; color: #5A2E0E; text-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
+.quiz-btns .big { --a: #6CC6FA; --b: #2B8FE0; --e: #12568F; --t: #0C3F6B; }
+.quiz-btns .big + .big { --a: #FF9A62; --b: #F8622F; --e: #9B3110; --t: #7A2408; }
+.big:disabled { opacity: 1; filter: grayscale(.75) opacity(.6); }
+.card {
+  background: linear-gradient(#F7DBA0, #F2D498); border: 1px solid transparent; border-image: url(img/slot.webp) 44 / 17px stretch; box-shadow: none; border-radius: 14px; padding: 20px 16px 20px; color: var(--txt);
+  filter: drop-shadow(0 3px 3px rgba(80, 45, 10, .22));
+}
+.card small, .card.locked small { color: #6B4622; }
+.card.locked { background: linear-gradient(#EFD7A6, #E8CB94); box-shadow: none; color: #6B4622; }
+.card.on { box-shadow: 0 0 0 4px #F0643C; }
+.card .art, .up-art { background: none; }
+.card .art img { max-width: 100%; height: 92px; }
+.card .art .dino-svg { height: 92px; }
+.silhouette svg { filter: brightness(0) opacity(.3); }
+.tabs { background: #D9A05E; box-shadow: inset 0 2px 3px rgba(90, 50, 10, .35); }
+.tab { color: #5A3212; }
+.tab.on { background: linear-gradient(#FFFDF4, #FFE9B8); color: #A33A10; box-shadow: 0 2px 4px rgba(90, 50, 10, .35); }
+.name-chip { background: #FFFBEF; box-shadow: inset 0 0 0 2px #D9A866; }
+.name-chip.on { background: #FFCE3D; color: #4A2A12; box-shadow: inset 0 0 0 2px #A8690E; }
+#name-input { box-shadow: inset 0 0 0 2.5px var(--panel-edge); }
+.swatch.on { outline-color: #7A4316; }
+.up-head { color: #8A3A0C; }
+.up-row { background: linear-gradient(#FFFBF0, #FCE9C4); }
+.up-row, .up-row:not(:disabled) { box-shadow: inset 0 0 0 2px #D3A264, 0 3px 6px rgba(80, 45, 10, .18); }
+.up-art { box-shadow: inset 0 0 0 2px #E0B87F; background: #FFF3D4; }
+.up-art img { width: 100%; height: 100%; object-fit: contain; }
+.up-bar { background: #E6C48E; height: 6px; border-radius: 3px; }
+.up-bar i { background: linear-gradient(#7BD36B, #2FA84A); }
+.up-cost { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 0 0 1.5px #A8690E, 0 2px 0 1px #8F5308; }
+.up-row:disabled .up-cost { background: #EBD3A8; color: #7A5631; box-shadow: inset 0 0 0 1px #CFA870; }
+.move-card, .story, .team-slot { box-shadow: inset 0 0 0 2px #D3A264; }
+.stat, .skill-row, .toggle, .mission { background: rgba(255, 252, 240, .85); box-shadow: inset 0 0 0 2px #E0B87F; }
+.skill-row.locked { opacity: .6; }
+.toggle i { background: #E6C99B; }
+.toggle.on i { background: #2F9E47; color: #fff; }
+.mission.done { background: #D3EFB9; }
+.stamp { border-color: #C79356; }
+#reset { border: none; background: #EBD3A8; color: #6B3A16; text-shadow: none; box-shadow: inset 0 0 0 2px #C99A5E; }
+textarea.code { background: #FFFBEF; box-shadow: inset 0 0 0 2px #D3A264; }
+
+/* 알 깨기: 둥지 그림 위에 알을 올린다 */
+#sheet:has(.nest) { background: url(img/bg-nest.webp) center / cover; }
+.sheet-in.nest { position: static; justify-content: flex-start; }
+.nest #egg-big { position: absolute; left: 50%; bottom: 18.5%; width: min(44vw, 24vh, 230px); margin-left: calc(min(44vw, 24vh, 230px) / -2); }
+.nest #egg-tip { padding: 8px 18px; border-radius: 18px; background: rgba(255, 251, 239, .92); box-shadow: inset 0 0 0 2px #D3A264; color: var(--txt); }
+
+/* 미니게임 */
+.game { background: url(img/bg-meadow.webp) center 100% / cover; }
+#field { background: none; }
+.game-hud > span, .game-tip, .map-title { text-shadow: 0 2px 0 #4A2A12, 0 0 6px #4A2A12, 0 0 3px #4A2A12; }
+.game-tip { color: #fff; }
+.pair { background: linear-gradient(#F3C98A, #DDA35B); box-shadow: inset 0 0 0 3px #A9692B, 0 4px 0 #8A4F1E; }
+.pair.open { background: #FFFBEF; }
+.pair.got { background: #D8F2BF; }
+.game.duel, .game.battle-wrap { background: var(--night); }
+.duel-side { color: #fff; }
+.duel-side.p1 { background: linear-gradient(#4DB6F2, #2A86CB); }
+.duel-side.p0 { background: linear-gradient(#F59A5B, #DB6330); }
+.duel-label { text-shadow: 0 2px 0 rgba(60, 30, 10, .55); }
+.duel-hp { background: rgba(60, 30, 10, .35); }
+
+/* 모험 지도: 그림 속 길 위에 스테이지를 올린다. 화면 높이에 맞춘 9:16 그림이라 길과 단추가 늘 맞는다. */
+.game.map { background: #8ED2F2; }
+.map-back { position: absolute; inset: 0; background: url(img/bg-map.webp) center / cover; filter: blur(14px); transform: scale(1.1); }
+.map-art { position: absolute; top: 0; bottom: 0; left: 50%; aspect-ratio: 9 / 16; transform: translateX(-50%); background: url(img/bg-map.webp) center / 100% 100%; }
+.map-art::before, .map-back::before { content: ''; position: absolute; inset: 0; background: var(--tint, none); mix-blend-mode: var(--blend, normal); pointer-events: none; }
+.map-jungle { --tint: rgba(40, 150, 60, .28); --blend: multiply; }
+.map-volcano { --tint: linear-gradient(rgba(255, 90, 30, .5), rgba(255, 150, 60, .3)); --blend: multiply; }
+.map-snow .map-art, .map-snow .map-back { background-image: url(img/bg-map-snow.webp); }
+.map-sunset { --tint: linear-gradient(rgba(190, 110, 230, .5), rgba(255, 160, 90, .4)); --blend: multiply; }
+.map-field { pointer-events: none; }
+.node { background: radial-gradient(circle at 50% 28%, #FFFDF4, #FFD766 80%); box-shadow: 0 0 0 3px #F0643C, 0 0 0 5px #8F2F14, 0 7px 8px rgba(80, 45, 10, .4); color: #7E260C; font-size: 26px; }
+.node.done { background: radial-gradient(circle at 50% 28%, #E9FFD6, #7ED166 85%); color: #1D5A22; box-shadow: 0 0 0 3px #2F9E47, 0 0 0 5px #1D5A22, 0 7px 8px rgba(80, 45, 10, .4); }
+.node.locked { background: radial-gradient(circle at 50% 28%, #F1E2C6, #CDB188 85%); color: #7A5C38; box-shadow: 0 0 0 3px #A58255, 0 5px 6px rgba(80, 45, 10, .3); }
+.node.boss { background: radial-gradient(circle at 50% 28%, #FFF0C2, #FFB45A 80%); box-shadow: 0 0 0 4px #FFCE3D, 0 0 0 6px #8F2F14, 0 0 22px rgba(255, 210, 80, .9); }
+.node.boss.locked { background: radial-gradient(circle at 50% 28%, #F1E2C6, #CDB188 85%); box-shadow: 0 0 0 4px #A58255, 0 5px 6px rgba(80, 45, 10, .3); }
+.map-top .icon-btn { background: var(--panel); }
+.map-top .img-btn { background: none; }
+.map-foot { border-top: 3px solid var(--panel-edge); }
+
+/* 전투 */
+.hp { background: #E0BB84; }
+.bench i.out { background: #CBAA7C; }
+.battle-log { border-top: 3px solid var(--panel-edge); }
+.moves { background: #F3CF94; }
+.move, .move.swap {
+  background: linear-gradient(90deg, var(--t) 0 9px, transparent 9px), linear-gradient(#FFFBF0, #FCE6BC); color: #4A2A12;
+  box-shadow: inset 0 0 0 2.5px var(--t), 0 3px 0 rgba(90, 50, 10, .35); padding-left: 20px;
+}
+.move small { color: #6B4622; }
+.pass { background: rgba(253, 236, 200, .98); }
+.num { text-shadow: 0 2px 0 #4A2A12, 0 0 6px #4A2A12; }
+.num.big-hit { color: #FFE27A; }
+.num.heal { color: #A9F59A; }
+.coin-pop { color: #FFE27A; }
+
+/* 가게의 섬 그림 */
+.theme-chip { background-size: cover; background-position: center 72%; box-shadow: inset 0 0 0 2px rgba(140, 85, 30, .5); }
+.chip-beach { background-image: url(img/bg-beach.webp) !important; }
+.chip-snow { background-image: url(img/bg-snow.webp) !important; }
+.chip-volcano { background-image: url(img/bg-volcano.webp) !important; }
+.chip-sunset { background-image: url(img/bg-sunset.webp) !important; }
+.chip-jungle { background-image: url(img/bg-jungle.webp) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .painted .d-paint, .painted .tear { animation: none !important; }
+}
+
+/* 공룡 얼굴이 오른쪽 단추에 가리지 않게 조금 왼쪽에 선다 */
+#dino-wrap { --x: 43; }
+#tray, #bath-bar { bottom: calc(env(safe-area-inset-bottom, 0px) + min(19vw, 96px) + 52px); }
+.raised #dino-wrap { bottom: calc(19% + 118px); }
+.card, .food, #drag-food, #field, .up-row, .team-slot, #pairs, .hero, .fossil-svg { --ln: #5A2E0E; }
+.map-top { gap: 6px; }
+.map-title { padding: 6px 8px 8px; font-size: 19px; color: #5A2E0E; text-shadow: 0 1px 0 rgba(255, 240, 210, .7); background: url(img/plank.webp) center / 100% 100%; }
+.map-title small { font-size: 12px; opacity: 1; }
+@media (min-width: 700px) { #tray, #bath-bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 140px); } }
+/* 바다 지역에서는 상대 공룡이 작은 모래섬 위에 선다 */
+.theme-beach ~ .unit.foe::before, .theme-sunset ~ .unit.foe::before { background: radial-gradient(ellipse at 50% 42%, #FFE9B0 0 44%, #F0C878 58%, rgba(255, 255, 255, .75) 62%, rgba(255, 255, 255, 0) 70%); }
+
+#field { overflow: visible; }  /* 떨어지는 먹이가 위쪽 막대 밑에서 잘려 보이지 않게 (바깥 .game 이 자름) */
+.map-title small { color: #5A3212; opacity: 1; font-weight: 700; }
+/* 화산·눈섬·밀림 전투: 땅이 화면 위쪽까지 올라오게 배경을 키워 상대도 땅을 딛고 선다 */
+.arena .scape.theme-volcano::before, .arena .scape.theme-snow::before { top: -82%; }
+.arena .scape.theme-jungle::before { top: -34%; }
+.theme-jungle ~ .unit.foe::before { background: radial-gradient(ellipse at 50% 42%, rgba(196, 236, 120, .85) 0 44%, rgba(110, 176, 60, .75) 58%, rgba(60, 120, 40, 0) 70%); }
+.theme-volcano ~ .unit.foe::before { background: radial-gradient(ellipse at 50% 42%, #A9735C 0 44%, #7B4A40 58%, rgba(60, 30, 30, 0) 70%); }
+.theme-snow ~ .unit.foe::before { background: radial-gradient(ellipse at 50% 42%, #FFFFFF 0 44%, #CFE4F4 58%, rgba(150, 190, 220, 0) 70%); }
+/* 깬 보스의 별이 원 밖으로 보이게 */
+.node.boss { overflow: visible; }
+.node.boss svg { width: 88%; }
+.node.boss .pips svg { width: 17px; }
+.duel-art svg { height: auto; max-height: 32vh; }
+#idle-tools { margin-bottom: 9px; }
+/* 넓은 화면(아이패드): 지도 양옆을 부드럽게 뒤 배경에 잇는다 */
+@media (min-aspect-ratio: 6/10) { .map-art { -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); } }

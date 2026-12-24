@@ -253,6 +253,7 @@
       return;
     }
     ui.mode = 'bath';
+    island.classList.add('bath');
     ui.bath = { done: 0, last: null, sinceBubble: 0 };
     stopWalking();
     $('#bath-bar').hidden = false;
@@ -287,6 +288,7 @@
 
   function endBath() {
     ui.mode = 'idle';
+    island.classList.remove('bath');
     $('#bath-bar').hidden = true;
     $('#sponge').hidden = true;
     refresh();
@@ -555,7 +557,7 @@
     ];
     if (level < S.MAX_LEVEL) {
       const open = level < foodCap();
-      rows.push(row('food', A.food(FOODS[0].id), `${d.name} 먹이 상자`, open ? '터치와 전투가 강해져요' : '보스를 이기면 더 자라요', open ? I.foodCost(level) : Infinity, level));
+      rows.push(row('food', A.pic('food-cake'), `${d.name} 먹이 상자`, open ? '터치와 전투가 강해져요' : '보스를 이기면 더 자라요', open ? I.foodCost(level) : Infinity, level));
     }
     // 강화는 공룡마다 따로 한다. 지금 데리고 있는 공룡이 맨 위에 온다.
     rows.push('<h3 class="up-head">공룡 강화</h3>');
@@ -761,8 +763,8 @@
   function wander() {
     if (ui.mode !== 'idle' || !$('#sheet').hidden) return;
     const wrap = $('#dino-wrap');
-    const now = parseFloat(wrap.style.getPropertyValue('--x')) || 50;
-    const next = rand(34, 66);
+    const now = parseFloat(wrap.style.getPropertyValue('--x')) || 43;
+    const next = rand(30, 50);
     $('#dino-flip').classList.toggle('flip', next < now);
     dinoEl.classList.add('walking');
     wrap.style.setProperty('--x', String(next));
@@ -789,7 +791,7 @@
     if (next) next();
   }
 
-  const closeBtn = '<button class="icon-btn" data-close aria-label="닫기"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="line" d="M9 9L23 23M23 9L9 23"/></svg></button>';
+  const closeBtn = `<button class="icon-btn img-btn" data-close aria-label="닫기">${A.pic('sys-close')}</button>`;
 
   $('#sheet').addEventListener('click', (e) => {
     if (e.target.closest('[data-close]')) {
@@ -824,8 +826,8 @@
 
   function startHatch(speciesId) {
     let taps = 0;
-    const sheet = openSheet(`<div class="sheet-in hatch">
-      <h2 style="font:28px var(--display)">알을 톡톡 두드려 주세요!</h2>
+    const sheet = openSheet(`<div class="sheet-in hatch nest">
+      <h2 class="ribbon">알을 톡톡 두드려 주세요!</h2>
       <button id="egg-big" aria-label="알 두드리기">${A.egg(speciesId)}</button>
       <p class="lede" id="egg-tip">안에서 뭔가 움직여요.</p></div>`);
     const egg = $('#egg-big', sheet);
@@ -897,7 +899,7 @@
     mountDino();
     const canEgg = stage === 'adult' && eggsForSale().length > 0;
     const sheet = openSheet(`<div class="sheet-in hatch">
-      <h2 style="font:30px var(--display)">${josa(d.name, '이', '가')} ${STAGE_LABEL[stage]} 공룡이 됐어요!</h2>
+      <h2 class="ribbon">${josa(d.name, '이', '가')} ${STAGE_LABEL[stage]} 공룡이 됐어요!</h2>
       <div class="hero">${A.dino(d, { mini: true })}</div>
       <p class="lede">${stage === 'adult' ? '정성껏 돌봐 줘서 튼튼하게 다 컸어요. 도감에 기록했어요.' : '몸도 머리도 쑥쑥 자랐어요.'}</p>
       ${canEgg ? '<button class="big" id="more-egg">알 가게 가기</button>' : ''}
@@ -1025,7 +1027,7 @@
       const has = save.themes.includes(t.id);
       const on = save.theme === t.id;
       return `<button class="card${on ? ' on' : ''}" data-theme="${t.id}"${has || save.stars >= t.price ? '' : ' disabled'}>
-        <div class="theme-chip" style="background:linear-gradient(${t.sky} 62%, ${t.ground} 62%)"></div>${t.name}
+        <div class="theme-chip chip-${t.id}" style="background-color:${t.ground};background-image:linear-gradient(${t.sky} 62%, ${t.ground} 62%)"></div>${t.name}
         <small>${on ? '지금 섬' : has ? '내 섬' : `별 ${t.price}개`}</small></button>`;
     }).join('');
     const cards = HATS.map((h) => {

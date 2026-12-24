@@ -6,13 +6,14 @@ window.DinoAdventure = (() => {
   const S = window.DinoState;
   const A = window.DinoArt;
   const TEAM_SIZE = 3;
-  const NODES = [[22, 86], [64, 73], [30, 59], [72, 46], [34, 32], [62, 14]];
+  // 지도 그림(bg-map) 위 길의 자리(그림 너비·높이의 %)
+  const NODES = [[42, 80], [58, 73.5], [43, 64.5], [61, 55.5], [55, 40], [49, 22]];
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const backIcon = (flip) => `<svg viewBox="0 0 32 32" aria-hidden="true"${flip ? ' style="transform:scaleX(-1)"' : ''}><path class="line" d="M20 7L10 16L20 25"/></svg>`;
 
   let c; // game.js가 넘겨주는 공용 도구
 
-  const scape = (theme) => `<div class="scape theme-${theme}">${document.getElementById('backdrop-tpl').innerHTML}</div>`;
+  const scape = (theme) => `<div class="scape theme-${theme}"></div>`; // 배경 그림은 skin.css
   const levelOf = (d) => S.levelInfo(d.growth).level;
   const typeBadge = (type) => `<span class="type-badge" style="background:${TYPES[type].color}">${TYPES[type].name}</span>`;
 
@@ -43,7 +44,6 @@ window.DinoAdventure = (() => {
     const { save, closeBtn } = c;
     const region = REGIONS[regionIndex];
     const nextOpen = regionIndex < REGIONS.length - 1 && S.regionCleared(save, region.id);
-    const route = NODES.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('');
     let foundNext = false;
     const nodes = NODES.map(([x, y], i) => {
       const boss = i === S.BOSS_INDEX;
@@ -57,18 +57,15 @@ window.DinoAdventure = (() => {
       return `<button class="${cls}" data-stage="${i}" style="--x:${x}%;--y:${y}%"${open ? '' : ' disabled'} aria-label="${boss ? '보스' : `${i + 1}번 스테이지`}">${face}${pips}</button>`;
     }).join('');
     const team = teamDinos().map((d) => `<div class="mini">${A.dino(d, { mini: true })}</div>`).join('');
-    const sheet = c.openSheet(`<div class="game map">
-      ${scape(region.theme)}
+    const sheet = c.openSheet(`<div class="game map map-${region.theme}">
+      <div class="map-back"></div><div class="map-art">${nodes}</div>
       <div class="map-top">
         <button class="icon-btn" id="map-prev" aria-label="이전 지역"${regionIndex ? '' : ' disabled'}>${backIcon(false)}</button>
         <div class="map-title">${region.name}<small>${regionIndex + 1}번째 지역 · 권장 레벨 ${region.level + 3}</small></div>
         <button class="icon-btn" id="map-next" aria-label="다음 지역"${nextOpen ? '' : ' disabled'}>${backIcon(true)}</button>
         ${closeBtn}
       </div>
-      <div class="map-field">
-        <svg class="map-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${route}"/></svg>
-        ${nodes}
-      </div>
+      <div class="map-field"></div>
       <div class="map-foot">
         <div class="map-team">${team}</div>
         <button class="big" id="map-team">팀 편성</button>
@@ -360,7 +357,7 @@ window.DinoAdventure = (() => {
       const strong = Object.keys(STRONG).filter((t) => STRONG[t].includes(foeType)).map((t) => TYPES[t].name).join(', ');
       snd.play.no();
       const sheet = c.openSheet(`<div class="sheet-in hatch">
-        <h2 class="title" style="flex:none">조금 더 키워서 다시 와요</h2>
+        <h2 class="ribbon" style="flex:none">조금 더 키워서 다시 와요</h2>
         <div class="hero">${A.dino(mine[0], { mini: true })}</div>
         <p class="lede">${TYPES[foeType].name} 공룡에게는 ${strong} 속성 기술이 잘 들어요. 돌봐 주면 레벨이 올라요!</p>
         <button class="big" id="again">지도로</button></div>`);
@@ -382,7 +379,7 @@ window.DinoAdventure = (() => {
     }).join('');
     const newEggs = result.boss && result.first ? SPECIES.filter((s) => s.unlock === region.id).map((s) => s.name).join(', ') : '';
     const sheet = c.openSheet(`<div class="sheet-in hatch">
-      <h2 class="title" style="flex:none">이겼어요!</h2>
+      <h2 class="ribbon" style="flex:none">이겼어요!</h2>
       <div class="chips">${A.star.replace('<svg', '<svg width="44" height="44"').repeat(rating)}</div>
       <p class="lede">별 ${result.stars}개를 받았어요.</p>
       <div class="skill-list" style="width:100%">${rows}</div>
