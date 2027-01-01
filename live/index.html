@@ -138,7 +138,7 @@ button{border:1px solid var(--line);background:#132036;color:var(--text);border-
     breezeisle: '산들섬 정원', redstring: '붉은 실 단서판', notebookputt: '공책 골프', lanternlink: '등불 골목',
     frostpass: '서리 고개', tidekeeper: '조수 웅덩이', voltguard: '볼타리스', stageon: '드림 스테이지', aethercrown: '에테르 크라운',
     lastblock: '라스트 블록', kungkung: '쿵쿵 공룡섬', mallanggisa: '말랑기사', dailyloom: '하루 베틀',
-    burpyfrog: '꺼억! 개구리', ppojjakwars: '뽀짝 대작전', tiltflight: '구름결 비행', crumplelab: '찌그럭 랩', baksalphone: '박살폰', dugeunland: '두근랜드', cloudbreak: '클라우드브레이크'
+    burpyfrog: '꺼억! 개구리', ppojjakwars: '뽀짝 대작전', tiltflight: '구름결 비행', crumplelab: '찌그럭 랩', baksalphone: '박살폰', dugeunland: '두근랜드', cloudbreak: '클라우드브레이크', dokkaebi: '달콤 도깨비 잔치'
   };
   var LIVE_GAMES = ['novaguard', 'tidehunt', 'fixnook', 'tiertop', 'nitrosurge', 'bloomblocks', 'acornhill', 'paperharbor',
     'breezeisle', 'redstring', 'notebookputt', 'lanternlink', 'frostpass', 'tidekeeper'];
@@ -156,7 +156,7 @@ button{border:1px solid var(--line);background:#132036;color:var(--text);border-
   function str(v) { return v && v.stringValue || ''; }
   function fmap(f, k) {
     var out = {}, m = f && f[k] && f[k].mapValue && f[k].mapValue.fields;
-    if (m) Object.keys(m).forEach(function (g) { out[g] = val(m[g]); });
+    if (m) Object.keys(m).forEach(function (g) { var k2 = g === 'crumple-lab' ? 'crumplelab' : g; out[k2] = (out[k2] || 0) + val(m[g]); });
     return out;
   }
   function farr(f, k) {
