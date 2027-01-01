@@ -133,10 +133,11 @@
   }
 
   function tileSize(board) {
-    const wide = Math.min(document.body.clientWidth || innerWidth, 480) - 32;
+    const pad = !SHOT && innerWidth >= 700 && innerHeight >= 900;   // 패드 세로(style.css 의 같은 조건과 맞춘다)
+    const wide = Math.min(document.body.clientWidth || innerWidth, pad ? 680 : 480) - 32;
     // 좁은 화면은 안내 글이 두 줄이 되어 30px 더 남긴다(아래 탭에 가리지 않게)
-    const tall = (SHOT ? 732 : innerHeight) - (view === 'free' ? 320 : 400) - ((document.body.clientWidth || innerWidth) < 400 ? 30 : 0);
-    return Math.max(44, Math.min(76, Math.floor(Math.min(wide / board.w, tall / board.h))));
+    const tall = (SHOT ? 732 : innerHeight) - (view === 'free' ? 320 : 400) - ((document.body.clientWidth || innerWidth) < 400 ? 30 : pad ? 24 : 0);
+    return Math.max(44, Math.min(pad ? 124 : 76, Math.floor(Math.min(wide / board.w, tall / board.h))));
   }
 
   // 켜진 칸 표시만 바꾼다. 판 전체를 다시 그리지 않아 돌리는 애니메이션이 끊기지 않는다.

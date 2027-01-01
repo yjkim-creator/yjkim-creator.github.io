@@ -249,6 +249,9 @@
       const keep = [...box.querySelectorAll('[data-noads-top]')].concat(cfg.keep ? all(cfg.keep).filter((e) => box.contains(e)) : []);
       if (box._kkmBar) box._kkmBar.querySelectorAll('.kkm-keep').forEach((k) => { if (keep.indexOf(k) < 0) keep.push(k); });
       if (!cfg.make && box === target) for (const k of all('[data-noads-top]')) if (!k.closest('.kkm-box') && !k.closest('.kkm-bar') && keep.indexOf(k) < 0) keep.push(k);
+      // 머리줄을 다시 그리는 게임은 noads.js 가 그때마다 광고 제거 단추를 새로 만든다. 줄에는 하나만 남긴다.
+      const ads = keep.filter((k) => k.hasAttribute('data-noads-top'));
+      for (const k of ads.slice(1)) { keep.splice(keep.indexOf(k), 1); k.remove(); }
       for (const k of keep) {
         if (box === made) { k.classList.add('kkm-keep'); continue; }
         const bar = box._kkmBar;
