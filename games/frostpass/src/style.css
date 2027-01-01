@@ -307,3 +307,21 @@ body.shot .sheet, body.shot .panel { animation: none; }
 .undo-btn[hidden] { display: none; }
 .row:has(> :only-child) { grid-template-columns: 1fr; }
 .row ~ [data-rank-open], .row ~ [data-noads-open], [data-rank-open] + [data-noads-open] { margin-top: 10px; }
+
+/* 패드(태블릿) 세로: 폰 너비로 가운데에만 나오지 않게 판과 글을 키운다 */
+@media (min-width: 700px) and (min-height: 900px) {
+  :root { --board-w: min(calc(100vw - 20px), calc((100dvh - 430px) * 5 / 6), 640px); }
+  #app { max-width: 720px; }
+  .title .mode { font-size: 22px; }
+  .title .wave-label { font-size: 16px; }
+  .score-box small { font-size: 13px; }
+  .score-box b { font-size: 32px; }
+  .hand { gap: 14px; margin-top: 14px; }
+  .card { min-height: 168px; padding: 14px 10px 10px; }
+  .card-art { width: 76px; height: 76px; }
+  .cname { font-size: 19px; }
+  .cdesc, .card.big .cdesc { font-size: 15px; }
+  .cost { width: 36px; height: 36px; font-size: 19px; }
+  .card.big { min-height: 220px; }
+  .card.big .card-art { width: 92px; height: 92px; }
+}

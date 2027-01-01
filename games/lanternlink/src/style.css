@@ -211,3 +211,13 @@ html.shot .card { animation: none; }
 /* 12-02 힌트 단추(앱 안에서만) */
 .ghost.hintb { flex: none; padding: 0 10px; display: inline-flex; align-items: center; gap: 3px; }
 .ghost.hintb small { font-size: 11px; opacity: .8; }
+
+/* 패드(태블릿) 세로: 폰 너비로 가운데에만 나오지 않게 판과 글을 키운다 */
+@media (min-width: 700px) and (min-height: 900px) {
+  #app { max-width: 680px; }
+  .tab { min-height: 64px; font-size: 16px; }
+  .tab .ic { width: 30px; height: 30px; }
+  .stats span { font-size: 14px; }
+  .card h3 { font-size: 23px; }
+  .card p, .card p.streak-now { font-size: 17px; }
+}
