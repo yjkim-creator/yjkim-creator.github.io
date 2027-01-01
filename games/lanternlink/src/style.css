@@ -218,6 +218,7 @@ html.shot .card { animation: none; }
   .tab { min-height: 64px; font-size: 16px; }
   .tab .ic { width: 30px; height: 30px; }
   .stats span { font-size: 14px; }
+  .weekhead { font-size: 15px; }
   .card h3 { font-size: 23px; }
   .card p, .card p.streak-now { font-size: 17px; }
 }

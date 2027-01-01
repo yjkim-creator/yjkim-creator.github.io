@@ -308,6 +308,17 @@ body.shot .sheet, body.shot .panel { animation: none; }
 .row:has(> :only-child) { grid-template-columns: 1fr; }
 .row ~ [data-rank-open], .row ~ [data-noads-open], [data-rank-open] + [data-noads-open] { margin-top: 10px; }
 
+/* 위쪽 단추 순서 고정(메뉴 → 광고 제거 → 우편함): 늦게 붙는 차례에 따라 바뀌지 않게 */
+.top > .menu-btn { order: -3; }
+.top > [data-noads-top] { order: -2; }
+.top > .kkib-btn { order: -1; }
+/* 좁은 폰에서 영어 제목이 길면 파도 글이 점수와 겹치지 않고 다음 줄로 내려간다 */
+@media (max-width: 400px) {
+  .title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  .title .pips { flex: 0 0 100%; }
+  .pips i { flex: 0 1 16px; min-width: 0; }
+}
+
 /* 패드(태블릿) 세로: 폰 너비로 가운데에만 나오지 않게 판과 글을 키운다 */
 @media (min-width: 700px) and (min-height: 900px) {
   :root { --board-w: min(calc(100vw - 20px), calc((100dvh - 430px) * 5 / 6), 640px); }
