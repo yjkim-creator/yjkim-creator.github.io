@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>등불 골목</title>
-  <link rel="stylesheet" href="src/style.css?v=r5">
+  <link rel="stylesheet" href="src/style.css?v=r6">
   <script>
 // 원스토어 글로벌: 앱이 정해 준 게임 언어(userLanguage)가 저장돼 있으면 기기 언어 대신 그것을 쓴다.
 (function () {
@@ -103,7 +103,7 @@ else window.addEventListener("load", () => setTimeout(startOnestore, 800));
   <main id="app"></main>
   <script src="src/haptics.js" data-game="lanternlink" data-sound="[data-act=&quot;sound&quot;]" data-style="svg" data-off-class="muted"></script>
   <script src="src/logic.js"></script>
-  <script src="src/app.js?v=r6"></script>
+  <script src="src/app.js?v=r7"></script>
 <script src="src/leaderboard.js"></script>
 <script>window.Rank && Rank.setup(Object.assign({"game": "lanternlink", "title": "등불 골목 · 밝힌 골목 수", "unit": "곳", "max": 100000, "theme": {"panel": "#1b2048", "text": "#f4ecda", "mute": "#9fa3cf", "accent": "#ffc96b", "accentText": "#11143a"}}, { read: function () { return +(JSON.parse(localStorage.getItem('lanternlink-v1')||'{}').cleared)||0; } }));</script>
 <script src="live.js" data-game="lanternlink"></script>

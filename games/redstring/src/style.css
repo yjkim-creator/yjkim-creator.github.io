@@ -465,3 +465,16 @@ body:has([data-noads-top]:not([hidden])) .strands .date { font-size: 10.5px; let
 /* 12-02 남은 돋보기 수(앱 안에서만) */
 .lens-btn { position: relative; }
 .lens-n { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #b5342c; color: #fff; font: 700 11px/18px system-ui, sans-serif; text-align: center; }
+
+/* 패드(태블릿) 세로: 폰 너비로 가운데에만 나오지 않게 판과 글을 키운다 */
+@media (min-width: 700px) and (min-height: 900px) {
+  #app { max-width: 720px; }
+  .case-no { font-size: 22px; }
+  .strands .date { font-size: 16px; }
+  .clue-name { font-size: 20px; }
+  .clue-words { font-size: 17px; }
+  .grid { gap: 14px 12px; grid-auto-rows: minmax(90px, 170px); }
+  .note.f1 .word { font-size: 28px; }
+  .note.f2 .word { font-size: 24px; }
+  .note.f3 .word { font-size: 19px; }
+}
